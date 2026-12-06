@@ -2,262 +2,35 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>install gooblet forest 3d</title>
-<meta name="theme-color" content="#f3f4f6">
-<!-- While <install> is in origin trial, add your token:
-<meta http-equiv="origin-trial" content="YOUR_TOKEN"> -->
-<style>
-  :root{--bg:#f3f4f6;--panel:#fff;--ink:#16181d;--muted:#5d6572;--line:#dfe2e8;--accent:#0b6bcb;color-scheme:light dark}
-  @media(prefers-color-scheme:dark){:root{--bg:#12151a;--panel:#1b1f26;--ink:#eceff4;--muted:#a1a9b6;--line:#2b313b;--accent:#6aa9ff}}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
-       padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-  main{max-width:42rem;margin:0 auto;padding:2.5rem 1.25rem 4rem}
-  h1{font-size:2.2rem;margin:0 0 .25rem;letter-spacing:-.02em}
-  .sub{color:var(--muted);margin:0 0 1.5rem}
-  .notice{display:none;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);
-          padding:.75rem 1rem;margin:0 0 1.5rem;font-size:.95rem}
-  .notice.show{display:block}
-  ul{list-style:none;margin:0;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
-  .app{display:grid;grid-template-columns:64px 1fr auto;gap:1rem;align-items:center;padding:1rem}
-  .app+.app{border-top:1px solid var(--line)}
-  .app img{width:64px;height:64px;border-radius:14px;display:block}
-  .info h2{font-size:1.05rem;margin:0}
-  .info p{margin:.15rem 0 0;color:var(--muted);font-size:.92rem}
-  .action{display:grid;justify-items:end;gap:.25rem}
-  .msg{font-size:.8rem;color:var(--muted);min-height:1.2em;max-width:16rem;text-align:right}
-  .open{color:var(--accent);font-weight:600;text-decoration:none;padding:.4rem .9rem;border:1px solid var(--line);border-radius:999px}
-  .open:hover{border-color:var(--accent)}
-  a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-  @media(max-width:30rem){.app{grid-template-columns:56px 1fr}.app img{width:56px;height:56px}.action{grid-column:2;justify-items:start}.msg{text-align:left}}
- 
-install,
-.open {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 6.5rem;
-  background-color: #0b57d0;
-  color: #ffffff;
-  border: none;
-  border-radius: 999px;
-  padding: 0.55rem 1.5rem;
-  font-family: inherit;
-  font-size: 0.9rem;
-  font-weight: 600;
-  line-height: 1.25;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.15s ease;
-}
-
-install:hover,
-.open:hover {
-  background-color: #0842a0;
-}
-
-@media (prefers-color-scheme: dark) {
-  install,
-  .open {
-    background-color: #a8c7fa;
-    color: #062e6f;
-  }
-
-  install:hover,
-  .open:hover {
-    background-color: #bdd5fb;
-  }
-}
-
-install:focus-visible,
-.open:focus-visible {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-
-
-
-/* ===== Forced Chrome update gate ===== */
-#updateGate{
-  display:none;position:fixed;inset:0;z-index:99999;background:var(--bg);color:var(--ink);
-  flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  padding:calc(1.5rem + env(safe-area-inset-top,0px)) 1.5rem calc(1.5rem + env(safe-area-inset-bottom,0px));
-}
-#updateGate h1{font-size:1.9rem;margin:0 0 .5rem}
-#updateGate p{max-width:30rem;margin:.25rem 0;color:var(--muted)}
-#updateGate .ver{margin-top:.75rem;font-size:.85rem}
-#updateGate .btns{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem}
-#updateGate a.open,#updateGate button.open{font-size:.95rem}
-#updateGate button.open{font-family:inherit}
-html.outdated #updateGate{display:flex}
-html.outdated main{display:none}
-</style>
-<script>
-  // Forces Chromium browsers older than Chrome 158 to update before using this page.
-  (function () {
-    var MIN = 158, v = 0, i;
-    try {
-      var brands = (navigator.userAgentData && navigator.userAgentData.brands) || [];
-      for (i = 0; i < brands.length; i++) {
-        if (brands[i].brand === "Chromium") v = parseInt(brands[i].version, 10) || 0;
-      }
-    } catch (e) {}
-    if (!v) {
-      var m = /(?:Chrome|CriOS)\/(\d+)/.exec(navigator.userAgent);
-      if (m) v = parseInt(m[1], 10);
-    }
-    // v === 0 means not a Chrome/Chromium browser (Firefox, Safari...), so it is left alone.
-    var preview = /[?&]preview-update\b/.test(location.search);
-    if ((v && v < MIN) || preview) {
-      window.GOOBLET_OUTDATED = true;
-      window.GOOBLET_CHROME_VERSION = v;
-      document.documentElement.classList.add("outdated");
-    }
-  })();
-</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pocket Shelf</title>
+<meta name="description" content="Small web apps that install to your home screen and work offline.">
+<meta name="theme-color" content="#123c33">
+<!-- Origin trial token for the <install> element (only needed if the flag is not enabled): <meta http-equiv="origin-trial" content="YOUR_TOKEN"> -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
-<div id="updateGate" role="alertdialog" aria-modal="true" aria-labelledby="updateGateTitle">
-  <h1 id="updateGateTitle">Please update Chrome</h1>
-  <p>This page needs <strong>Chrome 158</strong> or newer to install Gooblet Forest 3D.</p>
-  <p class="ver" id="updateGateVer"></p>
-  <p>To update: open Chrome's menu (&#8942;) &rarr; Help &rarr; About Google Chrome, then relaunch the browser.</p>
-  <div class="btns">
-    <a class="open" href="https://www.google.com/chrome/" target="_blank" rel="noopener">Get the latest Chrome</a>
-    <button class="open" type="button" onclick="location.reload()">I've updated, check again</button>
+<header class="hero">
+  <div class="wrap">
+    <h1>Pocket Shelf</h1>
+    <p>Small apps that install to your home screen and keep working without a connection.</p>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search apps" aria-label="Search apps" autocomplete="off">
+      <install><button id="installStore" type="button" hidden>Install this store</button></install>
+    </div>
   </div>
-</div>
-<script>
-  if (window.GOOBLET_OUTDATED) {
-    document.getElementById("updateGateVer").textContent = window.GOOBLET_CHROME_VERSION
-      ? "Your version: Chrome " + window.GOOBLET_CHROME_VERSION : "";
-  }
-</script>
-
-<main>
-  <h1>install gooblet forest 3d</h1>
-  <p class="sub">Install apps straight from this page.</p>
-  <div id="unsupported" class="notice">This browser doesn't support the <code>&lt;install&gt;</code> element yet, so each app shows an Open link instead. try updating to chrome 158.</div>
-  <ul id="list"></ul>
+</header>
+<main class="wrap">
+  <div id="chips" class="chips" role="group" aria-label="Filter by category"></div>
+  <ul id="list" class="list"></ul>
+  <p id="empty" class="empty" hidden></p>
 </main>
-
-<script>
-  // Add more apps here. Each needs the app's address; the page finds its manifest automatically.
-  const APPS = [
-  {
-    name: "Gooblet Forest 3D",
-    tag: "this is a large update you will have to reinstall it via here. you can use it offline.",
-    url: "https://snoopy9989.github.io/game.html",
-    icon: "🌲",
-    color: "#2f7d4f"
-  },
-  {
-    name: "TAG ESCAPE",
-    tag: "Collect coins, avoid the taggers, and reach the green exit across 100 levels.",
-    url: "https://nickyserver.github.io",
-    icon: "⚡",
-    color: "#d97706"
-  },
-  {
-    name: "slope2",
-    tag: "the og slope 2",
-    url: "https://vavstorage.github.io",
-    icon: "o",
-    color: "#d97706"
-  },
-  {
-  name: "slow roads",
-    tag: "the car game pwa",
-    url: "https://slowroads.io",
-    icon: "",
-    color: "#d97706"
-  },
-  {
-    name: "AEGIS PROTOCOL",
-    tag: "3D Tactical FPS featuring Adaptive Beta AI and cross-device multiplayer PvP rooms.",
-    url: "https://brogamer654.github.io",
-    icon: "🛡️",
-    color: "#2563eb"
-  }
-];
-
-
-
-  // Used only if an app's page doesn't link a manifest we can read.
-  const MANIFEST_GUESSES = ["manifest.webmanifest", "manifest.json"];
-
-  const tile = (emoji, color) => "data:image/svg+xml," + encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="${color}"/>` +
-    `<text x="32" y="44" font-size="34" text-anchor="middle">${emoji}</text></svg>`);
-
-  async function getJson(u) {
-    const r = await fetch(u, { credentials: "omit", redirect: "error" });
-    if (!r.ok) throw new Error(r.status);
-    return { json: await r.json(), url: u };
-  }
-
-  // Look for <link rel="manifest"> on the app's page, then try common file names.
-  async function findManifest(appUrl) {
-    try {
-      const html = await (await fetch(appUrl, { credentials: "omit" })).text();
-      const href = new DOMParser().parseFromString(html, "text/html").querySelector('link[rel~="manifest"]')?.getAttribute("href");
-      if (href) return await getJson(new URL(href, appUrl).href);
-    } catch {}
-    for (const g of MANIFEST_GUESSES) {
-      try { return await getJson(new URL(g, appUrl).href); } catch {}
-    }
-    return null;
-  }
-
-  // The manifest ID is the manifest's "id" resolved against its start_url, or the start_url itself.
-  function manifestId(m, manifestUrl) {
-    const start = new URL(m.start_url || ".", manifestUrl);
-    return m.id ? new URL(m.id, start.origin).href : start.href.split("#")[0];
-  }
-
-  const supported = !(document.createElement("install") instanceof HTMLUnknownElement);
-  if (!supported && !window.GOOBLET_OUTDATED) document.getElementById("unsupported").classList.add("show");
-
-  for (const app of (window.GOOBLET_OUTDATED ? [] : APPS)) {
-    const li = document.createElement("li");
-    li.className = "app";
-    li.innerHTML = `
-      <img alt="" src="${tile(app.icon, app.color)}">
-      <div class="info"><h2></h2><p></p></div>
-      <div class="action"><span class="slot"></span><span class="msg" role="status"></span></div>`;
-    li.querySelector("h2").textContent = app.name;
-    li.querySelector("p").textContent = app.tag;
-    const slot = li.querySelector(".slot"), msg = li.querySelector(".msg");
-    document.getElementById("list").append(li);
-
-    const open = document.createElement("a");
-    open.className = "open"; open.href = app.url; open.target = "_blank"; open.rel = "noopener"; open.textContent = "Open";
-
-    (async () => {
-      if (!supported) { slot.append(open); return; }
-      msg.textContent = "Checking app…";
-      const found = await findManifest(app.url);
-      if (!found) {
-        slot.append(open);
-        msg.textContent = "No readable manifest found, so it can't be installed from here.";
-        return;
-      }
-      // <install> renders the browser's own button; the Open link is its fallback content.
-      const el = document.createElement("install");
-      el.setAttribute("manifest", found.url);
-      el.setAttribute("manifestid", manifestId(found.json, found.url));
-      el.append(open);
-      el.addEventListener("promptaction", () => { msg.textContent = "Installing…"; });
-      el.addEventListener("promptdismiss", () => { msg.textContent = "Cancelled"; });
-      slot.append(el);
-      msg.textContent = "";
-    })();
-  }
-  addEventListener("appinstalled", () => {
-    document.querySelectorAll(".msg").forEach(m => { if (m.textContent === "Installing…") m.textContent = "Installed"; });
-  });
-</script>
+<footer class="wrap foot">
+  <p>Choose Install on any app to add it to your device. If your browser has no Install button here, open the app and use its menu. On iPhone, use Share, then Add to Home Screen.</p>
+</footer>
+<script src="app.js"></script>
 </body>
 </html>

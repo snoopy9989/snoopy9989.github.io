@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Notes</title>
+<meta name="description" content="Quick notes saved on this device.">
+<meta name="theme-color" content="#2d5da8">
+<!-- Origin trial token for the <install> element (only needed if the flag is not enabled): <meta http-equiv="origin-trial" content="YOUR_TOKEN"> -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f4f2;--ink:#14312a;--mute:#5d726b;--line:#cfdad5;--accent:#2d5da8;--on:#fff;
+  --pad:max(16px,env(safe-area-inset-left))}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c18;--ink:#e6f0ec;--mute:#8da39b;--line:#25392f}}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;background:var(--accent);color:var(--on);padding:.65em 1.1em;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) var(--pad) 10px;border-bottom:1px solid var(--line)}
+.top a{color:var(--mute);text-decoration:none;font-size:14px}
+.top h1{font-size:18px;flex:1}
+#install{display:none;padding:.4em .8em;font-size:14px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;padding:16px var(--pad)}
+
+.row{display:block;width:100%;text-align:left;background:transparent;color:var(--ink);border-radius:0;border-bottom:1px solid var(--line);padding:14px 2px;font-weight:400}
+.row b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row small{color:var(--mute)}
+.bar{display:flex;gap:8px;margin-bottom:12px}
+.bar .grow{flex:1}
+textarea{flex:1;width:100%;resize:none;border:0;background:transparent;font-size:18px;line-height:1.6;padding:4px 0}
+textarea:focus-visible{outline:0}
+.empty{color:var(--mute);padding:28px 0}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../../" aria-label="Back to the store">&larr; Store</a>
+  <h1>Notes</h1>
+  <install><button id="install" class="ghost" type="button">Install</button></install>
+</header>
+
+<main>
+  <section id="listView">
+    <div class="bar"><button id="newBtn" type="button">New note</button></div>
+    <div id="list"></div>
+  </section>
+  <section id="editView" hidden style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="bar"><button id="backBtn" class="ghost" type="button">Done</button><span class="grow"></span><button id="delBtn" class="ghost" type="button">Delete</button></div>
+    <textarea id="text" placeholder="Start typing" aria-label="Note text"></textarea>
+  </section>
+</main>
+
+<script>
+// --- PWA plumbing: service worker. <install> is the browser's own install button; the button inside it is only a fallback. ---
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let deferred;
+const installBtn = document.getElementById('install');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; installBtn.style.display = 'inline-block'; });
+installBtn.onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; installBtn.style.display = 'none'; };
+addEventListener('appinstalled', () => { installBtn.style.display = 'none'; });
+// --- app code ---
+
+const KEY = 'notes.v1';
+let notes = [];
+try { notes = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+let cur = null;
+const $ = id => document.getElementById(id);
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} };
+function renderList() {
+  const el = $('list'); el.innerHTML = '';
+  if (!notes.length) { el.innerHTML = '<p class="empty">No notes yet. Select New note to write your first one.</p>'; return; }
+  notes.slice().sort((a, b) => b.t - a.t).forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'row'; b.type = 'button';
+    const first = (n.text.split('\n')[0] || '').trim() || 'Untitled note';
+    const b1 = document.createElement('b'); b1.textContent = first;
+    const s = document.createElement('small'); s.textContent = new Date(n.t).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    b.append(b1, s);
+    b.onclick = () => open(n.id);
+    el.appendChild(b);
+  });
+}
+function open(id) {
+  cur = notes.find(n => n.id === id);
+  $('text').value = cur.text;
+  $('listView').hidden = true; $('editView').hidden = false;
+  $('text').focus();
+}
+function close() {
+  if (cur && !cur.text.trim()) notes = notes.filter(n => n !== cur);
+  cur = null; save(); renderList();
+  $('editView').hidden = true; $('listView').hidden = false;
+}
+$('newBtn').onclick = () => { const n = { id: Date.now().toString(36), text: '', t: Date.now() }; notes.push(n); open(n.id); };
+$('backBtn').onclick = close;
+$('delBtn').onclick = () => { if (cur && confirm('Delete this note?')) { notes = notes.filter(n => n !== cur); cur = null; save(); close(); } };
+$('text').oninput = e => { cur.text = e.target.value; cur.t = Date.now(); save(); };
+renderList();
+
+</script>
+</body>
+</html>

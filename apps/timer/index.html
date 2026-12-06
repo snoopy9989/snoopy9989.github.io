@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Timer</title>
+<meta name="description" content="Stopwatch with laps and a countdown timer.">
+<meta name="theme-color" content="#7a3fa0">
+<!-- Origin trial token for the <install> element (only needed if the flag is not enabled): <meta http-equiv="origin-trial" content="YOUR_TOKEN"> -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f4f2;--ink:#14312a;--mute:#5d726b;--line:#cfdad5;--accent:#7a3fa0;--on:#fff;
+  --pad:max(16px,env(safe-area-inset-left))}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c18;--ink:#e6f0ec;--mute:#8da39b;--line:#25392f}}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;background:var(--accent);color:var(--on);padding:.65em 1.1em;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) var(--pad) 10px;border-bottom:1px solid var(--line)}
+.top a{color:var(--mute);text-decoration:none;font-size:14px}
+.top h1{font-size:18px;flex:1}
+#install{display:none;padding:.4em .8em;font-size:14px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;padding:16px var(--pad)}
+
+.tabs{display:flex;gap:8px;margin-bottom:20px}
+.tabs button{flex:1}
+.tabs button[aria-selected=false]{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.clock{font-size:64px;font-weight:300;text-align:center;font-variant-numeric:tabular-nums;margin:12px 0 24px}
+.btns{display:flex;gap:10px;justify-content:center}
+.btns button{min-width:110px}
+.set{display:flex;gap:10px;justify-content:center;margin-bottom:8px}
+.set label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+.set input{width:90px;border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:.5em;text-align:center;font-size:20px}
+ol{margin-top:20px;padding-left:28px;overflow:auto;font-variant-numeric:tabular-nums;color:var(--mute)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../../" aria-label="Back to the store">&larr; Store</a>
+  <h1>Timer</h1>
+  <install><button id="install" class="ghost" type="button">Install</button></install>
+</header>
+
+<main>
+  <div class="tabs" role="tablist">
+    <button id="tabSw" role="tab" aria-selected="true" type="button">Stopwatch</button>
+    <button id="tabCd" role="tab" aria-selected="false" type="button">Countdown</button>
+  </div>
+  <section id="sw">
+    <div class="clock" id="swClock">00:00.00</div>
+    <div class="btns"><button id="swGo" type="button">Start</button><button id="swLap" class="ghost" type="button">Lap</button><button id="swReset" class="ghost" type="button">Reset</button></div>
+    <ol id="laps"></ol>
+  </section>
+  <section id="cd" hidden>
+    <div class="set" id="cdSet"><label>Minutes<input id="cdM" type="number" min="0" max="999" value="5" inputmode="numeric"></label><label>Seconds<input id="cdS" type="number" min="0" max="59" value="0" inputmode="numeric"></label></div>
+    <div class="clock" id="cdClock">05:00</div>
+    <div class="btns"><button id="cdGo" type="button">Start</button><button id="cdReset" class="ghost" type="button">Reset</button></div>
+  </section>
+</main>
+
+<script>
+// --- PWA plumbing: service worker. <install> is the browser's own install button; the button inside it is only a fallback. ---
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let deferred;
+const installBtn = document.getElementById('install');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; installBtn.style.display = 'inline-block'; });
+installBtn.onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; installBtn.style.display = 'none'; };
+addEventListener('appinstalled', () => { installBtn.style.display = 'none'; });
+// --- app code ---
+
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2, '0');
+function tab(which) {
+  $('sw').hidden = which !== 'sw'; $('cd').hidden = which !== 'cd';
+  $('tabSw').setAttribute('aria-selected', which === 'sw'); $('tabCd').setAttribute('aria-selected', which === 'cd');
+}
+$('tabSw').onclick = () => tab('sw'); $('tabCd').onclick = () => tab('cd');
+
+// Stopwatch
+let swStart = 0, swAcc = 0, swTimer = null, laps = [];
+const swNow = () => swAcc + (swTimer ? performance.now() - swStart : 0);
+const fmt = ms => { const c = Math.floor(ms / 10) % 100, s = Math.floor(ms / 1000) % 60, m = Math.floor(ms / 60000); return pad(m) + ':' + pad(s) + '.' + pad(c); };
+const swDraw = () => { $('swClock').textContent = fmt(swNow()); };
+$('swGo').onclick = () => {
+  if (swTimer) { swAcc = swNow(); clearInterval(swTimer); swTimer = null; $('swGo').textContent = 'Resume'; }
+  else { swStart = performance.now(); swTimer = setInterval(swDraw, 30); $('swGo').textContent = 'Stop'; }
+  swDraw();
+};
+$('swLap').onclick = () => { if (!swTimer) return; laps.unshift(swNow()); $('laps').innerHTML = laps.map((l, i) => '<li>' + fmt(l) + '</li>').join(''); };
+$('swReset').onclick = () => { clearInterval(swTimer); swTimer = null; swAcc = 0; laps = []; $('laps').innerHTML = ''; $('swGo').textContent = 'Start'; swDraw(); };
+
+// Countdown
+let cdEnd = 0, cdLeft = 0, cdTimer = null;
+const readSet = () => (Math.max(0, +$('cdM').value || 0) * 60 + Math.min(59, Math.max(0, +$('cdS').value || 0))) * 1000;
+const cdFmt = ms => { const t = Math.ceil(ms / 1000); return pad(Math.floor(t / 60)) + ':' + pad(t % 60); };
+function beep() {
+  try {
+    const ac = new (window.AudioContext || window.webkitAudioContext)();
+    [0, 0.25, 0.5].forEach(t => { const o = ac.createOscillator(), g = ac.createGain(); o.connect(g); g.connect(ac.destination); o.frequency.value = 880; g.gain.value = 0.2; o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.15); });
+  } catch (e) {}
+  if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+}
+function cdTick() {
+  const left = cdEnd - Date.now();
+  if (left <= 0) { clearInterval(cdTimer); cdTimer = null; cdLeft = 0; $('cdClock').textContent = '00:00'; $('cdGo').textContent = 'Start'; beep(); return; }
+  $('cdClock').textContent = cdFmt(left);
+}
+$('cdGo').onclick = () => {
+  if (cdTimer) { cdLeft = cdEnd - Date.now(); clearInterval(cdTimer); cdTimer = null; $('cdGo').textContent = 'Resume'; return; }
+  if (!cdLeft) cdLeft = readSet();
+  if (!cdLeft) return;
+  cdEnd = Date.now() + cdLeft; cdTimer = setInterval(cdTick, 200); $('cdGo').textContent = 'Pause'; cdTick();
+};
+$('cdReset').onclick = () => { clearInterval(cdTimer); cdTimer = null; cdLeft = 0; $('cdGo').textContent = 'Start'; $('cdClock').textContent = cdFmt(readSet()); };
+['cdM', 'cdS'].forEach(i => $(i).oninput = () => { if (!cdTimer && !cdLeft) $('cdClock').textContent = cdFmt(readSet()); });
+
+</script>
+</body>
+</html>

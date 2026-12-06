@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Palette</title>
+<meta name="description" content="Pick a color, copy its codes, keep a swatch list.">
+<meta name="theme-color" content="#c2306b">
+<!-- Origin trial token for the <install> element (only needed if the flag is not enabled): <meta http-equiv="origin-trial" content="YOUR_TOKEN"> -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;margin:0}
+:root{--bg:#f1f4f2;--ink:#14312a;--mute:#5d726b;--line:#cfdad5;--accent:#c2306b;--on:#fff;
+  --pad:max(16px,env(safe-area-inset-left))}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1c18;--ink:#e6f0ec;--mute:#8da39b;--line:#25392f}}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;background:var(--accent);color:var(--on);padding:.65em 1.1em;font-weight:600}
+button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) var(--pad) 10px;border-bottom:1px solid var(--line)}
+.top a{color:var(--mute);text-decoration:none;font-size:14px}
+.top h1{font-size:18px;flex:1}
+#install{display:none;padding:.4em .8em;font-size:14px}
+main{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;max-width:560px;margin:0 auto;padding:16px var(--pad)}
+
+.pick{display:flex;gap:12px;align-items:stretch;margin-bottom:16px}
+#sw{flex:1;height:140px;border-radius:18px;box-shadow:inset 0 0 0 1.5px var(--line)}
+input[type=color]{width:84px;height:auto;border:0;background:transparent;padding:0;cursor:pointer}
+.val{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.val code{flex:1;font-size:17px}
+.val button{padding:.35em .8em;font-size:14px}
+.acts{display:flex;gap:8px;margin:16px 0}
+.saved{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.saved button{width:44px;height:44px;padding:0;border-radius:12px;box-shadow:inset 0 0 0 1.5px var(--line)}
+.hint{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a href="../../" aria-label="Back to the store">&larr; Store</a>
+  <h1>Palette</h1>
+  <install><button id="install" class="ghost" type="button">Install</button></install>
+</header>
+
+<main>
+  <div class="pick"><div id="sw" role="img" aria-label="Selected color"></div><input id="c" type="color" value="#c2306b" aria-label="Choose a color"></div>
+  <div class="val"><code id="vHex"></code><button class="ghost" data-c="vHex" type="button">Copy</button></div>
+  <div class="val"><code id="vRgb"></code><button class="ghost" data-c="vRgb" type="button">Copy</button></div>
+  <div class="val"><code id="vHsl"></code><button class="ghost" data-c="vHsl" type="button">Copy</button></div>
+  <div class="acts"><button id="rand" class="ghost" type="button">Random</button><button id="keep" type="button">Save swatch</button></div>
+  <p class="hint" id="hint">Saved swatches appear here. Select one to load it, double-click to remove.</p>
+  <div class="saved" id="saved"></div>
+</main>
+
+<script>
+// --- PWA plumbing: service worker. <install> is the browser's own install button; the button inside it is only a fallback. ---
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let deferred;
+const installBtn = document.getElementById('install');
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; installBtn.style.display = 'inline-block'; });
+installBtn.onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; installBtn.style.display = 'none'; };
+addEventListener('appinstalled', () => { installBtn.style.display = 'none'; });
+// --- app code ---
+
+const KEY = 'palette.v1';
+let saved = [];
+try { saved = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
+const $ = id => document.getElementById(id);
+function hsl(r, g, b) {
+  r /= 255; g /= 255; b /= 255;
+  const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn;
+  let h = 0, s = 0;
+  if (d) {
+    s = d / (1 - Math.abs(2 * l - 1));
+    h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    h = Math.round(h * 60); if (h < 0) h += 360;
+  }
+  return 'hsl(' + h + ', ' + Math.round(s * 100) + '%, ' + Math.round(l * 100) + '%)';
+}
+function set(hex) {
+  $('c').value = hex; $('sw').style.background = hex;
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  $('vHex').textContent = hex.toUpperCase();
+  $('vRgb').textContent = 'rgb(' + r + ', ' + g + ', ' + b + ')';
+  $('vHsl').textContent = hsl(r, g, b);
+}
+function drawSaved() {
+  const el = $('saved'); el.innerHTML = '';
+  saved.forEach(h => {
+    const b = document.createElement('button'); b.type = 'button'; b.style.background = h; b.title = h; b.setAttribute('aria-label', 'Swatch ' + h);
+    b.onclick = () => set(h);
+    b.ondblclick = () => { saved = saved.filter(x => x !== h); persist(); drawSaved(); };
+    el.appendChild(b);
+  });
+  $('hint').style.display = saved.length ? 'none' : 'block';
+}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+$('c').oninput = e => set(e.target.value);
+$('rand').onclick = () => set('#' + Math.floor(Math.random() * 0xffffff).toString(16).padStart(6, '0'));
+$('keep').onclick = () => { const h = $('c').value; if (!saved.includes(h)) { saved.unshift(h); persist(); drawSaved(); } };
+document.querySelectorAll('[data-c]').forEach(b => b.onclick = async () => {
+  const t = $(b.dataset.c).textContent;
+  try { await navigator.clipboard.writeText(t); b.textContent = 'Copied'; } catch (e) { b.textContent = 'Press Ctrl+C'; }
+  setTimeout(() => b.textContent = 'Copy', 1200);
+});
+set($('c').value); drawSaved();
+
+</script>
+</body>
+</html>

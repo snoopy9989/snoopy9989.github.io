@@ -1,0 +1,79 @@
+{
+  "apps": [
+    {
+      "id": "calculator",
+      "name": "Calculator",
+      "description": "Everyday arithmetic with keyboard support.",
+      "category": "Tools",
+      "path": "apps/calculator/",
+      "color": "#1f6f5c",
+      "files": [
+        "apps/calculator/",
+        "apps/calculator/index.html",
+        "apps/calculator/manifest.webmanifest",
+        "apps/calculator/icon-192.png",
+        "apps/calculator/icon-512.png"
+      ]
+    },
+    {
+      "id": "notes",
+      "name": "Notes",
+      "description": "Quick notes saved on this device.",
+      "category": "Productivity",
+      "path": "apps/notes/",
+      "color": "#2d5da8",
+      "files": [
+        "apps/notes/",
+        "apps/notes/index.html",
+        "apps/notes/manifest.webmanifest",
+        "apps/notes/icon-192.png",
+        "apps/notes/icon-512.png"
+      ]
+    },
+    {
+      "id": "todo",
+      "name": "To-Do",
+      "description": "A simple checklist that works offline.",
+      "category": "Productivity",
+      "path": "apps/todo/",
+      "color": "#b5471f",
+      "files": [
+        "apps/todo/",
+        "apps/todo/index.html",
+        "apps/todo/manifest.webmanifest",
+        "apps/todo/icon-192.png",
+        "apps/todo/icon-512.png"
+      ]
+    },
+    {
+      "id": "timer",
+      "name": "Timer",
+      "description": "Stopwatch with laps and a countdown timer.",
+      "category": "Tools",
+      "path": "apps/timer/",
+      "color": "#7a3fa0",
+      "files": [
+        "apps/timer/",
+        "apps/timer/index.html",
+        "apps/timer/manifest.webmanifest",
+        "apps/timer/icon-192.png",
+        "apps/timer/icon-512.png"
+      ]
+    },
+    {
+      "id": "palette",
+      "name": "Palette",
+      "description": "Pick a color, copy its codes, keep a swatch list.",
+      "category": "Design",
+      "path": "apps/palette/",
+      "color": "#c2306b",
+      "files": [
+        "apps/palette/",
+        "apps/palette/index.html",
+        "apps/palette/manifest.webmanifest",
+        "apps/palette/icon-192.png",
+        "apps/palette/icon-512.png"
+      ]
+    }
+  ]
+}
