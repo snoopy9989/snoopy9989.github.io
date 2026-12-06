@@ -1,0 +1,25 @@
+{
+  "id": "/pocket-shelf/gooblet-forest",
+  "name": "Gooblet Forest 3D",
+  "short_name": "Gooblet Forest 3D",
+  "description": "Explore a 3D forest as a gooblet. Plays offline once installed.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f4f2",
+  "theme_color": "#2f7d4a",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
