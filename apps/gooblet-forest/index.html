@@ -1,0 +1,4677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>gooblet forest 3d</title>
+
+<link rel="icon" type="image/png" href="/favicon.png">    
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12301f">      
+
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+body{
+    margin:0;
+    overflow:hidden;
+    font-family:'Fredoka', sans-serif;
+    background:#87d37c;
+    user-select: none;
+}
+
+#gameContainer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+#startScreen{
+    position:absolute;
+    inset:0;
+    background: radial-gradient(circle at top,#b9ffb0,#7dd86e 60%,#5fb553);
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:50;
+    overflow:hidden;
+}
+
+.leaf{
+    position:absolute;
+    width:60px;
+    height:60px;
+    background:#6cc65f;
+    border-radius:60% 40% 60% 40%;
+    opacity:0.25;
+    animation:floatLeaf linear infinite;
+}
+
+@keyframes floatLeaf{
+    from{ transform:translateY(-100px) rotate(0deg); }
+    to{ transform:translateY(110vh) rotate(360deg); }
+}
+
+.confetti{
+    position:absolute;
+    top:-20px;
+    width:12px;
+    height:12px;
+    opacity:0.95;
+    animation:confettiFall linear forwards;
+    z-index:5;
+    pointer-events:none;
+}
+
+@keyframes confettiFall{
+    0%{ transform:translateY(0) rotate(0deg); opacity:1; }
+    100%{ transform:translateY(110vh) rotate(720deg); opacity:0.3; }
+}
+
+#gameTitle{ cursor:pointer; }
+
+#gameTitle{
+    font-size:82px;
+    color:white;
+    text-shadow: 0 4px 0 #4f9a46, 0 8px 20px rgba(0,0,0,0.25);
+    animation:wobble 3s ease-in-out infinite;
+    margin-bottom:20px;
+    z-index:2;
+}
+
+#subtitle{
+    font-size:24px;
+    color:#efffe9;
+    margin-bottom:40px;
+    z-index:2;
+    text-align: center;
+}
+
+@keyframes wobble{
+    0%{ transform:rotate(-3deg) scale(1); }
+    50%{ transform:rotate(3deg) scale(1.03); }
+    100%{ transform:rotate(-3deg) scale(1); }
+}
+
+.menuButton{
+    width:280px;
+    padding:18px;
+    margin:12px;
+    font-size:30px;
+    border:none;
+    border-radius:22px;
+    cursor:pointer;
+    background:white;
+    color:#4f9a46;
+    font-family:'Fredoka', sans-serif;
+    font-weight:700;
+    box-shadow:0 8px 0 #5fb553;
+    transition:0.15s;
+    z-index:2;
+}
+
+.menuButton:hover{ transform:translateY(-3px) scale(1.03); }
+.menuButton:active{ transform:translateY(4px); box-shadow:0 3px 0 #5fb553; }
+
+#ui{
+    position:absolute;
+    top:12px;
+    left:12px;
+    display:none;
+    gap:12px;
+    flex-direction:column;
+    z-index:20;
+}
+
+.playerCard{
+    background:rgba(255,255,255,0.9);
+    padding:14px 18px;
+    border-radius:20px;
+    color:#2c5f2a;
+    min-width:230px;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    border:4px solid #7dd86e;
+}
+
+.playerTitle{ font-size:24px; font-weight:700; margin-bottom:5px; }
+.stat{ font-size:18px; }
+
+#levelDisplay {
+    position:absolute;
+    top:12px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(255,255,255,0.9);
+    padding:12px 24px;
+    border-radius:20px;
+    color:#2c5f2a;
+    font-size:22px;
+    font-weight:700;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    border:4px solid #7dd86e;
+    display:none;
+    z-index:20;
+}
+
+.shopButton{
+    position:absolute;
+    top:12px;
+    padding:14px 22px;
+    border:none;
+    border-radius:18px;
+    cursor:pointer;
+    color:white;
+    font-size:20px;
+    font-family:'Fredoka', sans-serif;
+    background:#58a84f;
+    box-shadow:0 5px 0 #3e7e38;
+    z-index:20;
+    display:none;
+}
+
+#shopButton1{ right:15px; }
+#shopButton2{ right:170px; }
+#menuButton{ right:325px; background:#6dbd63; }
+
+.shop{
+    position:absolute;
+    top:70px;
+    width:240px;
+    max-height:60vh;
+    overflow-y:auto;
+    background:rgba(255,255,255,0.95);
+    border-radius:20px;
+    padding:15px;
+    display:none;
+    z-index:20;
+    box-shadow:0 8px 20px rgba(0,0,0,0.25);
+    border:4px solid #7dd86e;
+}
+
+#shop1{ right:15px; }
+#shop2{ right:170px; }
+.shop h2{ margin-top:0; color:#3d7c38; }
+
+.shopItem{
+    width:100%;
+    margin-top:8px;
+    padding:12px;
+    border:none;
+    border-radius:14px;
+    cursor:pointer;
+    background:#6bc461;
+    color:white;
+    font-size:17px;
+    font-family:'Fredoka', sans-serif;
+}
+.shopItem:hover{ background:#5aae50; }
+
+#settingsScreen, #raceTrackSelect, #raceResultScreen{
+    position:absolute;
+    inset:0;
+    background:rgba(20,40,20,0.92);
+    display:none;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    z-index:100;
+}
+
+.settingsPanel{
+    width:420px;
+    max-width:90%;
+    background:white;
+    border-radius:28px;
+    padding:30px;
+    text-align:center;
+    box-shadow:0 10px 30px rgba(0,0,0,0.35);
+    border:5px solid #7dd86e;
+}
+
+.settingsTitle{ font-size:42px; color:#4f9a46; margin-bottom:20px; }
+.settingRow{ margin:18px 0; font-size:22px; color:#2c5f2a; }
+
+.settingButton{
+    margin-top:10px;
+    padding:12px 20px;
+    border:none;
+    border-radius:16px;
+    background:#66bb5a;
+    color:white;
+    font-size:20px;
+    cursor:pointer;
+    font-family:'Fredoka', sans-serif;
+}
+.settingButton:hover{ background:#58a84f; }
+
+
+/* --- GAME MODE FOLDER MENU --- */
+#gameModeFolders{
+    width:min(900px,92vw);
+    display:grid;
+    grid-template-columns:repeat(2,minmax(240px,1fr));
+    gap:18px;
+    margin-top:18px;
+}
+.gameFolder{
+    min-height:145px;
+    padding:22px;
+    border:none;
+    border-radius:26px;
+    cursor:pointer;
+    background:rgba(255,255,255,0.96);
+    color:#3d7c38;
+    font-family:'Fredoka',sans-serif;
+    box-shadow:0 8px 0 #5fb553, 0 14px 28px rgba(0,0,0,0.16);
+    transition:transform .15s, box-shadow .15s;
+    text-align:left;
+}
+.gameFolder:hover{ transform:translateY(-4px) scale(1.015); box-shadow:0 12px 0 #5fb553, 0 18px 32px rgba(0,0,0,0.18); }
+.gameFolder:active{ transform:translateY(4px); box-shadow:0 4px 0 #5fb553; }
+.gameFolderIcon{ font-size:42px; display:block; margin-bottom:8px; }
+.gameFolderTitle{ font-size:28px; font-weight:700; display:block; }
+.gameFolderDescription{ font-size:16px; color:#648060; display:block; margin-top:4px; }
+.gameModePanel{
+    width:min(760px,92vw);
+    max-height:72vh;
+    overflow-y:auto;
+    background:rgba(255,255,255,0.96);
+    border-radius:28px;
+    padding:24px;
+    box-shadow:0 12px 34px rgba(0,0,0,0.28);
+    border:5px solid #7dd86e;
+    display:none;
+    flex-direction:column;
+    align-items:center;
+}
+.gameModePanelTitle{ font-size:38px; color:#4f9a46; margin:0 0 5px; }
+.gameModePanelSub{ font-size:17px; color:#648060; margin-bottom:16px; text-align:center; }
+.gameModeButtonGrid{
+    width:100%;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(220px,1fr));
+    gap:12px;
+}
+.folderBackButton{ margin-top:18px; width:220px; font-size:22px; }
+@media (max-width:650px){
+    #gameModeFolders{ grid-template-columns:1fr; }
+    .gameModeButtonGrid{ grid-template-columns:1fr; }
+    .gameFolder{ min-height:120px; }
+}
+
+/* --- RACE MODE STYLES --- */
+#raceHud{
+    position:absolute;
+    top:12px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(255,255,255,0.92);
+    padding:12px 26px;
+    border-radius:20px;
+    color:#2c5f2a;
+    font-size:18px;
+    font-weight:700;
+    box-shadow:0 6px 18px rgba(0,0,0,0.2);
+    border:4px solid #f39c12;
+    display:none;
+    z-index:20;
+    text-align:center;
+    min-width:280px;
+}
+#raceHud .raceHudRow{ margin-top:4px; font-size:16px; }
+.raceProgressBar{
+    width:260px;
+    height:14px;
+    background:#e0e0e0;
+    border-radius:8px;
+    margin:8px auto 4px;
+    overflow:hidden;
+    border:2px solid #4f9a46;
+}
+#raceProgressFill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#f39c12,#e74c3c);
+    transition:width 0.1s linear;
+}
+#raceCountdownOverlay{
+    position:absolute;
+    inset:0;
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:90;
+    pointer-events:none;
+}
+#raceCountdownText{
+    font-size:140px;
+    color:white;
+    text-shadow:0 6px 0 #d35400, 0 12px 30px rgba(0,0,0,0.4);
+    font-weight:700;
+}
+#raceQuitButton{ right:15px; background:#d35400; box-shadow:0 5px 0 #a04000; }
+.raceTrackRow{
+    width:100%;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+}
+.raceTrackBest{ font-size:14px; color:#3d7c38; font-weight:700; margin-top:2px; }
+
+/* --- TOUCH CONTROLS STYLES --- */
+#touchControls {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 240px;
+    z-index: 30;
+    pointer-events: none;
+    display: none;
+}
+
+#dpad {
+    position: absolute;
+    bottom: 25px;
+    left: 25px;
+    width: 300px;  
+    height: 300px; 
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px;
+    pointer-events: auto;
+}
+
+#btnJump {
+    position: absolute;
+    bottom: 45px;
+    right: 35px;
+    width: 150px;  
+    height: 150px; 
+    border-radius: 50%;
+    font-size: 24px; 
+    pointer-events: auto;
+}
+  
+.touchBtn {
+    background: rgba(255, 255, 255, 0.55);
+    border: 4px solid #4f9a46;
+    border-radius: 18px;
+    color: #2c5f2a;
+    font-size: 26px;
+    font-weight: bold;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    font-family:'Fredoka', sans-serif;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+.touchBtn:important-active, .touchBtn:active {
+    background: rgba(125, 216, 110, 0.9);
+    color: white;
+    transform: scale(0.95);
+}
+
+/* --- DEBUG TERMINAL (F7) --- */
+#debugTerminal {
+    position: absolute;
+    top: 40px;
+    left: 40px;
+    width: 520px;
+    max-width: 85vw;
+    height: 320px;
+    max-height: 60vh;
+    background: rgba(10, 14, 10, 0.92);
+    border: 2px solid #4dff88;
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    z-index: 500;
+    display: none;
+    flex-direction: column;
+    font-family: 'Courier New', monospace;
+    overflow: hidden;
+}
+
+#debugTerminalHeader {
+    background: #163018;
+    color: #7dffa3;
+    font-size: 13px;
+    padding: 6px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #4dff88;
+    cursor: default;
+}
+
+#debugTerminalClose {
+    cursor: pointer;
+    color: #7dffa3;
+    background: none;
+    border: none;
+    font-family: inherit;
+    font-size: 14px;
+}
+#debugTerminalClose:hover { color: #fff; }
+
+#debugTerminalOutput {
+    flex: 1;
+    overflow-y: auto;
+    padding: 8px 10px;
+    color: #8cffab;
+    font-size: 13px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+#debugTerminalOutput .term-cmd { color: #ffffff; }
+#debugTerminalOutput .term-err { color: #ff8080; }
+#debugTerminalOutput .term-ok { color: #8cffab; }
+
+#debugTerminalInputRow {
+    display: flex;
+    align-items: center;
+    border-top: 1px solid #2a5a34;
+    padding: 6px 10px;
+    background: rgba(0,0,0,0.25);
+}
+
+#debugTerminalPrompt {
+    color: #4dff88;
+    margin-right: 6px;
+    font-size: 14px;
+}
+
+#debugTerminalInput {
+    flex: 1;
+    background: none;
+    border: none;
+    outline: none;
+    color: #eaffea;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+}
+
+/* --- WORLD SAVE SYSTEM --- */
+#worldSaveControls{
+    position:absolute;
+    top:auto;
+    right:15px;
+    bottom:15px;
+    left:auto;
+    transform:none;
+    display:none;
+    flex-direction:row;
+    gap:10px;
+    z-index:25;
+}
+.worldTopButton{
+    border:none;
+    border-radius:16px;
+    padding:11px 16px;
+    cursor:pointer;
+    background:rgba(255,255,255,.94);
+    color:#3d7c38;
+    font:700 17px 'Fredoka',sans-serif;
+    box-shadow:0 5px 0 #5fb553;
+}
+.worldTopButton:active{transform:translateY(3px);box-shadow:0 2px 0 #5fb553;}
+
+#worlds-modal{
+    position:absolute;
+    inset:0;
+    background:rgba(20,40,20,.94);
+    display:none;
+    justify-content:center;
+    align-items:center;
+    z-index:450;
+}
+#worlds-modal.open{display:flex;}
+.worlds-panel{
+    width:720px;
+    max-width:92vw;
+    max-height:85vh;
+    overflow:hidden;
+    background:white;
+    border:5px solid #7dd86e;
+    border-radius:28px;
+    box-shadow:0 14px 35px rgba(0,0,0,.35);
+    padding:24px;
+}
+.worlds-title{
+    margin:0 0 6px;
+    text-align:center;
+    color:#4f9a46;
+    font-size:38px;
+}
+.worlds-sub{
+    text-align:center;
+    color:#5b7958;
+    margin-bottom:18px;
+    font-size:17px;
+}
+.world-create-row{
+    display:flex;
+    gap:10px;
+    margin-bottom:18px;
+}
+#newWorldName{
+    flex:1;
+    min-width:0;
+    border:3px solid #9bd791;
+    border-radius:14px;
+    padding:12px 14px;
+    outline:none;
+    font:18px 'Fredoka',sans-serif;
+    color:#2c5f2a;
+}
+.world-primary-btn,.world-secondary-btn{
+    border:none;
+    border-radius:14px;
+    padding:12px 16px;
+    cursor:pointer;
+    font:700 17px 'Fredoka',sans-serif;
+}
+.world-primary-btn{background:#66bb5a;color:white;box-shadow:0 4px 0 #4f9a46;}
+.world-secondary-btn{background:#eef9eb;color:#4f9a46;}
+#worlds-list{
+    max-height:50vh;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+}
+.world-entry{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:#f4fbf2;
+    border:3px solid #c5e8bf;
+    border-radius:18px;
+    padding:12px;
+}
+.world-entry-icon{font-size:32px;width:44px;text-align:center;}
+.world-entry-info{flex:1;min-width:0;}
+.world-entry-name{font-size:21px;font-weight:700;color:#2c5f2a;word-break:break-word;}
+.world-entry-meta{font-size:14px;color:#6a8468;margin-top:2px;}
+.world-active-tag{color:#4f9a46;font-size:14px;}
+.world-entry-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;}
+.world-action-btn{
+    border:none;
+    border-radius:12px;
+    padding:9px 11px;
+    cursor:pointer;
+    font-size:16px;
+    background:white;
+    box-shadow:0 2px 6px rgba(0,0,0,.12);
+}
+.world-action-btn:hover{transform:translateY(-1px);}
+.worlds-empty{
+    text-align:center;
+    padding:30px 10px;
+    color:#698565;
+    font-size:18px;
+}
+#save-toast{
+    position:absolute;
+    left:50%;
+    bottom:28px;
+    transform:translate(-50%,20px);
+    background:rgba(30,55,28,.95);
+    color:white;
+    padding:12px 18px;
+    border-radius:15px;
+    font-size:17px;
+    z-index:600;
+    opacity:0;
+    pointer-events:none;
+    transition:.2s;
+    box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+#save-toast.show{opacity:1;transform:translate(-50%,0);}
+@media(max-width:700px){
+    #worldSaveControls{right:10px;bottom:10px;max-width:calc(100vw - 20px);flex-wrap:wrap;justify-content:flex-end;}
+    .worlds-panel{padding:16px;}
+    .world-entry{align-items:flex-start;}
+    .world-entry-actions{width:100%;}
+    .world-entry{flex-wrap:wrap;}
+    .world-entry-icon{width:auto;}
+    .world-entry-info{min-width:calc(100% - 60px);}
+}
+
+
+/* ===== First-install downloading screen ===== */
+#installLoader{
+    position:fixed;
+    inset:0;
+    z-index:99999;
+    display:none;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    background: radial-gradient(circle at top,#1f5a38,#12301f 70%);
+    color:#efffe9;
+    font-family:'Fredoka', sans-serif;
+    text-align:center;
+    padding:20px;
+    box-sizing:border-box;
+    transition:opacity 0.5s ease;
+}
+#installLoader.show{ display:flex; }
+#installLoader.fadeOut{ opacity:0; pointer-events:none; }
+#installLoader img{
+    width:96px; height:96px; border-radius:22px;
+    box-shadow:0 8px 24px rgba(0,0,0,0.35);
+    animation:wobble 3s ease-in-out infinite;
+    margin-bottom:22px;
+}
+#installLoader h2{ margin:0 0 6px; font-size:34px; color:white; text-shadow:0 3px 0 #4f9a46; }
+#installLoaderMsg{ font-size:20px; margin:0 0 22px; min-height:26px; }
+#installLoaderBar{
+    width:min(340px,80vw); height:18px; border-radius:12px;
+    background:rgba(255,255,255,0.18); overflow:hidden;
+    box-shadow:inset 0 2px 4px rgba(0,0,0,0.3);
+}
+#installLoaderFill{
+    height:100%; width:0%; border-radius:12px;
+    background:linear-gradient(90deg,#b9ffb0,#7dd86e);
+    transition:width 0.25s linear;
+}
+#installLoaderPct{ margin-top:12px; font-size:18px; opacity:0.85; }
+
+/* ===== SEASONAL THEMES ===== */
+.settingsPanel{ max-height:92vh; overflow-y:auto; }
+.seasonBtn{ margin:0; padding:8px 12px; font-size:18px; }
+.seasonBtn.active{ outline:4px solid #ffd54a; outline-offset:1px; }
+
+body[data-season]{ background:var(--s-bg); }
+body[data-season] #startScreen{ background:var(--s-start); }
+body[data-season] #gameTitle{ text-shadow:0 4px 0 var(--s-tshadow), 0 8px 20px rgba(0,0,0,0.25); }
+body[data-season] #gameTitle::before, body[data-season] #gameTitle::after{ font-size:0.7em; }
+body[data-season] #subtitle{ color:var(--s-sub); }
+body[data-season] .menuButton{ color:var(--s-main); box-shadow:0 8px 0 var(--s-dark); }
+body[data-season] .menuButton:active{ box-shadow:0 3px 0 var(--s-dark); }
+body[data-season] .gameFolder{ color:var(--s-main); box-shadow:0 8px 0 var(--s-dark), 0 14px 28px rgba(0,0,0,0.16); }
+body[data-season] .gameFolder:hover{ box-shadow:0 12px 0 var(--s-dark), 0 18px 32px rgba(0,0,0,0.18); }
+body[data-season] .gameFolder:active{ box-shadow:0 4px 0 var(--s-dark); }
+body[data-season] .gameFolderDescription, body[data-season] .gameModePanelSub{ color:var(--s-soft); }
+body[data-season] .gameModePanel, body[data-season] .settingsPanel, body[data-season] .playerCard,
+body[data-season] #levelDisplay, body[data-season] .shop, body[data-season] .worlds-panel{ border-color:var(--s-border); }
+body[data-season] .gameModePanelTitle, body[data-season] .settingsTitle, body[data-season] .shop h2{ color:var(--s-main); }
+body[data-season] .settingRow, body[data-season] .playerCard, body[data-season] #levelDisplay{ color:var(--s-text); }
+body[data-season] .shopButton{ background:var(--s-btn); box-shadow:0 5px 0 var(--s-dark); }
+body[data-season] #menuButton{ background:var(--s-btn2); }
+body[data-season] .shopItem, body[data-season] .settingButton{ background:var(--s-btn); }
+body[data-season] .shopItem:hover, body[data-season] .settingButton:hover{ filter:brightness(0.92); }
+
+body[data-season="christmas"] #gameTitle::before{ content:"🎄 "; }
+body[data-season="christmas"] #gameTitle::after{ content:" 🎅"; }
+body[data-season="winter"] #gameTitle::before{ content:"❄️ "; }
+body[data-season="winter"] #gameTitle::after{ content:" ⛄"; }
+body[data-season="spring"] #gameTitle::before{ content:"🌸 "; }
+body[data-season="spring"] #gameTitle::after{ content:" 🐇"; }
+body[data-season="summer"] #gameTitle::before{ content:"☀️ "; }
+body[data-season="summer"] #gameTitle::after{ content:" 🦋"; }
+body[data-season="autumn"] #gameTitle::before{ content:"🍂 "; }
+body[data-season="autumn"] #gameTitle::after{ content:" 🍁"; }
+body[data-season="halloween"] #gameTitle::before{ content:"🎃 "; }
+body[data-season="halloween"] #gameTitle::after{ content:" 👻"; }
+
+/* falling things on the start screen */
+body[data-season] .leaf{ background:var(--s-leaf); }
+body[data-season="christmas"] .leaf, body[data-season="winter"] .leaf{
+    width:14px; height:14px; border-radius:50%; opacity:0.85; box-shadow:0 0 8px rgba(255,255,255,0.8);
+}
+body[data-season="spring"] .leaf{ width:26px; height:26px; border-radius:80% 0 80% 0; opacity:0.6; }
+body[data-season="autumn"] .leaf{ width:42px; height:42px; opacity:0.5; }
+body[data-season="summer"] .leaf, body[data-season="halloween"] .leaf{
+    width:18px; height:18px; border-radius:50%; opacity:0.55; animation-direction:reverse;
+    box-shadow:0 0 10px var(--s-leaf);
+}
+</style>
+</head>
+<body>
+
+<!-- First-install downloading screen (only shown once, when the installed app is first opened) -->
+<div id="installLoader">
+    <img src="icon-192.png" alt="">
+    <h2>Gooblet Forest 3D</h2>
+    <div id="installLoaderMsg">Downloading game files…</div>
+    <div id="installLoaderBar"><div id="installLoaderFill"></div></div>
+    <div id="installLoaderPct">0%</div>
+</div>
+<script>
+(function(){
+    var KEY = "gooblet_install_loader_done";
+    var DURATION = 30000; // 30 seconds
+
+    var isInstalled =
+        (window.matchMedia && (
+            matchMedia("(display-mode: standalone)").matches ||
+            matchMedia("(display-mode: fullscreen)").matches ||
+            matchMedia("(display-mode: minimal-ui)").matches ||
+            matchMedia("(display-mode: window-controls-overlay)").matches
+        )) || window.navigator.standalone === true;
+
+    var alreadyDone = false;
+    try { alreadyDone = localStorage.getItem(KEY) === "1"; } catch(e){}
+
+    // Only on the first launch of the installed app. Add ?preview-install to the URL to test it in a normal tab.
+    var preview = /[?&]preview-install\b/.test(location.search);
+    if ((!isInstalled || alreadyDone) && !preview) return;
+
+    var el   = document.getElementById("installLoader");
+    var fill = document.getElementById("installLoaderFill");
+    var pct  = document.getElementById("installLoaderPct");
+    var msg  = document.getElementById("installLoaderMsg");
+    var steps = [
+        "Downloading game files…",
+        "Planting the forest…",
+        "Teaching the gooblets to walk…",
+        "Almost ready…"
+    ];
+
+    el.classList.add("show");
+    var start = Date.now();
+
+    var timer = setInterval(function(){
+        var t = Math.min(1, (Date.now() - start) / DURATION);
+        fill.style.width = (t * 100) + "%";
+        pct.textContent = Math.floor(t * 100) + "%";
+        msg.textContent = steps[Math.min(steps.length - 1, Math.floor(t * steps.length))];
+        if (t >= 1) {
+            clearInterval(timer);
+            try { localStorage.setItem(KEY, "1"); } catch(e){}
+            el.classList.add("fadeOut");
+            setTimeout(function(){ el.classList.remove("show"); }, 500);
+        }
+    }, 200);
+})();
+</script>
+
+
+<div id="startScreen">
+    <div class="leaf" style="left:10%; animation-duration:9s;"></div>
+    <div class="leaf" style="left:25%; animation-duration:12s;"></div>
+    <div class="leaf" style="left:40%; animation-duration:10s;"></div>
+    <div class="leaf" style="left:60%; animation-duration:14s;"></div>
+    <div class="leaf" style="left:80%; animation-duration:11s;"></div>
+
+    <div id="gameTitle" onclick="handleTitleClick()">Gooblet Forest 3D</div>
+
+    <div id="subtitle">
+        <span id="subtitleText">3D v1.9.0</span>
+
+        <div id="gameModeFolders">
+            <button class="gameFolder" onclick="openGameFolder('adventure')">
+                <span class="gameFolderIcon">🌲</span>
+                <span class="gameFolderTitle">Adventure</span>
+                <span class="gameFolderDescription">Forest levels and the full single-player campaign</span>
+            </button>
+            <button class="gameFolder" onclick="openGameFolder('race')">
+                <span class="gameFolderIcon">🏎️</span>
+                <span class="gameFolderTitle">Race Mode</span>
+                <span class="gameFolderDescription">Choose a racing track and compete against rivals</span>
+            </button>
+            <button class="gameFolder" onclick="openGameFolder('multiplayer')">
+                <span class="gameFolderIcon">👥</span>
+                <span class="gameFolderTitle">Multiplayer</span>
+                <span class="gameFolderDescription">Play together with Player 2 at different difficulties</span>
+            </button>
+            <button class="gameFolder" onclick="openGameFolder('extras')">
+                <span class="gameFolderIcon">✨</span>
+                <span class="gameFolderTitle">Extras</span>
+                <span class="gameFolderDescription">Settings, external games and extra tools</span>
+            </button>
+        </div>
+
+        <div id="gameFolderPanel-adventure" class="gameModePanel">
+            <h2 class="gameModePanelTitle">🌲 Adventure</h2>
+            <div class="gameModePanelSub">Choose your difficulty.</div>
+            <div class="gameModeButtonGrid">
+                <button id="easyButton" class="menuButton" onclick="startGame(false,'easy')">Easy 🌱</button>
+                <button id="easyMediumButton" class="menuButton" onclick="startGame(false,'easy-medium')">Easy Medium 🐤</button>
+                <button id="mediumButton" class="menuButton" onclick="startGame(false,'medium')">Medium 🐔</button>
+                <button id="hardButton" class="menuButton" onclick="startGame(false,'hard')">Hard ⚠️</button>
+            </div>
+            <button class="menuButton folderBackButton" onclick="closeGameFolders()">← Back</button>
+        </div>
+
+        <div id="gameFolderPanel-race" class="gameModePanel">
+            <h2 class="gameModePanelTitle">🏎️ Race Mode</h2>
+            <div class="gameModePanelSub">Pick a track and race against the rivals.</div>
+            <button id="raceModeButton" class="menuButton" style="width:260px; font-size:26px; background:#fff2d9; color:#c0392b; box-shadow:0 8px 0 #e67e22;" onclick="openRaceTrackSelect()">Choose Track</button>
+            <button class="menuButton folderBackButton" onclick="closeGameFolders()">← Back</button>
+        </div>
+
+        <div id="gameFolderPanel-multiplayer" class="gameModePanel">
+            <h2 class="gameModePanelTitle">👥 Multiplayer</h2>
+            <div class="gameModePanelSub">Player 1 uses the normal controls and Player 2 uses the second control set.</div>
+            <div class="gameModeButtonGrid">
+                <button id="mpMediumButton" class="menuButton" onclick="startGame(true,'medium')">Multiplayer Medium</button>
+                <button id="mpHardButton" class="menuButton" onclick="startGame(true,'hard')">Multiplayer Hard</button>
+            </div>
+            <button class="menuButton folderBackButton" onclick="closeGameFolders()">← Back</button>
+        </div>
+
+        <div id="gameFolderPanel-extras" class="gameModePanel">
+            <h2 class="gameModePanelTitle">✨ Extras</h2>
+            <div class="gameModePanelSub">Game settings and extra links.</div>
+            <div class="gameModeButtonGrid">
+                <button class="menuButton" id="settingsButton" onclick="openSettings()">Settings ⚙️</button>
+                <a href="https://vavstorage.github.io/mpy" target="_blank" rel="noopener" class="menuButton" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">MPY</a>
+                <a href="https://snoopy9989.github.io/" target="_blank" rel="noopener" class="menuButton" style="text-decoration:none; display:flex; align-items:center; justify-content:center;">web app shop</a>
+            </div>
+            <button class="menuButton folderBackButton" onclick="closeGameFolders()">← Back</button>
+        </div>
+    </div>
+</div>
+
+<div id="ui">
+    <div class="playerCard">
+        <div class="playerTitle">Player 1</div>
+        <div class="stat">Coins: <span id="coinCount1">0</span></div>
+        <div class="stat">Speed: <span id="speedLevel1">1</span></div>
+        <div id="p1PowerUps" style="font-size:15px; margin-top:5px; font-weight:700; color:#d63031;"></div>
+    </div>
+    <div class="playerCard" id="player2Card" style="display:none;">
+        <div class="playerTitle">Player 2</div>
+        <div class="stat">Coins: <span id="coinCount2">0</span></div>
+        <div class="stat">Speed: <span id="speedLevel2">1</span></div>
+        <div id="p2PowerUps" style="font-size:15px; margin-top:5px; font-weight:700; color:#0984e3;"></div>
+    </div>
+</div>
+
+<div id="levelDisplay">Level 1</div>
+
+<button class="shopButton" id="shopButton1">P1 Shop</button>
+<button class="shopButton" id="shopButton2">P2 Shop</button>
+<button class="shopButton" id="menuButton">Menu</button>
+
+<div class="shop" id="shop1">
+    <h2>Player 1 Shop</h2>
+    <button class="shopItem" onclick="buySpeed(player)">Speed Upgrade</button>
+    <button class="shopItem" onclick="buySkin(player,'#ff3333',5)">Red Skin (5)</button>
+    <button class="shopItem" onclick="buySkin(player,'#3333ff',8)">Blue Skin (8)</button>
+    <button class="shopItem" onclick="buySkin(player,'#aa33ff',12)">Purple Skin (12)</button>
+    <button class="shopItem" onclick="buySkin(player,'#ffd700',18)">Gold Skin (18)</button>
+    <button class="shopItem" onclick="buySkin(player,'#ff7f7f',20)">Strawberry Skin (20)</button>
+    <button class="shopItem" onclick="buySkin(player,'#7fb8ff',24)">Ocean Skin (24)</button>
+    <button class="shopItem" onclick="buySkin(player,'#b58cff',28)">Dream Skin (28)</button>
+    <button class="shopItem" onclick="buySkin(player,'#ffe066',35)">Golden Glow Skin (35)</button>
+    <button class="shopItem" style="background:linear-gradient(90deg,#ff3333,#ffd700,#33ff55,#3388ff,#aa33ff);" onclick="buySkin(player,'rainbow',50)">🌈 Rainbow Skin (50)</button>
+</div>
+
+<div class="shop" id="shop2">
+    <h2>Player 2 Shop</h2>
+    <button class="shopItem" onclick="buySpeed(player2)">Speed Upgrade</button>
+    <button class="shopItem" onclick="buySkin(player2,'#ff3333',5)">Red Skin (5)</button>
+    <button class="shopItem" onclick="buySkin(player2,'#3333ff',8)">Blue Skin (8)</button>
+    <button class="shopItem" onclick="buySkin(player2,'#aa33ff',12)">Purple Skin (12)</button>
+    <button class="shopItem" onclick="buySkin(player2,'#ffd700',18)">Gold Skin (18)</button>
+    <button class="shopItem" onclick="buySkin(player2,'#ff7f7f',20)">Strawberry Skin (20)</button>
+    <button class="shopItem" onclick="buySkin(player2,'#7fb8ff',24)">Ocean Skin (24)</button>
+    <button class="shopItem" onclick="buySkin(player2,'#b58cff',28)">Dream Skin (28)</button>
+    <button class="shopItem" onclick="buySkin(player2,'#ffe066',35)">Golden Glow Skin (35)</button>
+    <button class="shopItem" style="background:linear-gradient(90deg,#ff3333,#ffd700,#33ff55,#3388ff,#aa33ff);" onclick="buySkin(player2,'rainbow',50)">🌈 Rainbow Skin (50)</button>
+</div>
+
+<div id="settingsScreen">
+    <div class="settingsPanel">
+        <div class="settingsTitle">Settings ⚙️</div>
+        <div class="settingRow">
+            <span id="musicLabel">Music:</span> <span id="musicStatus">ON</span><br>
+            <button id="toggleMusicButton" class="settingButton" onclick="toggleMusic()">Toggle Music</button>
+        </div>
+        <div class="settingRow">
+           <span id="particleLabel">Particles:</span> <span id="particleStatus">ON</span><br>
+           <button id="toggleParticlesButton" class="settingButton" onclick="toggleParticles()">Toggle Particles</button>
+        </div>
+        <div class="settingRow">
+            <span id="fullscreenLabel">Fullscreen</span><br>
+            <button id="fullscreenButton" class="settingButton" onclick="toggleFullscreen()">Toggle Fullscreen</button>
+        </div>
+        <div class="settingRow">
+            <span id="touchLabel">Touch Controls:</span> <span id="touchStatus">OFF</span><br>
+            <button id="toggleTouchButton" class="settingButton" onclick="toggleTouchControls()">Toggle Touch</button>
+        </div>
+        <div class="settingRow">
+            <span>🌙 Night Mode:</span> <span id="nightModeStatus">OFF</span><br>
+            <button class="settingButton" onclick="toggleNightMode()">Toggle Night Mode</button>
+        </div>
+        <div class="settingRow">
+            <span>🎄 Season:</span> <span id="seasonStatus">Auto 📅</span><br>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:8px;">
+                <button class="settingButton seasonBtn" data-season="auto" onclick="setSeason('auto')">Auto 📅</button>
+                <button class="settingButton seasonBtn" data-season="off" onclick="setSeason('off')">Off 🚫</button>
+                <button class="settingButton seasonBtn" data-season="spring" onclick="setSeason('spring')">🌸 Spring</button>
+                <button class="settingButton seasonBtn" data-season="summer" onclick="setSeason('summer')">☀️ Summer</button>
+                <button class="settingButton seasonBtn" data-season="autumn" onclick="setSeason('autumn')">🍂 Autumn</button>
+                <button class="settingButton seasonBtn" data-season="winter" onclick="setSeason('winter')">❄️ Winter</button>
+                <button class="settingButton seasonBtn" data-season="christmas" onclick="setSeason('christmas')">🎄 Christmas</button>
+                <button class="settingButton seasonBtn" data-season="halloween" onclick="setSeason('halloween')">🎃 Halloween</button>
+            </div>
+            <div style="font-size:14px; margin-top:6px; opacity:0.75;">Auto turns on Halloween (Oct 20 – Nov 1) and Christmas (Dec 1 – Jan 6). Applies when you start a game or race.</div>
+        </div>
+        <div class="settingRow">
+            <span id="languageLabel">Language</span><br><br>
+            <button class="settingButton" onclick="setLanguage('en')">English</button>
+            <button class="settingButton" onclick="setLanguage('es')">Español</button>
+            <button class="settingButton" onclick="setLanguage('fr')">Français</button>
+            <button class="settingButton" onclick="setLanguage('jp')">日本語</button>
+        </div>
+        <button class="menuButton" id="backButton" style="width:220px; font-size:24px;" onclick="closeSettings()">Back</button>
+        <div style="margin-top: 15px; display: flex; gap: 5px;">
+            <button class="shopItem" style="background:#cc3333;" onclick="buyWin(player)">P1 WIN GAME (100)</button>
+            <button class="shopItem" style="background:#cc3333;" onclick="buyWin(player2)">P2 WIN GAME (100)</button>
+        </div>
+    </div>
+</div>
+
+<div id="raceTrackSelect">
+    <div class="settingsPanel" style="width:460px;">
+        <div class="settingsTitle" style="font-size:34px;">🏎️ Race Mode</div>
+        <div style="color:#4f9a46; font-size:18px; margin-bottom:10px;">Pick a track — dodge barrels, grab boosts, beat the rivals!</div>
+        <div id="raceTrackList" style="display:flex; flex-direction:column; gap:10px; max-height:50vh; overflow-y:auto; padding:4px;"></div>
+        <button class="menuButton" style="width:220px; font-size:24px; margin-top:18px;" onclick="document.getElementById('raceTrackSelect').style.display='none'; startScreen.style.display='flex';">Back</button>
+    </div>
+</div>
+
+<div id="raceResultScreen">
+    <div class="settingsPanel">
+        <div class="settingsTitle" id="raceResultTitle" style="font-size:36px;">🏁 FINISH!</div>
+        <div class="settingRow" id="raceResultDetail">Time: 0.0s</div>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:10px;">
+            <button class="settingButton" onclick="buildRaceTrack(raceTrackIndex)">Race Again</button>
+            <button class="settingButton" id="raceNextTrackButton" onclick="buildRaceTrack(raceTrackIndex + 1)">Next Track</button>
+            <button class="settingButton" onclick="exitRaceToTrackSelect()">Track Select</button>
+            <button class="settingButton" style="background:#6dbd63;" onclick="exitRaceToMainMenu()">Main Menu</button>
+        </div>
+    </div>
+</div>
+
+<div id="raceCountdownOverlay"><div id="raceCountdownText">3</div></div>
+
+<div id="raceHud">
+    <div id="raceTrackNameDisplay">Track</div>
+    <div class="raceHudRow">Place: <span id="racePlace">-</span></div>
+    <div class="raceProgressBar"><div id="raceProgressFill"></div></div>
+    <div class="raceHudRow">⏱ <span id="raceTimer">0.0s</span> &nbsp; 🏎️ <span id="raceSpeed">0 km/h</span></div>
+</div>
+
+<button class="shopButton" id="raceQuitButton" onclick="exitRaceToTrackSelect()">Quit Race</button>
+
+<div id="touchControls">
+    <div id="dpad">
+        <button class="touchBtn" id="btnUp" style="grid-area: 1 / 2 / 2 / 3;">▲</button>
+        <button class="touchBtn" id="btnLeft" style="grid-area: 2 / 1 / 3 / 2;">◀</button>
+        <button class="touchBtn" id="btnRight" style="grid-area: 2 / 3 / 3 / 4;">▶</button>
+        <button class="touchBtn" id="btnDown" style="grid-area: 3 / 2 / 4 / 3;">▼</button>
+    </div>
+    <button class="touchBtn" id="btnJump">JUMP</button>
+</div>
+
+<div id="debugTerminal">
+    <div id="debugTerminalHeader">
+        <span>DEBUG CONSOLE — F7 to toggle, "help" for commands</span>
+        <button id="debugTerminalClose" onclick="toggleDebugTerminal(false)">✕</button>
+    </div>
+    <div id="debugTerminalOutput"></div>
+    <div id="debugTerminalInputRow">
+        <span id="debugTerminalPrompt">&gt;</span>
+        <input id="debugTerminalInput" type="text" autocomplete="off" spellcheck="false" placeholder="type a command...">
+    </div>
+</div>
+
+
+<div id="worldSaveControls">
+    <button id="worldsBtn" class="worldTopButton">🌍 Worlds</button>
+    <button id="saveBtn" class="worldTopButton">💾 Save</button>
+</div>
+
+<div id="save-toast"></div>
+
+<div id="worlds-modal">
+    <div class="worlds-panel">
+        <h2 class="worlds-title">🌍 Saved Worlds</h2>
+        <div class="worlds-sub">Create separate saves for different playthroughs.</div>
+        <div class="world-create-row">
+            <input id="newWorldName" maxlength="40" placeholder="New world name...">
+            <button id="createWorldBtn" class="world-primary-btn">Create World</button>
+        </div>
+        <div id="worlds-list"></div>
+        <div style="display:flex;justify-content:center;margin-top:16px;">
+            <button id="close-worlds-menu" class="world-secondary-btn">Close</button>
+        </div>
+    </div>
+</div>
+
+<div id="gameContainer"></div>
+
+<script>
+// --- THREE.JS SETUP ENVIRONMENT ---
+const container = document.getElementById("gameContainer");
+const scene = new THREE.Scene();
+
+// Camera setup
+const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 1, 2000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+container.appendChild(renderer.domElement);
+
+// Lighting
+const ambientLight = new THREE.AmbientLight(0xffffff, 0.6);
+scene.add(ambientLight);
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+dirLight.position.set(200, 400, 200);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.width = 1024;
+dirLight.shadow.mapSize.height = 1024;
+dirLight.shadow.camera.near = 0.5;
+dirLight.shadow.camera.far = 1500;
+const d = 500;
+dirLight.shadow.camera.left = -d;
+dirLight.shadow.camera.right = d;
+dirLight.shadow.camera.top = d;
+dirLight.shadow.camera.bottom = -d;
+scene.add(dirLight);
+
+// --- NIGHT MODE LANTERN LIGHTS (follow each player when enabled) ---
+const lanternLight1 = new THREE.PointLight(0xffcc88, 0, 260, 2);
+scene.add(lanternLight1);
+const lanternLight2 = new THREE.PointLight(0x88ccff, 0, 260, 2);
+scene.add(lanternLight2);
+
+// --- GAME LOGIC STRUCTURES ---
+const startScreen = document.getElementById("startScreen");
+const ui = document.getElementById("ui");
+const player2Card = document.getElementById("player2Card");
+const shopButton1 = document.getElementById("shopButton1");
+const shopButton2 = document.getElementById("shopButton2");
+const menuButton = document.getElementById("menuButton");
+const shop1 = document.getElementById("shop1");
+const shop2 = document.getElementById("shop2");
+
+let multiplayer = false;
+let gameStarted = false;
+let gamePaused = false;
+let difficulty = 'easy';
+let chickenEnabled = false;
+let chickenSpeed = 0;
+let musicEnabled = true;
+const bgMusic = new Audio("Forest_Ambience.mp3");
+bgMusic.loop = true;
+bgMusic.volume = 0.7;
+let particlesEnabled = true;
+let touchControlsEnabled = false;
+let currentLanguage = 'en';
+let nightModeEnabled = false;
+let seasonSetting = 'auto';   // auto | off | spring | summer | autumn | winter | christmas | halloween
+let activeSeasonKey = null;   // the season that is actually showing right now (or null)
+let beeSwarms = [];
+let titleClickCount = 0;
+let titleClickResetTimer = null;
+
+let activeWorldId = null;
+let worlds = [];
+const WORLDS_KEY = 'gooblet_forest_worlds_v1';
+const AUTOSAVE_INTERVAL_MS = 90000;
+let worldAutosaveTimer = null;
+let worldSaveToastTimer = null;
+
+let currentLevel = 1;
+let coinsCollectedThisLevel = 0;
+let coinsNeededForNextLevel = 10;
+let levelUpTimer = 0;
+let chickenFrozenTimer = 0;
+
+let platforms = [];
+let hazards = [];
+let platforms3D = [];
+let hazards3D = [];
+let trees3D = [];
+let winGoal = { x: 0, y: 0, w: 0, h: 0 };
+let goalMesh = null;
+
+// --- NEW LEVEL-TYPE STATE ---
+// Hedge maze obstacles (open-world "maze" levels)
+let mazeWalls = [];
+let mazeWalls3D = [];
+// Oscillating elevator platforms (platformer "Elevator Shaft" levels)
+let animatedPlatforms = [];
+// Sideways gust zones that push airborne players (platformer "Wind Peaks" levels)
+let windZones = [];
+let windZones3D = [];
+// Rival racer pace, used by the "Rival Sprint" racing level
+let raceRivalSpeed = 0;
+
+// --- RACE MODE STATE (separate car-racing mode, picked from the main menu) ---
+let raceActive = false;
+let racePaused = false;
+let raceFinished = false;
+let raceTrackIndex = 0;
+let raceCountdown = 0;
+let raceElapsed = 0;
+let raceUnlockedTracks = 1;   // number of tracks unlocked so far (persisted)
+let raceBestResults = [];     // per-track best {place, time} (persisted)
+
+let racePlayerCar = null;
+let raceRivalCars = [];
+let raceObstacles3D = [];
+let raceBoosts3D = [];
+let raceRoadMeshes = [];
+
+const RACE_LANES = [-90, 0, 90];       // z offsets for the 3 lanes relative to track center
+const RACE_TRACK_CENTER_Z = 400;
+
+// Each track picks a forest theme (by index into levelThemes, resolved later) plus a rival roster.
+const raceTracks = [
+    { name: "Sunny Meadow Sprint", length: 2800, themeIndex: 0, obstacles: 6,  boosts: 3,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:5.6}, {name:'Pip', color:0x6fc9ff, baseSpeed:5.4} ] },
+    { name: "Rocky Canyon Dash", length: 3400, themeIndex: 1, obstacles: 9,  boosts: 3,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:6.0}, {name:'Pip', color:0x6fc9ff, baseSpeed:5.9}, {name:'Ruzz', color:0xb98cff, baseSpeed:5.7} ] },
+    { name: "Frostbite Freeway", length: 4000, themeIndex: 3, obstacles: 11, boosts: 4,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:6.3}, {name:'Pip', color:0x6fc9ff, baseSpeed:6.2}, {name:'Ruzz', color:0xb98cff, baseSpeed:6.1} ] },
+    { name: "Volcano Blitz", length: 4700, themeIndex: 4, obstacles: 14, boosts: 4,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:6.7}, {name:'Pip', color:0x6fc9ff, baseSpeed:6.6}, {name:'Ruzz', color:0xb98cff, baseSpeed:6.5} ] },
+    { name: "Championship Circuit", length: 5500, themeIndex: 6, obstacles: 18, boosts: 5,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:7.1}, {name:'Pip', color:0x6fc9ff, baseSpeed:7.0}, {name:'Ruzz', color:0xb98cff, baseSpeed:6.9}, {name:'Tazz', color:0xff6b6b, baseSpeed:6.8} ] },
+    { name: "Mystic Grove Marathon", length: 6200, themeIndex: 2, obstacles: 20, boosts: 5,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:7.4}, {name:'Pip', color:0x6fc9ff, baseSpeed:7.3}, {name:'Ruzz', color:0xb98cff, baseSpeed:7.2}, {name:'Tazz', color:0xff6b6b, baseSpeed:7.1} ] },
+    { name: "Coastal Highway Cruise", length: 6800, themeIndex: 5, obstacles: 22, boosts: 6,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:7.7}, {name:'Pip', color:0x6fc9ff, baseSpeed:7.6}, {name:'Ruzz', color:0xb98cff, baseSpeed:7.5}, {name:'Tazz', color:0xff6b6b, baseSpeed:7.4} ] },
+    { name: "Desert Dune Derby", length: 7500, themeIndex: 4, obstacles: 25, boosts: 6,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:8.0}, {name:'Pip', color:0x6fc9ff, baseSpeed:7.9}, {name:'Ruzz', color:0xb98cff, baseSpeed:7.8}, {name:'Tazz', color:0xff6b6b, baseSpeed:7.7}, {name:'Blaze', color:0xffd93d, baseSpeed:7.6} ] },
+    { name: "Neon Night Circuit", length: 8200, themeIndex: 3, obstacles: 28, boosts: 7,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:8.3}, {name:'Pip', color:0x6fc9ff, baseSpeed:8.2}, {name:'Ruzz', color:0xb98cff, baseSpeed:8.1}, {name:'Tazz', color:0xff6b6b, baseSpeed:8.0}, {name:'Blaze', color:0xffd93d, baseSpeed:7.9} ] },
+    { name: "Grand Prix Finale", length: 9000, themeIndex: 6, obstacles: 32, boosts: 8,
+      rivals: [ {name:'Mochi', color:0xffb347, baseSpeed:8.6}, {name:'Pip', color:0x6fc9ff, baseSpeed:8.5}, {name:'Ruzz', color:0xb98cff, baseSpeed:8.4}, {name:'Tazz', color:0xff6b6b, baseSpeed:8.3}, {name:'Blaze', color:0xffd93d, baseSpeed:8.2} ] },
+];
+
+// Virtual bounds mapped directly from the original layout
+const arenaWidth = 1400;
+const arenaHeight = 800;
+
+const levelThemes = [
+    { skyTop: 0xb8f3ff, skyBottom: 0x86d36f, ground: 0x63b255, trunk: 0x7a4d27, leaves: 0x3c8c35, leafParticle: 0x5cae4f },
+    { skyTop: 0xffeaa7, skyBottom: 0xfab1a0, ground: 0xe17055, trunk: 0x5c3d24, leaves: 0xd63031, leafParticle: 0xff7675 },
+    { skyTop: 0xa29bfe, skyBottom: 0xffeaa7, ground: 0x6c5ce7, trunk: 0x2d3436, leaves: 0xfd79a8, leafParticle: 0xfd79a8 },
+    { skyTop: 0x0f172a, skyBottom: 0x1e293b, ground: 0x0f766e, trunk: 0x111827, leaves: 0x14b8a6, leafParticle: 0x2dd4bf },
+    { skyTop: 0xff9f43, skyBottom: 0xee5253, ground: 0x10ac84, trunk: 0x576574, leaves: 0x1dd1a1, leafParticle: 0x1dd1a1 },
+    { skyTop: 0xa0e0ff, skyBottom: 0xe0f7ff, ground: 0x2980b9, trunk: 0x34495e, leaves: 0x2980b9, leafParticle: 0x3498db },
+    { skyTop: 0x2c3e50, skyBottom: 0xe74c3c, ground: 0x7f8c8d, trunk: 0x2c3e50, leaves: 0xc0392b, leafParticle: 0xe67e22 },
+];
+
+function getTheme() {
+    const index = (currentLevel - 1) % levelThemes.length;
+    return seasonizeTheme(levelThemes[index]);
+}
+
+// =====================================================================
+// SEASONAL THEMES
+// Each season re-colours the sky / ground / trees, tints the lights, adds fog,
+// drops weather particles (snow, petals, leaves...), restyles the menus and
+// decorates the trees (Christmas = ornaments, stars & presents, Halloween = pumpkins).
+// =====================================================================
+const SEASON_ORDER = ['auto','off','spring','summer','autumn','winter','christmas','halloween'];
+const SEASON_LABELS = {
+    auto:'Auto 📅', off:'OFF', spring:'Spring 🌸', summer:'Summer ☀️', autumn:'Autumn 🍂',
+    winter:'Winter ❄️', christmas:'Christmas 🎄', halloween:'Halloween 🎃'
+};
+
+const SEASONS = {
+    spring: {
+        skyBottom:0xc8ecff, skyTop:0xe8f7ff, ground:0x8ddb72, trunk:0x7a4d27, leaves:0xffb7d5, leafParticle:0xffc9de,
+        leafPalette:[0xffb7d5,0xffc9de,0xff9ec4,0xf8d9ff,0xb8e986],
+        amb:0xffffff, sun:0xfff6e8, tree:'round', fx:'petals', fog:null,
+        css:{ bg:'#ffc9de', start:'radial-gradient(circle at top,#fff5fa,#ffd3e5 60%,#ffb0cf)', main:'#c8427a', dark:'#f08db4',
+              tshadow:'#e0699b', sub:'#fff5fa', soft:'#9a6a80', border:'#ffa6c9', text:'#7a2f52', btn:'#e867a0', btn2:'#f08db4', leaf:'#ffb7d5' }
+    },
+    summer: {
+        skyBottom:0x8fdcff, skyTop:0xbfeaff, ground:0x5fc447, trunk:0x7a4d27, leaves:0x2e9d3a, leafParticle:0xfff3a8,
+        amb:0xfffbe8, sun:0xffeeb0, tree:'round', fx:'pollen', fog:null,
+        css:{ bg:'#8fdcff', start:'radial-gradient(circle at top,#d8f4ff,#7fd0ff 60%,#4fb6f0)', main:'#e08a00', dark:'#f2b84b',
+              tshadow:'#e09a1a', sub:'#f0fbff', soft:'#6b7f8a', border:'#ffd166', text:'#8a5300', btn:'#f5a524', btn2:'#f2b84b', leaf:'#fff3a8' }
+    },
+    autumn: {
+        skyBottom:0xf6c98b, skyTop:0xffe0b3, ground:0xa88b3a, trunk:0x5c3d24, leaves:0xd35400, leafParticle:0xe67e22,
+        leafPalette:[0xd35400,0xe67e22,0xf1c40f,0xc0392b,0x9c4a1a],
+        amb:0xffe6c8, sun:0xffc27a, tree:'round', fx:'leaves', fog:null,
+        css:{ bg:'#f0b46a', start:'radial-gradient(circle at top,#ffe3b0,#f0a24a 60%,#c8642b)', main:'#b3541b', dark:'#8a3f12',
+              tshadow:'#8a3f12', sub:'#fff2df', soft:'#8a6a4a', border:'#e08a3c', text:'#6e3410', btn:'#d9722b', btn2:'#c8642b', leaf:'#d35400' }
+    },
+    winter: {
+        skyBottom:0xc9e1f2, skyTop:0xe6f3fb, ground:0xdbe8f3, trunk:0x4d3a2a, leaves:0x2d6a4f, leafParticle:0xffffff,
+        amb:0xdfeaff, sun:0xf2f6ff, tree:'pine', fx:'snow', fog:[800, 2600],
+        css:{ bg:'#cfe6f5', start:'radial-gradient(circle at top,#f4fbff,#bfdcf0 60%,#8fbbe0)', main:'#2f6fa8', dark:'#7fb0d8',
+              tshadow:'#6aa0cc', sub:'#f4fbff', soft:'#5f7f9a', border:'#a8d0ee', text:'#1f4a72', btn:'#4a90c8', btn2:'#6aa8d8', leaf:'#ffffff' }
+    },
+    christmas: {
+        skyBottom:0x2a4a7a, skyTop:0x16294a, ground:0xd4e3f2, trunk:0x5a3a22, leaves:0x1f7a3a, leafParticle:0xffffff,
+        amb:0xc8d8ff, sun:0xffe9c4, tree:'pine', fx:'snow', fog:[800, 2800],
+        css:{ bg:'#173a63', start:'radial-gradient(circle at top,#2f6aa3,#173a63 60%,#0e2542)', main:'#c0272d', dark:'#1f7a3a',
+              tshadow:'#a01f25', sub:'#eaf4ff', soft:'#6a7f94', border:'#d0373d', text:'#1f5e34', btn:'#2e9b4f', btn2:'#c0272d', leaf:'#ffffff' }
+    },
+    halloween: {
+        skyBottom:0x2a1a45, skyTop:0x140a24, ground:0x4a3a5e, trunk:0x1a1118, leaves:0x6a35a0, leafParticle:0xff8c1a,
+        amb:0x9d86d6, sun:0xff9a4d, tree:'round', fx:'embers', fog:[500, 2000],
+        css:{ bg:'#2a1640', start:'radial-gradient(circle at top,#5b2a86,#2a1640 60%,#140a24)', main:'#d9600a', dark:'#6a2fa0',
+              tshadow:'#d9600a', sub:'#f1e3ff', soft:'#7d6a92', border:'#ff8c1a', text:'#4a1f7a', btn:'#e8760f', btn2:'#7a3fb0', leaf:'#ff8c1a' }
+    }
+};
+
+// Which season is showing? "auto" switches on for Halloween and Christmas by the real date.
+function resolveSeasonKey() {
+    if (seasonSetting === 'off') return null;
+    if (seasonSetting !== 'auto') return SEASONS[seasonSetting] ? seasonSetting : null;
+    const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
+    if ((m === 10 && day >= 20) || (m === 11 && day === 1)) return 'halloween';
+    if (m === 12 || (m === 1 && day <= 6)) return 'christmas';
+    return null;
+}
+
+// Re-colours a level theme with the active season. Dark "night" levels stay dark.
+function seasonizeTheme(base) {
+    const s = activeSeasonKey && SEASONS[activeSeasonKey];
+    if (!s) return base;
+    const hsl = {};
+    new THREE.Color(base.skyBottom).getHSL(hsl);
+    const night = hsl.l < 0.2;
+    const dim = (hex, m) => night ? new THREE.Color(hex).multiplyScalar(m).getHex() : hex;
+    return {
+        skyTop: dim(s.skyTop, 0.4),
+        skyBottom: dim(s.skyBottom, 0.4),
+        ground: dim(s.ground, 0.75),
+        trunk: s.trunk,
+        leaves: s.leaves,
+        leafParticle: s.leafParticle,
+        leafPalette: s.leafPalette || null
+    };
+}
+
+// Fog matches the sky so the edges of the world melt away softly.
+function syncSeasonScene(theme) {
+    const s = activeSeasonKey && SEASONS[activeSeasonKey];
+    if (s && s.fog) scene.fog = new THREE.Fog(theme.skyBottom, s.fog[0], s.fog[1]);
+    else scene.fog = null;
+}
+
+// ---------- shared meshes for decorated trees (built once, reused by every tree) ----------
+const toonMatCache = {};
+function cachedToon(hex) {
+    return toonMatCache[hex] || (toonMatCache[hex] = new THREE.MeshToonMaterial({ color: hex }));
+}
+const seasonTwinkle = [];   // ornament/star materials that gently pulse
+function seasonGeo() {
+    if (seasonGeo.cache) return seasonGeo.cache;
+    const tierDefs = [[74, 90, 95], [58, 80, 140], [40, 70, 185]];   // radius, height, centre-y
+    const G = {
+        trunk: new THREE.CylinderGeometry(9, 13, 70, 8),
+        tiers: tierDefs.map(([r, h, y]) => ({
+            r, h, y,
+            geo: new THREE.ConeGeometry(r, h, 10),
+            cap: new THREE.ConeGeometry(r * 0.64, h * 0.6, 10)
+        })),
+        orn: new THREE.SphereGeometry(5.5, 6, 6),
+        star: new THREE.OctahedronGeometry(11),
+        giftBox: new THREE.BoxGeometry(24, 20, 24),
+        ribA: new THREE.BoxGeometry(25, 21, 5),
+        ribB: new THREE.BoxGeometry(5, 21, 25),
+        pumpkin: new THREE.SphereGeometry(20, 10, 8),
+        stem: new THREE.BoxGeometry(5, 9, 5),
+        eye: new THREE.BoxGeometry(5, 6, 2),
+        mouth: new THREE.BoxGeometry(14, 4, 2),
+        glowMat: new THREE.MeshBasicMaterial({ color: 0xffe066 })
+    };
+    G.ornMats = [0xff3b3b, 0xffd54a, 0x4aa3ff, 0xff7ad9].map((hex, i) => ({
+        mat: new THREE.MeshBasicMaterial({ color: hex }), base: new THREE.Color(hex), phase: i * 1.7
+    }));
+    G.starMat = { mat: new THREE.MeshBasicMaterial({ color: 0xffe066 }), base: new THREE.Color(0xffe066), phase: 0 };
+    seasonTwinkle.push(...G.ornMats, G.starMat);
+    seasonGeo.cache = G;
+    return G;
+}
+
+function buildPineTree(group, theme, decorated) {
+    const G = seasonGeo();
+    const trunk = new THREE.Mesh(G.trunk, cachedToon(theme.trunk));
+    trunk.position.y = 35;
+    trunk.castShadow = true;
+    group.add(trunk);
+
+    const leafMat = cachedToon(theme.leaves);
+    const snowMat = cachedToon(0xf4f9ff);
+    G.tiers.forEach(t => {
+        const tier = new THREE.Mesh(t.geo, leafMat);
+        tier.position.y = t.y;
+        tier.castShadow = true;
+        group.add(tier);
+        const cap = new THREE.Mesh(t.cap, snowMat);      // snow on every branch layer
+        cap.position.y = t.y + t.h * 0.2 + 2;
+        group.add(cap);
+    });
+
+    if (decorated) {
+        [0, 0, 1, 1, 2].forEach(i => {                   // ornaments
+            const t = G.tiers[i];
+            const f = 0.1 + Math.random() * 0.26, ang = Math.random() * Math.PI * 2;
+            const rad = t.r * (1 - f) + 3;
+            const o = new THREE.Mesh(G.orn, G.ornMats[Math.floor(Math.random() * G.ornMats.length)].mat);
+            o.position.set(Math.cos(ang) * rad, t.y - t.h / 2 + f * t.h, Math.sin(ang) * rad);
+            group.add(o);
+        });
+        const star = new THREE.Mesh(G.star, G.starMat.mat);   // golden star on top
+        star.position.y = 226;
+        star.scale.y = 1.5;
+        group.add(star);
+    }
+}
+
+function addPresent(group) {
+    const G = seasonGeo();
+    const colors = [0xd62828, 0x2a9d8f, 0xf4a261, 0x3a86ff];
+    const ribbon = Math.random() < 0.5 ? 0xffd54a : 0xffffff;
+    const g = new THREE.Group();
+    g.add(new THREE.Mesh(G.giftBox, cachedToon(colors[Math.floor(Math.random() * colors.length)])));
+    g.add(new THREE.Mesh(G.ribA, cachedToon(ribbon)));
+    g.add(new THREE.Mesh(G.ribB, cachedToon(ribbon)));
+    g.position.set((Math.random() < 0.5 ? -1 : 1) * (38 + Math.random() * 22), 10, -10 + Math.random() * 40);
+    g.rotation.y = Math.random() * Math.PI;
+    group.add(g);
+}
+
+function addPumpkin(group) {
+    const G = seasonGeo();
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(G.pumpkin, cachedToon(0xff7a00));
+    body.scale.y = 0.8;
+    g.add(body);
+    const stem = new THREE.Mesh(G.stem, cachedToon(0x2e7d32));
+    stem.position.y = 17;
+    g.add(stem);
+    [[-7, 4, 19.5], [7, 4, 19.5]].forEach(p => {
+        const eye = new THREE.Mesh(G.eye, G.glowMat);
+        eye.position.set(p[0], p[1], p[2]);
+        g.add(eye);
+    });
+    const mouth = new THREE.Mesh(G.mouth, G.glowMat);
+    mouth.position.set(0, -6, 19);
+    g.add(mouth);
+    g.position.set((Math.random() < 0.5 ? -1 : 1) * (45 + Math.random() * 20), 16, -10 + Math.random() * 35);
+    g.rotation.y = (Math.random() - 0.5) * 0.7;
+    group.add(g);
+}
+
+let seasonPumpkinCounter = 0;
+
+// ---------- weather particles (snow / petals / leaves / pollen / embers) ----------
+const FX_TYPES = {
+    snow:   { count: 900, size: 7,  colors: [0xffffff, 0xeaf4ff],                     vy: [-95, -55], sway: 22, drift: 0  },
+    petals: { count: 420, size: 9,  colors: [0xffc9de, 0xffffff, 0xffb7d5],           vy: [-55, -30], sway: 40, drift: 28 },
+    leaves: { count: 380, size: 10, colors: [0xd35400, 0xe67e22, 0xf1c40f, 0xc0392b], vy: [-70, -40], sway: 45, drift: 36 },
+    pollen: { count: 260, size: 6,  colors: [0xfff3a8, 0xffffff, 0xffe066],           vy: [6, 18],    sway: 18, drift: 8  },
+    embers: { count: 320, size: 6,  colors: [0xff8c1a, 0xffb347, 0xb36bff],           vy: [25, 55],   sway: 20, drift: 0  }
+};
+const FX_BOX = { w: 1500, h: 620, d: 1200 };
+let seasonFx = null;
+const fxDir = new THREE.Vector3(), fxFocus = new THREE.Vector3();
+
+function makeFxSprite() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 64;
+    const ctx = c.getContext('2d');
+    const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 30);
+    grad.addColorStop(0, 'rgba(255,255,255,1)');
+    grad.addColorStop(0.55, 'rgba(255,255,255,0.9)');
+    grad.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 64, 64);
+    return new THREE.CanvasTexture(c);
+}
+let fxSprite = null;
+
+function setupSeasonFx() {
+    if (seasonFx) {
+        scene.remove(seasonFx.points);
+        seasonFx.points.geometry.dispose();
+        seasonFx.points.material.dispose();
+        seasonFx = null;
+    }
+    const s = activeSeasonKey && SEASONS[activeSeasonKey];
+    if (!s || !s.fx) return;
+    const cfg = FX_TYPES[s.fx];
+    const n = cfg.count;
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 3);
+    const vel = new Float32Array(n), phase = new Float32Array(n);
+    const c = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+        c.setHex(cfg.colors[Math.floor(Math.random() * cfg.colors.length)]);
+        col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+        vel[i] = cfg.vy[0] + Math.random() * (cfg.vy[1] - cfg.vy[0]);
+        phase[i] = Math.random() * Math.PI * 2;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    if (!fxSprite) fxSprite = makeFxSprite();
+    const mat = new THREE.PointsMaterial({
+        size: cfg.size, map: fxSprite, vertexColors: true, transparent: true, opacity: 0.9,
+        depthWrite: false, alphaTest: 0.05, fog: false
+    });
+    const points = new THREE.Points(geo, mat);
+    points.frustumCulled = false;
+    scene.add(points);
+    seasonFx = { points, cfg, vel, phase, seeded: false, last: performance.now() };
+}
+
+function wrapAround(v, min, size) {
+    return ((v - min) % size + size) % size + min;
+}
+
+function updateSeasonFx() {
+    // twinkle the Christmas lights
+    if (seasonTwinkle.length && activeSeasonKey === 'christmas') {
+        const tt = performance.now() * 0.003;
+        seasonTwinkle.forEach(o => {
+            o.mat.color.copy(o.base).multiplyScalar(0.6 + 0.4 * Math.sin(tt * 2 + o.phase));
+        });
+    }
+    if (!seasonFx) return;
+    seasonFx.points.visible = particlesEnabled;    // the Particles setting also turns the weather off
+    if (!particlesEnabled) return;
+
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - seasonFx.last) / 1000);
+    seasonFx.last = now;
+
+    // The weather lives in a box around wherever the camera is looking.
+    camera.getWorldDirection(fxDir);
+    fxFocus.copy(camera.position).addScaledVector(fxDir, 650);
+
+    const cfg = seasonFx.cfg, vel = seasonFx.vel, phase = seasonFx.phase;
+    const attr = seasonFx.points.geometry.attributes.position, a = attr.array, n = vel.length;
+    const x0 = fxFocus.x - FX_BOX.w / 2, z0 = fxFocus.z - FX_BOX.d / 2, y0 = fxFocus.y - 150;
+    const t = now * 0.001;
+    for (let i = 0; i < n; i++) {
+        const k = i * 3;
+        if (!seasonFx.seeded) {
+            a[k] = x0 + Math.random() * FX_BOX.w;
+            a[k + 1] = y0 + Math.random() * FX_BOX.h;
+            a[k + 2] = z0 + Math.random() * FX_BOX.d;
+        } else {
+            a[k]     += (Math.sin(t * 0.8 + phase[i]) * cfg.sway + cfg.drift) * dt;
+            a[k + 1] += vel[i] * dt;
+            a[k + 2] += Math.cos(t * 0.6 + phase[i]) * cfg.sway * 0.5 * dt;
+        }
+        a[k]     = wrapAround(a[k], x0, FX_BOX.w);
+        a[k + 1] = wrapAround(a[k + 1], y0, FX_BOX.h);
+        a[k + 2] = wrapAround(a[k + 2], z0, FX_BOX.d);
+    }
+    seasonFx.seeded = true;
+    attr.needsUpdate = true;
+}
+
+// ---------- start-screen flakes + settings buttons ----------
+function buildSeasonStartFlakes() {
+    document.querySelectorAll('#startScreen .seasonExtra').forEach(e => e.remove());
+    if (!activeSeasonKey) return;
+    const host = document.getElementById('startScreen');
+    for (let i = 0; i < 16; i++) {
+        const d = document.createElement('div');
+        d.className = 'leaf seasonExtra';
+        d.style.left = (Math.random() * 96) + '%';
+        d.style.animationDuration = (8 + Math.random() * 9) + 's';
+        d.style.animationDelay = (-Math.random() * 14) + 's';
+        host.insertBefore(d, host.firstChild);
+    }
+}
+
+function applySeason() {
+    activeSeasonKey = resolveSeasonKey();
+    const s = activeSeasonKey ? SEASONS[activeSeasonKey] : null;
+
+    ambientLight.color.setHex(s ? s.amb : 0xffffff);
+    dirLight.color.setHex(s ? s.sun : 0xffffff);
+
+    const b = document.body;
+    if (s) {
+        b.dataset.season = activeSeasonKey;
+        for (const k in s.css) b.style.setProperty('--s-' + k, s.css[k]);
+    } else {
+        b.removeAttribute('data-season');
+    }
+
+    let label = SEASON_LABELS[seasonSetting] || 'OFF';
+    if (seasonSetting === 'auto') label = activeSeasonKey ? 'Auto 📅 · ' + SEASON_LABELS[activeSeasonKey] : 'Auto 📅 (nothing on today)';
+    const statusEl = document.getElementById('seasonStatus');
+    if (statusEl) statusEl.textContent = label;
+    document.querySelectorAll('.seasonBtn').forEach(btn => btn.classList.toggle('active', btn.dataset.season === seasonSetting));
+
+    buildSeasonStartFlakes();
+    setupSeasonFx();
+}
+
+function setSeason(key) {
+    if (!SEASON_ORDER.includes(key)) return;
+    seasonSetting = key;
+    applySeason();
+    saveGameData();
+}
+
+// --- LEVEL TYPE HELPERS ---
+// Open-world levels every 3rd level (3, 6, 9) are "hedge maze" levels with scattered obstacles.
+function isMazeLevel(level) {
+    return level < 11 && level % 3 === 0;
+}
+
+// A small rotation of maze layouts, cycled through as maze levels repeat/scale up.
+const mazeLayouts = [
+    [ // used at level 3 — light hedge garden
+        { x: 300, z: 500, w: 220, d: 50 },
+        { x: 650, z: 150, w: 50,  d: 220 },
+        { x: 950, z: 450, w: 220, d: 50 },
+        { x: 1100, z: 150, w: 50, d: 200 },
+    ],
+    [ // used at level 6 — medium hedge garden
+        { x: 250, z: 480, w: 200, d: 50 },
+        { x: 550, z: 200, w: 50,  d: 250 },
+        { x: 750, z: 550, w: 250, d: 50 },
+        { x: 950, z: 150, w: 50,  d: 220 },
+        { x: 1150, z: 400, w: 50, d: 250 },
+        { x: 450, z: 620, w: 220, d: 50 },
+    ],
+    [ // used at level 9 — dense hedge garden
+        { x: 250, z: 150, w: 200, d: 50 },
+        { x: 550, z: 350, w: 50,  d: 220 },
+        { x: 850, z: 120, w: 220, d: 50 },
+        { x: 1050, z: 420, w: 50, d: 250 },
+        { x: 300, z: 550, w: 220, d: 50 },
+        { x: 700, z: 600, w: 50,  d: 150 },
+        { x: 950, z: 620, w: 250, d: 50 },
+        { x: 100, z: 380, w: 50,  d: 200 },
+    ],
+];
+
+function buildMazeWalls(theme) {
+    mazeWalls3D.forEach(m => scene.remove(m));
+    mazeWalls3D = [];
+    mazeWalls = [];
+
+    if (!isMazeLevel(currentLevel)) return;
+
+    const layoutIndex = Math.floor(currentLevel / 3 - 1) % mazeLayouts.length;
+    const layout = mazeLayouts[layoutIndex];
+    const hedgeMat = new THREE.MeshToonMaterial({ color: theme.leaves });
+    const hedgeHeight = 70;
+
+    layout.forEach(wall => {
+        mazeWalls.push(wall);
+
+        const group = new THREE.Group();
+        const boxGeo = new THREE.BoxGeometry(wall.w, hedgeHeight, wall.d);
+        const mesh = new THREE.Mesh(boxGeo, hedgeMat);
+        mesh.position.set(wall.w / 2, hedgeHeight / 2, wall.d / 2);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        group.add(mesh);
+        group.position.set(wall.x, 0, wall.z);
+        scene.add(group);
+        mazeWalls3D.push(group);
+    });
+}
+
+// Generic AABB test used for player movement collision against hedge walls.
+function collidesMazeWall(x, z, halfSize = 21) {
+    for (let w of mazeWalls) {
+        if (x + halfSize > w.x && x - halfSize < w.x + w.w && z + halfSize > w.z && z - halfSize < w.z + w.d) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Used when picking a spawn point for coins/power-ups/bee swarms so they don't land inside a hedge.
+function pointNearMazeWalls(x, z, margin) {
+    for (let w of mazeWalls) {
+        if (x > w.x - margin && x < w.x + w.w + margin && z > w.z - margin && z < w.z + w.d + margin) return true;
+    }
+    return false;
+}
+
+// Friendly display name for the current level's "type", shown in the level pill.
+function getLevelTypeName(level) {
+    if (level >= 11) {
+        const names = {
+            11: 'Ascent', 12: 'Gap Gauntlet', 13: 'Precision Run', 14: 'Championship',
+            15: 'Elevator Shaft', 16: 'Frozen Falls', 17: 'Wind Peaks', 18: "Overlord's Gauntlet",
+            19: 'Rival Sprint'
+        };
+        return names[level] || 'Gauntlet';
+    }
+    if (isMazeLevel(level)) return 'Hedge Maze';
+    return 'Forest';
+}
+
+
+const translations = {
+    en:{ title:'Gooblet Forest 3D', subtitle:' 3D v1.9.0', settings:'Settings ⚙️', music:'Music:', particles:'Particles:', fullscreen:'Fullscreen', fullscreenButton:'Toggle Fullscreen', toggleMusic:'Toggle Music', toggleParticles:'Toggle Particles', back:'Back', p1shop:'P1 Shop', p2shop:'P2 Shop', menu:'Menu', easy:'Easy 🌱', easyMedium:'Easy Medium 🐤', medium:'Medium 🐔', hard:'Hard ⚠️', mpMedium:'Multiplayer Medium', mpHard:'Multiplayer Hard', language:'Language', level:'Level', touch:'Touch Controls:', toggleTouch:'Toggle Touch' },
+    es:{ title:'Bosque Gooblet 3D', subtitle:'Aventuras lindas del bosque 🌿', settings:'Configuración ⚙️', music:'Música:', particles:'Partículas:', fullscreen:'Pantalla completa', fullscreenButton:'Cambiar pantalla completa', toggleMusic:'Alternar música', toggleParticles:'Alternar partículas', back:'Atrás', p1shop:'Tienda J1', p2shop:'Tienda J2', menu:'Menú', easy:'Fácil 🌱', easyMedium:'Medio Fácil 🐤', medium:'Medio 🐔', hard:'Difícil ⚠️', mpMedium:'Multijugador Medio', mpHard:'Multijugador Difícil', language:'Idioma', level:'Nivel', touch:'Controles táctiles:', toggleTouch:'Alternar táctil' },
+    fr:{ title:'Forêt Gooblet 3D', subtitle:'Mignonnes aventures en forêt 🌿', settings:'Paramètres ⚙️', music:'Musique :', particles:'Particules :', fullscreen:'Plein écran', fullscreenButton:'Basculer plein écran', toggleMusic:'Activer musique', toggleParticles:'Activer particules', back:'Retour', p1shop:'Boutique J1', p2shop:'Boutique J2', menu:'Menu', easy:'Facile 🌱', easyMedium:'Moyen Facile 🐤', medium:'Moyen 🐔', hard:'Difficile ⚠️', mpMedium:'Multijoueur Moyen', mpHard:'Multijoueur Difficile', language:'Langue', level:'Niveau', touch:'Contrôles tactiles :', toggleTouch:'Basculer tactile' },
+    jp:{ title:'グーブレットの森 3D', subtitle:'かわいい森 of 冒険 🌿', settings:'設定 ⚙️', music:'音楽:', particles:'パーティクル:', fullscreen:'フルスクリーン', fullscreenButton:'フルスクリーン切替', toggleMusic:'音楽を切替', toggleParticles:'パーティクル切替', back:'戻る', p1shop:'P1ショップ', p2shop:'P2ショップ', menu:'メニュー', easy:'かんたん 🌱', easyMedium:'かんたんふつう 🐤', medium:'ふつう 🐔', hard:'むずかしい ⚠️', mpMedium:'マルチプレイヤー 普通', mpHard:'マルチプレイヤー 難しい', language:'言語', level:'レベル', touch:'タッチコントロール:', toggleTouch:'タッチ切替' }
+};
+
+function openGameFolder(folderName){
+    const folders = document.getElementById('gameModeFolders');
+    if(folders) folders.style.display = 'none';
+    document.querySelectorAll('.gameModePanel').forEach(panel => panel.style.display = 'none');
+    const panel = document.getElementById('gameFolderPanel-' + folderName);
+    if(panel) panel.style.display = 'flex';
+}
+
+function closeGameFolders(){
+    document.querySelectorAll('.gameModePanel').forEach(panel => panel.style.display = 'none');
+    const folders = document.getElementById('gameModeFolders');
+    if(folders) folders.style.display = 'grid';
+}
+
+function setLanguage(lang){
+    currentLanguage = lang;
+    const t = translations[lang];
+    document.getElementById('gameTitle').textContent = t.title;
+    document.getElementById('subtitleText').textContent = t.subtitle;
+    document.getElementById('settingsButton').textContent = t.settings;
+    document.getElementById('musicLabel').textContent = t.music;
+    document.getElementById('particleLabel').textContent = t.particles;
+    document.getElementById('fullscreenLabel').textContent = t.fullscreen;
+    document.getElementById('fullscreenButton').textContent = t.fullscreenButton;
+    document.getElementById('toggleMusicButton').textContent = t.toggleMusic;
+    document.getElementById('toggleParticlesButton').textContent = t.toggleParticles;
+    document.getElementById('touchLabel').textContent = t.touch;
+    document.getElementById('toggleTouchButton').textContent = t.toggleTouch;
+    document.getElementById('languageLabel').textContent = t.language;
+    document.getElementById('backButton').textContent = t.back;
+    document.getElementById('shopButton1').textContent = t.p1shop;
+    document.getElementById('shopButton2').textContent = t.p2shop;
+    document.getElementById('menuButton').textContent = t.menu;
+    document.getElementById('easyButton').textContent = t.easy;
+    document.getElementById('easyMediumButton').textContent = t.easyMedium;
+    document.getElementById('mediumButton').textContent = t.medium;
+    document.getElementById('hardButton').textContent = t.hard;
+    document.getElementById('mpMediumButton').textContent = t.mpMedium;
+    document.getElementById('mpHardButton').textContent = t.mpHard;
+    updateUI();
+}
+
+function toggleShop(shop){
+    const opening = shop.style.display !== "block";
+    shop1.style.display = "none";
+    shop2.style.display = "none";
+    if(opening){
+        shop.style.display = "block";
+        gamePaused = true;
+    }else{
+        gamePaused = false;
+    }
+}
+
+shopButton1.onclick = () => toggleShop(shop1);
+shopButton2.onclick = () => toggleShop(shop2);
+menuButton.onclick = () => returnToMenu();
+
+// --- WORLD GENERATORS (ENVIRONMENT) ---
+const groundGeo = new THREE.BoxGeometry(arenaWidth, 20, arenaHeight);
+let groundMat = new THREE.MeshToonMaterial({ color: 0x63b255 });
+const groundMesh = new THREE.Mesh(groundGeo, groundMat);
+groundMesh.position.set(arenaWidth/2, -10, arenaHeight/2);
+groundMesh.receiveShadow = true;
+scene.add(groundMesh);
+
+function create3DTree(x, z, theme) {
+    const group = new THREE.Group();
+    const season = activeSeasonKey ? SEASONS[activeSeasonKey] : null;
+
+    if (season && season.tree === 'pine') {
+        // Winter / Christmas: snowy pine trees (Christmas adds ornaments, a star and presents)
+        buildPineTree(group, theme, activeSeasonKey === 'christmas');
+    } else {
+        const trunkGeo = new THREE.CylinderGeometry(10, 14, 180, 8);
+        const trunkMat = new THREE.MeshToonMaterial({ color: theme.trunk });
+        const trunk = new THREE.Mesh(trunkGeo, trunkMat);
+        trunk.position.y = 90;
+        trunk.castShadow = true;
+        group.add(trunk);
+
+        // Spring blossoms / autumn colours: each tree picks its own shade from the season palette
+        const leafColor = theme.leafPalette
+            ? theme.leafPalette[Math.floor(Math.random() * theme.leafPalette.length)]
+            : theme.leaves;
+        const leavesMat = new THREE.MeshToonMaterial({ color: leafColor });
+        const leafTop = new THREE.Mesh(new THREE.SphereGeometry(50, 8, 8), leavesMat);
+        leafTop.position.y = 180;
+        leafTop.castShadow = true;
+        group.add(leafTop);
+
+        const leafL = new THREE.Mesh(new THREE.SphereGeometry(40, 8, 8), leavesMat);
+        leafL.position.set(-30, 150, 0);
+        leafL.castShadow = true;
+        group.add(leafL);
+
+        const leafR = new THREE.Mesh(new THREE.SphereGeometry(40, 8, 8), leavesMat);
+        leafR.position.set(30, 150, 0);
+        leafR.castShadow = true;
+        group.add(leafR);
+    }
+
+    if (activeSeasonKey === 'christmas') addPresent(group);
+    if (activeSeasonKey === 'halloween' && (seasonPumpkinCounter++ % 2 === 0)) addPumpkin(group);
+
+    group.position.set(x, 0, z);
+    scene.add(group);
+    trees3D.push(group);
+}
+
+function rebuildEnvironment() {
+    const theme = getTheme();
+    
+    // Set Sky/Background Canvas clear Color
+    renderer.setClearColor(theme.skyBottom, 1);
+    scene.background = new THREE.Color(theme.skyBottom);
+    syncSeasonScene(theme);
+    groundMat.color.setHex(theme.ground);
+
+    // Clear old elements
+    trees3D.forEach(t => scene.remove(t));
+    trees3D = [];
+    platforms3D.forEach(p => scene.remove(p));
+    platforms3D = [];
+    hazards3D.forEach(h => scene.remove(h));
+    hazards3D = [];
+    powerUps3D.forEach(p => scene.remove(p));
+    powerUps3D = [];
+    powerUps = [];
+    beeSwarms.forEach(b => scene.remove(b.mesh));
+    beeSwarms = [];
+
+    if(goalMesh) { scene.remove(goalMesh); goalMesh = null; }
+
+    if (currentLevel < 11) {
+        groundMesh.position.set(arenaWidth/2, -10, arenaHeight/2);
+        groundMesh.scale.set(1, 1, 1);
+        
+        // Spawn pretty peripheral decoration trees
+        for(let x = 50; x < arenaWidth; x += 160){
+            create3DTree(x, -40, theme);
+            create3DTree(x + 40, arenaHeight + 40, theme);
+        }
+        // Reposition jump button out of view in top down modes if touch is enabled
+        document.getElementById("btnJump").style.display = "none";
+
+        // Spawn 1-2 stationary bee swarm hazards for open-world levels
+        let swarmCount = currentLevel >= 4 ? 2 : 1;
+        for(let i = 0; i < swarmCount; i++) spawnBeeSwarm();
+
+        // Every 3rd open-world level is a hedge maze — builds/clears itself as needed
+        buildMazeWalls(theme);
+    } else {
+        // Platformer sizing modifications
+        mazeWalls3D.forEach(m => scene.remove(m));
+        mazeWalls3D = [];
+        mazeWalls = [];
+
+        groundMesh.position.set(4200 / 2, -500, arenaHeight / 2); 
+        if(touchControlsEnabled && gameStarted) document.getElementById("btnJump").style.display = "flex";
+    }
+}
+
+// --- CREATOR FUNCTIONS FOR INDIE CHARACTER MODELS ---
+function create3DGooblet(colorHex) {
+    const group = new THREE.Group();
+    
+    // Body Shape
+    const bodyGeo = new THREE.SphereGeometry(21, 16, 16);
+    const bodyMat = new THREE.MeshToonMaterial({ color: colorHex });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.position.y = 21;
+    body.castShadow = true;
+    group.add(body);
+    group.userData = { bodyMesh: body, baseColor: colorHex };
+
+    // Left Ear Horn
+    const earGeo = new THREE.ConeGeometry(6, 18, 4);
+    const earL = new THREE.Mesh(earGeo, bodyMat);
+    earL.position.set(-12, 36, 0);
+    earL.rotation.z = 0.3;
+    group.add(earL);
+
+    // Right Ear Horn
+    const earR = earL.clone();
+    earR.position.x = 12;
+    earR.rotation.z = -0.3;
+    group.add(earR);
+
+    // Black Shiny Eyes
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x000000 });
+    const eyeGeo = new THREE.SphereGeometry(3, 8, 8);
+    
+    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+    eyeL.position.set(-8, 23, 16);
+    group.add(eyeL);
+
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 8;
+    group.add(eyeR);
+
+    // Cheerful Little Feet
+    const footGeo = new THREE.BoxGeometry(8, 6, 12);
+    const footMat = new THREE.MeshToonMaterial({ color: 0x333333 });
+    
+    const footL = new THREE.Mesh(footGeo, footMat);
+    footL.position.set(-10, 3, 0);
+    group.add(footL);
+    
+    const footR = footL.clone();
+    footR.position.x = 10;
+    group.add(footR);
+
+    // Dynamic Force Field Shield Aura (Initially Hidden)
+    const shieldGeo = new THREE.SphereGeometry(32, 16, 16);
+    const shieldMat = new THREE.MeshBasicMaterial({ color: 0x00ffcc, transparent: true, opacity: 0.35, wireframe: true });
+    const shield = new THREE.Mesh(shieldGeo, shieldMat);
+    shield.position.y = 21;
+    shield.visible = false;
+    group.add(shield);
+    group.userData.shieldMesh = shield;
+
+    scene.add(group);
+    return group;
+}
+
+function create3DChicken() {
+    const group = new THREE.Group();
+    
+    const bodyGeo = new THREE.SphereGeometry(21, 16, 16);
+    const bodyMat = new THREE.MeshToonMaterial({ color: 0xffffff });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.position.y = 21;
+    body.castShadow = true;
+    group.add(body);
+
+    // Comb
+    const combGeo = new THREE.BoxGeometry(6, 12, 16);
+    const combMat = new THREE.MeshToonMaterial({ color: 0xff3333 });
+    const comb = new THREE.Mesh(combGeo, combMat);
+    comb.position.set(0, 38, 2);
+    group.add(comb);
+
+    // Beak
+    const beakGeo = new THREE.ConeGeometry(5, 12, 4);
+    const beakMat = new THREE.MeshToonMaterial({ color: 0xffa500 });
+    const beak = new THREE.Mesh(beakGeo, beakMat);
+    beak.position.set(0, 20, 23);
+    beak.rotation.x = Math.PI / 2;
+    group.add(beak);
+
+    // Dark Aggressive Eyes
+    const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111111 });
+    const eyeGeo = new THREE.SphereGeometry(3, 8, 8);
+    const eyeL = new THREE.Mesh(eyeGeo, eyeMat);
+    eyeL.position.set(-8, 25, 15);
+    group.add(eyeL);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 8;
+    group.add(eyeR);
+
+    scene.add(group);
+    return group;
+}
+
+function create3DBeeSwarm() {
+    const group = new THREE.Group();
+    const bodyMat = new THREE.MeshToonMaterial({ color: 0xf4c430 });
+    const stripeMat = new THREE.MeshToonMaterial({ color: 0x1a1a1a });
+    for(let i = 0; i < 5; i++){
+        const bee = new THREE.Group();
+        const bodyGeo = new THREE.SphereGeometry(6, 8, 8);
+        const body = new THREE.Mesh(bodyGeo, i % 2 === 0 ? bodyMat : stripeMat);
+        bee.add(body);
+        const wingGeo = new THREE.CircleGeometry(4, 8);
+        const wingMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, side: THREE.DoubleSide });
+        const wing = new THREE.Mesh(wingGeo, wingMat);
+        wing.position.set(0, 4, 0);
+        wing.rotation.x = Math.PI / 2;
+        bee.add(wing);
+        bee.position.set((Math.random()-0.5) * 30, Math.random() * 20 + 10, (Math.random()-0.5) * 30);
+        bee.userData.orbitOffset = Math.random() * Math.PI * 2;
+        group.add(bee);
+    }
+    scene.add(group);
+    return group;
+}
+
+// --- RACE MODE 3D MODELS (cars / barrels / boost pads) ---
+function create3DCar(colorHex) {
+    const group = new THREE.Group();
+    const bodyMat = new THREE.MeshToonMaterial({ color: colorHex });
+    const darkMat = new THREE.MeshToonMaterial({ color: 0x1a1a1a });
+
+    const bodyGeo = new THREE.BoxGeometry(46, 16, 26);
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.position.y = 14;
+    body.castShadow = true;
+    group.add(body);
+    group.userData = { bodyMesh: body, baseColor: colorHex };
+
+    const cabinGeo = new THREE.BoxGeometry(22, 12, 20);
+    const cabin = new THREE.Mesh(cabinGeo, new THREE.MeshToonMaterial({ color: 0xdfffff }));
+    cabin.position.set(-2, 24, 0);
+    cabin.castShadow = true;
+    group.add(cabin);
+
+    const wheelGeo = new THREE.CylinderGeometry(8, 8, 8, 12);
+    [[16,6,15],[16,6,-15],[-16,6,15],[-16,6,-15]].forEach(pos => {
+        const wheel = new THREE.Mesh(wheelGeo, darkMat);
+        wheel.rotation.x = Math.PI / 2;
+        wheel.position.set(pos[0], pos[1], pos[2]);
+        group.add(wheel);
+    });
+
+    const spoilerGeo = new THREE.BoxGeometry(6, 10, 30);
+    const spoiler = new THREE.Mesh(spoilerGeo, darkMat);
+    spoiler.position.set(-24, 22, 0);
+    group.add(spoiler);
+
+    const lightGeo = new THREE.SphereGeometry(3, 6, 6);
+    const lightMat = new THREE.MeshBasicMaterial({ color: 0xffffcc });
+    [15, -15].forEach(zoff => {
+        const light = new THREE.Mesh(lightGeo, lightMat);
+        light.position.set(23, 14, zoff);
+        group.add(light);
+    });
+
+    scene.add(group);
+    return group;
+}
+
+function create3DBarrel() {
+    const group = new THREE.Group();
+    const geo = new THREE.CylinderGeometry(12, 12, 24, 10);
+    const mat = new THREE.MeshToonMaterial({ color: 0xe67e22 });
+    const barrel = new THREE.Mesh(geo, mat);
+    barrel.castShadow = true;
+    group.add(barrel);
+    const stripeGeo = new THREE.CylinderGeometry(12.2, 12.2, 4, 10);
+    const stripeMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    group.add(new THREE.Mesh(stripeGeo, stripeMat));
+    scene.add(group);
+    return group;
+}
+
+function create3DBoostPad() {
+    const geo = new THREE.BoxGeometry(40, 2, 40);
+    const mat = new THREE.MeshBasicMaterial({ color: 0x00e6ff, transparent: true, opacity: 0.85 });
+    const mesh = new THREE.Mesh(geo, mat);
+    scene.add(mesh);
+    return mesh;
+}
+
+// --- BEE SWARM HAZARD (stationary, stings players who wander too close) ---
+function spawnBeeSwarm() {
+    let bx, bz, tries = 0;
+    do {
+        bx = Math.random() * (arenaWidth - 200) + 100;
+        bz = Math.random() * (arenaHeight - 200) + 100;
+        tries++;
+    } while ((Math.hypot(bx - 200, bz - 300) < 180 || pointNearMazeWalls(bx, bz, 60)) && tries < 15);
+    const mesh = create3DBeeSwarm();
+    mesh.position.set(bx, 0, bz);
+    beeSwarms.push({ x: bx, z: bz, radius: 45, mesh: mesh });
+}
+
+function checkBeeSwarms(p) {
+    if (currentLevel >= 11) return;
+    for (let swarm of beeSwarms) {
+        let dx = p.x - swarm.x;
+        let dz = p.z - swarm.z;
+        let dist = Math.sqrt(dx*dx + dz*dz);
+        if (dist < swarm.radius + p.size/2) {
+            if (p.stingTimer <= 0 && p.forceFieldTimer <= 0) {
+                p.stingTimer = 150; // ~2.5s slowdown
+                if (particlesEnabled) {
+                    for(let j=0; j<6; j++) {
+                        const pGeo = new THREE.SphereGeometry(2, 4, 4);
+                        const pMat = new THREE.MeshBasicMaterial({ color: 0xf4c430 });
+                        const pMesh = new THREE.Mesh(pGeo, pMat);
+                        pMesh.position.set(p.x, 20, p.z);
+                        scene.add(pMesh);
+                        walkParticles.push({ mesh: pMesh, vx: (Math.random()-0.5)*5, vy: Math.random()*4, vz: (Math.random()-0.5)*5, life: 20 });
+                    }
+                }
+            }
+        }
+    }
+}
+
+// --- INITIALIZE ENTITY OBJECTS ---
+
+// Keep track of connected gamepads
+let gamepads = {};
+
+window.addEventListener("gamepadconnected", (e) => {
+    console.log(`Gamepad connected at index ${e.gamepad.index}: ${e.gamepad.id}`);
+    gamepads[e.gamepad.index] = e.gamepad;
+});
+
+window.addEventListener("gamepaddisconnected", (e) => {
+    console.log(`Gamepad disconnected from index ${e.gamepad.index}`);
+    delete gamepads[e.gamepad.index];
+});
+
+function pollGamepads() {
+    // Navigator.getGamepads() must be called every frame to get accurate, fresh snapshots
+    const activeGamepads = navigator.getGamepads ? navigator.getGamepads() : [];
+    
+    // Clear previous frame state if you want gamepad to simulate keyboard strings directly
+    // Instead of overriding 'keys' globally, we assign separate controllers for Player 1 and Player 2!
+    
+    // Player 1 Gamepad (Index 0)
+    if (activeGamepads[0]) {
+        const gp = activeGamepads[0];
+        
+        // Joystick Axes (Axis 0 = X, Axis 1 = Y)
+        const axisX = gp.axes[0];
+        const axisY = gp.axes[1];
+        const deadzone = 0.25; // Ignore slight joystick drifts
+
+        // Map Left Analog Stick to Player 1 Directional commands
+        keys['a'] = axisX < -deadzone;
+        keys['d'] = axisX > deadzone;
+        keys['w'] = axisY < -deadzone;
+        keys['s'] = axisY > deadzone;
+
+        // Map 'A' button (Button 0) or 'X' button to Jump
+        // You can also add mapping for any other buttons if needed
+        keys[' '] = gp.buttons[0].pressed; 
+    }
+
+    // Player 2 Gamepad (Index 1) - ONLY if Multiplayer is active!
+    if (multiplayer && activeGamepads[1]) {
+        const gp = activeGamepads[1];
+        
+        const axisX = gp.axes[0];
+        const axisY = gp.axes[1];
+        const deadzone = 0.25;
+
+        // Map Left Analog Stick to Player 2 Directional commands (Arrow keys)
+        keys['arrowleft'] = axisX < -deadzone;
+        keys['arrowright'] = axisX > deadzone;
+        keys['arrowup'] = axisY < -deadzone;
+        keys['arrowdown'] = axisY > deadzone;
+
+        // Map Button 0 (A / Cross) to Player 2's Jump key if it uses a specific one
+        // (Adjust the key string below depending on what Player 2 uses for jump in your game)
+        keys['shift'] = gp.buttons[0].pressed; 
+    }
+}
+    
+let keys = {};
+addEventListener("keydown", e => { keys[e.key.toLowerCase()] = true; });
+addEventListener("keyup", e => { keys[e.key.toLowerCase()] = false; });
+
+let player = { x:200, y:400, z:200, vy:0, vx:0, onIce:false, size:42, color:"#9cff8f", speed:5, walk:0, coins:0, speedLevel:1, speedCost:10, mesh:null, magnetTimer:0, doubleCoinsTimer:0, forceFieldTimer:0, speedBoostTimer:0, stingTimer:0, megaJumpTimer:0, rainbowSkin:false };
+let player2 = { x:500, y:400, z:250, vy:0, vx:0, onIce:false, size:42, color:"#7fd8ff", speed:5, walk:0, coins:0, speedLevel:1, speedCost:10, mesh:null, magnetTimer:0, doubleCoinsTimer:0, forceFieldTimer:0, speedBoostTimer:0, stingTimer:0, megaJumpTimer:0, rainbowSkin:false };
+
+// Effective movement speed for a player, factoring in temporary speed-boost power-up and bee stings
+function getSpeed(p){
+    let s = p.speed;
+    if(p.speedBoostTimer > 0) s += 4;
+    if(p.stingTimer > 0) s *= 0.5;
+    return s;
+}
+
+// --- COOKIE & OFFLINE COOKIE-FALLBACK ENGINE ---
+function saveGameData() {
+    const data = {
+        musicEnabled: musicEnabled,
+        particlesEnabled: particlesEnabled,
+        touchControlsEnabled: touchControlsEnabled,
+        currentLanguage: currentLanguage,
+        nightModeEnabled: nightModeEnabled,
+        seasonSetting: seasonSetting,
+        player: { coins: player.coins, speed: player.speed, speedLevel: player.speedLevel, speedCost: player.speedCost, color: player.color, rainbowSkin: player.rainbowSkin },
+        player2: { coins: player2.coins, speed: player2.speed, speedLevel: player2.speedLevel, speedCost: player2.speedCost, color: player2.color, rainbowSkin: player2.rainbowSkin },
+        raceUnlockedTracks: raceUnlockedTracks,
+        raceBestResults: raceBestResults
+    };
+    const jsonStr = JSON.stringify(data);
+    
+    // Save cookie
+    document.cookie = "gooblet_forest_save=" + encodeURIComponent(jsonStr) + "; max-age=31536000; path=/; SameSite=Lax";
+    
+    // Fallback mirror for direct offline execution (file:// protocol)
+    try { localStorage.setItem("gooblet_forest_save", jsonStr); } catch(e){}
+    // Keep the active named world in sync with the legacy save state too.
+    if(typeof getActiveWorld === 'function' && activeWorldId){
+        const world = getActiveWorld();
+        if(world && typeof buildWorldSaveData === 'function'){
+            world.data = buildWorldSaveData();
+            world.updatedAt = Date.now();
+            persistWorlds();
+        }
+    }
+}
+
+function loadGameData() {
+    let jsonStr = null;
+    
+    // Extract data from document cookies
+    let nameEQ = "gooblet_forest_save=";
+    let ca = document.cookie.split(';');
+    for(let i=0; i < ca.length; i++) {
+        let c = ca[i];
+        while (c.charAt(0)==' ') c = c.substring(1,c.length);
+        if (c.indexOf(nameEQ) == 0) {
+            jsonStr = decodeURIComponent(c.substring(nameEQ.length, c.length));
+            break;
+        }
+    }
+    
+    // Fallback extraction if running offline and cookies are blocked
+    if (!jsonStr) {
+        try { jsonStr = localStorage.getItem("gooblet_forest_save"); } catch(e){}
+    }
+
+    if (jsonStr) {
+        try {
+            const data = JSON.parse(jsonStr);
+            if (data.musicEnabled !== undefined) musicEnabled = data.musicEnabled;
+            if (data.particlesEnabled !== undefined) particlesEnabled = data.particlesEnabled;
+            if (data.touchControlsEnabled !== undefined) touchControlsEnabled = data.touchControlsEnabled;
+            if (data.currentLanguage) currentLanguage = data.currentLanguage;
+            if (data.nightModeEnabled !== undefined) nightModeEnabled = data.nightModeEnabled;
+            if (SEASON_ORDER.includes(data.seasonSetting)) seasonSetting = data.seasonSetting;
+            
+            if (data.player) {
+                player.coins = data.player.coins ?? 0;
+                player.speed = data.player.speed ?? 5;
+                player.speedLevel = data.player.speedLevel ?? 1;
+                player.speedCost = data.player.speedCost ?? 10;
+                player.color = data.player.color ?? "#9cff8f";
+                player.rainbowSkin = data.player.rainbowSkin ?? false;
+            }
+            if (data.player2) {
+                player2.coins = data.player2.coins ?? 0;
+                player2.speed = data.player2.speed ?? 5;
+                player2.speedLevel = data.player2.speedLevel ?? 1;
+                player2.speedCost = data.player2.speedCost ?? 10;
+                player2.color = data.player2.color ?? "#7fd8ff";
+                player2.rainbowSkin = data.player2.rainbowSkin ?? false;
+            }
+            raceUnlockedTracks = data.raceUnlockedTracks ?? 1;
+            raceBestResults = data.raceBestResults ?? [];
+        } catch(e) { console.error("Could not parse save file structures:", e); }
+    }
+}
+
+// Run load operations before initializing meshes
+loadGameData();
+
+let p1Grounded = false;
+let p2Grounded = false;
+
+let chicken = { x:700, y:0, z:500, size:42, mesh:null };
+let coins = [];
+let coins3D = [];
+let powerUps = [];
+let powerUps3D = [];
+let walkParticles = [];
+let fallingLeaves = [];
+
+let winnerText = '';
+let winnerTimer = 0;
+
+// Setup meshes matching custom colors
+player.mesh = create3DGooblet(parseInt(player.color.replace('#', '0x')));
+player2.mesh = create3DGooblet(parseInt(player2.color.replace('#', '0x')));
+chicken.mesh = create3DChicken();
+
+
+// ===============================================================
+// WORLD SAVE SYSTEM — adapted from the supplied save-system.zip
+// ===============================================================
+const worldsModal = document.getElementById('worlds-modal');
+const worldsListEl = document.getElementById('worlds-list');
+const newWorldNameInput = document.getElementById('newWorldName');
+const saveToastEl = document.getElementById('save-toast');
+
+function showWorldToast(msg){
+    if(!saveToastEl) return;
+    saveToastEl.textContent = msg;
+    saveToastEl.classList.add('show');
+    clearTimeout(worldSaveToastTimer);
+    worldSaveToastTimer = setTimeout(() => saveToastEl.classList.remove('show'), 2600);
+}
+function escapeWorldHtml(str){
+    const div = document.createElement('div');
+    div.textContent = String(str);
+    return div.innerHTML;
+}
+function formatWorldTime(ts){
+    if(!ts) return 'never played';
+    const mins = Math.floor((Date.now()-ts)/60000);
+    if(mins < 1) return 'just now';
+    if(mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins/60);
+    if(hrs < 24) return `${hrs}h ago`;
+    return `${Math.floor(hrs/24)}d ago`;
+}
+function loadWorldsFromStorage(){
+    try{
+        const raw = localStorage.getItem(WORLDS_KEY);
+        worlds = raw ? JSON.parse(raw) : [];
+        if(!Array.isArray(worlds)) worlds = [];
+    }catch(e){
+        console.error('Could not read saved worlds:', e);
+        worlds = [];
+    }
+}
+function persistWorlds(){
+    try{
+        localStorage.setItem(WORLDS_KEY, JSON.stringify(worlds));
+    }catch(e){
+        console.error('Could not save worlds:', e);
+        showWorldToast('⚠️ Could not save. Browser storage may be full.');
+    }
+}
+function getActiveWorld(){
+    return worlds.find(w => w.id === activeWorldId) || null;
+}
+
+function buildWorldSaveData(){
+    return {
+        version: 1,
+        level: currentLevel,
+        coinsCollectedThisLevel,
+        coinsNeededForNextLevel,
+        levelUpTimer,
+        difficulty,
+        multiplayer,
+        gameStarted,
+
+        player: {
+            x: player.x, y: player.y, z: player.z,
+            coins: player.coins, speed: player.speed, speedLevel: player.speedLevel,
+            speedCost: player.speedCost, color: player.color, rainbowSkin: player.rainbowSkin
+        },
+        player2: {
+            x: player2.x, y: player2.y, z: player2.z,
+            coins: player2.coins, speed: player2.speed, speedLevel: player2.speedLevel,
+            speedCost: player2.speedCost, color: player2.color, rainbowSkin: player2.rainbowSkin
+        },
+
+        raceUnlockedTracks,
+        raceBestResults,
+
+        settings: {
+            musicEnabled, particlesEnabled, touchControlsEnabled,
+            currentLanguage, nightModeEnabled
+        },
+
+        savedAt: Date.now()
+    };
+}
+
+function applyWorldSaveData(data){
+    if(!data) return;
+
+    // Player progression
+    if(data.player){
+        Object.assign(player, {
+            x: data.player.x ?? 200,
+            y: data.player.y ?? 0,
+            z: data.player.z ?? 300,
+            coins: data.player.coins ?? 0,
+            speed: data.player.speed ?? 5,
+            speedLevel: data.player.speedLevel ?? 1,
+            speedCost: data.player.speedCost ?? 10,
+            color: data.player.color ?? '#9cff8f',
+            rainbowSkin: data.player.rainbowSkin ?? false
+        });
+    }
+    if(data.player2){
+        Object.assign(player2, {
+            x: data.player2.x ?? 500,
+            y: data.player2.y ?? 0,
+            z: data.player2.z ?? 350,
+            coins: data.player2.coins ?? 0,
+            speed: data.player2.speed ?? 5,
+            speedLevel: data.player2.speedLevel ?? 1,
+            speedCost: data.player2.speedCost ?? 10,
+            color: data.player2.color ?? '#7fd8ff',
+            rainbowSkin: data.player2.rainbowSkin ?? false
+        });
+    }
+
+    currentLevel = Math.max(1, Number(data.level) || 1);
+    coinsCollectedThisLevel = Math.max(0, Number(data.coinsCollectedThisLevel) || 0);
+    coinsNeededForNextLevel = Math.max(1, Number(data.coinsNeededForNextLevel) || (10 + (currentLevel-1)*5));
+    levelUpTimer = Number(data.levelUpTimer) || 0;
+
+    if(Array.isArray(data.raceBestResults)) raceBestResults = data.raceBestResults;
+    if(Number.isFinite(data.raceUnlockedTracks)) raceUnlockedTracks = Math.max(1, Math.min(raceTracks.length, data.raceUnlockedTracks));
+
+    if(data.settings){
+        if(data.settings.musicEnabled !== undefined) musicEnabled = data.settings.musicEnabled;
+        if(data.settings.particlesEnabled !== undefined) particlesEnabled = data.settings.particlesEnabled;
+        if(data.settings.touchControlsEnabled !== undefined) touchControlsEnabled = data.settings.touchControlsEnabled;
+        if(data.settings.currentLanguage) currentLanguage = data.settings.currentLanguage;
+        if(data.settings.nightModeEnabled !== undefined) nightModeEnabled = data.settings.nightModeEnabled;
+    }
+
+    // Refresh meshes when skins have changed.
+    if(player.mesh && player.mesh.userData && player.mesh.userData.bodyMesh){
+        player.mesh.userData.bodyMesh.material.color.set(parseInt(player.color.replace('#','0x')));
+    }
+    if(player2.mesh && player2.mesh.userData && player2.mesh.userData.bodyMesh){
+        player2.mesh.userData.bodyMesh.material.color.set(parseInt(player2.color.replace('#','0x')));
+    }
+
+    updateUI();
+    setLanguage(currentLanguage);
+}
+
+function createWorldFromCurrentGame(name){
+    const now = Date.now();
+    const world = {
+        id: 'world_' + now + '_' + Math.random().toString(36).slice(2,7),
+        name: name || `World ${worlds.length+1}`,
+        createdAt: now,
+        updatedAt: now,
+        data: buildWorldSaveData()
+    };
+    worlds.push(world);
+    activeWorldId = world.id;
+    persistWorlds();
+    renderWorldsList();
+    showWorldToast(`🌍 Created "${world.name}"`);
+    return world;
+}
+
+function saveActiveWorld(){
+    let world = getActiveWorld();
+    if(!world){
+        // Make saving from a new game useful: create a world from current state.
+        world = createWorldFromCurrentGame(`World ${worlds.length+1}`);
+    }
+    world.data = buildWorldSaveData();
+    world.updatedAt = Date.now();
+    persistWorlds();
+    renderWorldsList();
+    showWorldToast(`💾 Saved "${world.name}"`);
+}
+
+function loadWorldIntoGame(id){
+    const world = worlds.find(w => w.id === id);
+    if(!world) return;
+
+    activeWorldId = world.id;
+    const data = world.data || {};
+
+    // Start the correct mode first so the appropriate scene is built.
+    if(data.modeType === 'race'){
+        closeWorldsMenu();
+        buildRaceTrack(Number(data.raceTrackIndex) || 0);
+        world.updatedAt = Date.now();
+        persistWorlds();
+        showWorldToast(`🌍 Loaded "${world.name}"`);
+        return;
+    }
+
+    const mode = data.difficulty || 'easy';
+    const isMP = !!data.multiplayer;
+    startGame(isMP, mode);
+
+    // startGame resets the level/positions; apply the saved snapshot after it.
+    currentLevel = Math.max(1, Number(data.level) || 1);
+    rebuildEnvironment();
+    if(currentLevel >= 11) setupPlatformerLevel(true);
+    else clearLevelObjects();
+
+    applyWorldSaveData(data);
+
+    player.mesh.visible = true;
+    player2.mesh.visible = isMP;
+    if(isMP) player2Card.style.display = 'block';
+    else player2Card.style.display = 'none';
+
+    // Position meshes from the saved state.
+    player.mesh.position.set(player.x, player.y, player.z);
+    player2.mesh.position.set(player2.x, player2.y, player2.z);
+
+    closeWorldsMenu();
+    if(gameStarted && !raceActive) showWorldToast(`🌍 Loaded "${world.name}"`);
+    world.updatedAt = Date.now();
+    persistWorlds();
+}
+
+function renderWorldsList(){
+    if(!worldsListEl) return;
+    const sorted = [...worlds].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+
+    if(!sorted.length){
+        worldsListEl.innerHTML = '<div class="worlds-empty">No worlds yet — create one above to get started!</div>';
+        return;
+    }
+
+    worldsListEl.innerHTML = sorted.map(w => {
+        const d = w.data || {};
+        const modeText = d.difficulty ? ` · ${escapeWorldHtml(d.difficulty)}` : '';
+        return `<div class="world-entry" data-id="${escapeWorldHtml(w.id)}">
+            <div class="world-entry-icon">🌳</div>
+            <div class="world-entry-info">
+                <div class="world-entry-name">${escapeWorldHtml(w.name)}${w.id===activeWorldId ? ' <span class="world-active-tag">● Active</span>' : ''}</div>
+                <div class="world-entry-meta">Level ${d.level||1}${modeText} · P1 🪙 ${d.player?.coins ?? 0} · ${formatWorldTime(w.updatedAt)}</div>
+            </div>
+            <div class="world-entry-actions">
+                <button class="world-action-btn world-play-btn" data-id="${escapeWorldHtml(w.id)}" title="Load">▶️</button>
+                <button class="world-action-btn world-rename-btn" data-id="${escapeWorldHtml(w.id)}" title="Rename">✏️</button>
+                <button class="world-action-btn world-delete-btn" data-id="${escapeWorldHtml(w.id)}" title="Delete">🗑️</button>
+            </div>
+        </div>`;
+    }).join('');
+
+    worldsListEl.querySelectorAll('.world-play-btn').forEach(btn => btn.addEventListener('click', ()=>loadWorldIntoGame(btn.dataset.id)));
+    worldsListEl.querySelectorAll('.world-rename-btn').forEach(btn => btn.addEventListener('click', ()=>{
+        const world = worlds.find(w=>w.id===btn.dataset.id);
+        if(!world) return;
+        const n = prompt('Rename world:', world.name);
+        if(n && n.trim()){
+            world.name = n.trim().slice(0,40);
+            world.updatedAt = Date.now();
+            persistWorlds();
+            renderWorldsList();
+        }
+    }));
+    worldsListEl.querySelectorAll('.world-delete-btn').forEach(btn => btn.addEventListener('click', ()=>{
+        const world = worlds.find(w=>w.id===btn.dataset.id);
+        if(!world) return;
+        if(!confirm(`Delete "${world.name}"? This can't be undone.`)) return;
+        worlds = worlds.filter(w=>w.id!==world.id);
+        if(activeWorldId===world.id) activeWorldId = null;
+        persistWorlds();
+        renderWorldsList();
+        showWorldToast(`🗑️ Deleted "${world.name}"`);
+    }));
+}
+
+function openWorldsMenu(){
+    renderWorldsList();
+    worldsModal.classList.add('open');
+    gamePaused = true;
+}
+function closeWorldsMenu(){
+    worldsModal.classList.remove('open');
+    if(gameStarted && !raceActive) gamePaused = false;
+}
+
+function maybeAutoSave(){
+    if(gameStarted && !raceActive && activeWorldId){
+        const world = getActiveWorld();
+        if(world){
+            world.data = buildWorldSaveData();
+            world.updatedAt = Date.now();
+            persistWorlds();
+            showWorldToast(`💾 Autosaved "${world.name}"`);
+        }
+    }
+}
+
+// Create/load the menu-world state on first use.
+loadWorldsFromStorage();
+
+document.getElementById('worldsBtn').addEventListener('click', openWorldsMenu);
+document.getElementById('saveBtn').addEventListener('click', saveActiveWorld);
+document.getElementById('close-worlds-menu').addEventListener('click', closeWorldsMenu);
+document.getElementById('createWorldBtn').addEventListener('click', ()=>{
+    const name = (newWorldNameInput.value || '').trim() || `World ${worlds.length+1}`;
+    newWorldNameInput.value = '';
+    createWorldFromCurrentGame(name);
+    // Stay in the list so the new world is visible.
+    openWorldsMenu();
+});
+newWorldNameInput.addEventListener('keydown', e=>{
+    if(e.key==='Enter'){e.preventDefault();document.getElementById('createWorldBtn').click();}
+});
+
+setInterval(maybeAutoSave, AUTOSAVE_INTERVAL_MS);
+
+window.addEventListener('beforeunload', ()=>{
+    if(gameStarted && activeWorldId){
+        const world = getActiveWorld();
+        if(world){
+            world.data = buildWorldSaveData();
+            world.updatedAt = Date.now();
+            persistWorlds();
+        }
+    }
+});
+
+function startGame(isMultiplayer, mode){
+    multiplayer = isMultiplayer;
+    difficulty = mode;
+
+    currentLevel = 1;
+    coinsCollectedThisLevel = 0;
+    coinsNeededForNextLevel = 10;
+    levelUpTimer = 0;
+    platforms = [];
+    hazards = [];
+
+    chickenEnabled = mode !== 'easy';
+    if(mode === 'easy-medium') chickenSpeed = 1.6;
+    if(mode === 'medium') chickenSpeed = 2.8;
+    if(mode === 'hard') chickenSpeed = 4.2;
+
+    startScreen.style.display = "none";
+    document.getElementById("worldSaveControls").style.display = "flex";
+    ui.style.display = "flex";
+    document.getElementById("levelDisplay").style.display = "block";
+
+    shopButton1.style.display = "block";
+    menuButton.style.display = "block";
+    player2.mesh.visible = multiplayer;
+
+    if(multiplayer){
+        shopButton2.style.display = "block";
+        player2Card.style.display = "block";
+    }
+
+    gamePaused = false;
+    gameStarted = true;
+
+    rebuildEnvironment();
+    resetPositionsAll();
+
+    // Fresh game start: clear any lingering power-up effects from a previous session
+    player.magnetTimer = 0; player.doubleCoinsTimer = 0; player.forceFieldTimer = 0; player.speedBoostTimer = 0; player.stingTimer = 0; player.megaJumpTimer = 0;
+    player2.magnetTimer = 0; player2.doubleCoinsTimer = 0; player2.forceFieldTimer = 0; player2.speedBoostTimer = 0; player2.stingTimer = 0; player2.megaJumpTimer = 0;
+    chickenFrozenTimer = 0;
+
+    updateUI();
+
+    if(touchControlsEnabled) {
+        document.getElementById("touchControls").style.display = "block";
+        document.getElementById("btnJump").style.display = "none"; 
+    }
+
+    if(musicEnabled) bgMusic.play().catch(()=>{});
+}
+
+function resetPositionsAll() {
+    player.x = 200; player.y = 0; player.z = 300; player.vy = 0;
+    player2.x = 500; player2.y = 0; player2.z = 350; player2.vy = 0;
+    chicken.x = 700; chicken.y = 0; chicken.z = 500;
+    
+    coins3D.forEach(c => scene.remove(c));
+    coins3D = [];
+    coins = [];
+
+    powerUps3D.forEach(p => scene.remove(p));
+    powerUps3D = [];
+    powerUps = [];
+    // Note: power-up timers (magnet/2x/shield/speed/sting) are intentionally NOT reset here
+    // so active effects carry over across level transitions. They're only cleared on a fresh
+    // game start (startGame) or when returning to the menu.
+}
+
+// Used when advancing to a new open-world level: clears coins/power-ups and resets the
+// chicken, but leaves each player's x/z position untouched so they stay where they were.
+function clearLevelObjects() {
+    chicken.x = 700; chicken.y = 0; chicken.z = 500;
+
+    coins3D.forEach(c => scene.remove(c));
+    coins3D = [];
+    coins = [];
+
+    powerUps3D.forEach(p => scene.remove(p));
+    powerUps3D = [];
+    powerUps = [];
+}
+
+function openSettings(){ document.getElementById("settingsScreen").style.display = "flex"; }
+function closeSettings(){ document.getElementById("settingsScreen").style.display = "none"; }
+
+function toggleMusic(){
+    musicEnabled = !musicEnabled;
+    document.getElementById("musicStatus").textContent = musicEnabled ? "ON" : "OFF";
+    if(musicEnabled) bgMusic.play().catch(()=>{}); else bgMusic.pause();
+    saveGameData();
+}
+
+function toggleParticles(){
+    particlesEnabled = !particlesEnabled;
+    document.getElementById("particleStatus").textContent = particlesEnabled ? "ON" : "OFF";
+    saveGameData();
+}
+
+function toggleFullscreen(){
+    if(!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen();
+}
+
+function toggleTouchControls(){
+    touchControlsEnabled = !touchControlsEnabled;
+    document.getElementById("touchStatus").textContent = touchControlsEnabled ? "ON" : "OFF";
+    saveGameData();
+}
+
+function toggleNightMode(){
+    nightModeEnabled = !nightModeEnabled;
+    document.getElementById("nightModeStatus").textContent = nightModeEnabled ? "ON" : "OFF";
+    applyNightMode();
+    saveGameData();
+}
+
+function applyNightMode(){
+    if(nightModeEnabled){
+        ambientLight.intensity = 0.18;
+        dirLight.intensity = 0.25;
+        lanternLight1.intensity = 1.6;
+        lanternLight2.intensity = 1.6;
+    } else {
+        ambientLight.intensity = 0.6;
+        dirLight.intensity = 0.8;
+        lanternLight1.intensity = 0;
+        lanternLight2.intensity = 0;
+    }
+}
+
+// --- EASTER EGG: click the title 7 times quickly for a confetti party ---
+function handleTitleClick(){
+    titleClickCount++;
+    clearTimeout(titleClickResetTimer);
+    titleClickResetTimer = setTimeout(() => { titleClickCount = 0; }, 1500);
+
+    if(titleClickCount >= 7){
+        titleClickCount = 0;
+        triggerPartyMode();
+    }
+}
+
+function triggerPartyMode(){
+    const titleEl = document.getElementById("gameTitle");
+    const originalText = titleEl.textContent;
+    titleEl.textContent = "🎉 PARTY MODE! 🎉";
+
+    const colors = ["#ff3333","#ffd700","#33ff55","#3388ff","#aa33ff","#ff66cc","#00e6e6"];
+    for(let i = 0; i < 60; i++){
+        setTimeout(() => {
+            const conf = document.createElement("div");
+            conf.className = "confetti";
+            conf.style.left = Math.random() * 100 + "%";
+            conf.style.background = colors[Math.floor(Math.random() * colors.length)];
+            conf.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+            conf.style.animationDuration = (1.8 + Math.random() * 1.4) + "s";
+            startScreen.appendChild(conf);
+            setTimeout(() => conf.remove(), 3500);
+        }, i * 40);
+    }
+
+    setTimeout(() => { titleEl.textContent = originalText; }, 3000);
+}
+
+function returnToMenu(){
+    maybeAutoSave();
+    document.getElementById("worldSaveControls").style.display = "none";
+    ui.style.display = "none";
+    document.getElementById("levelDisplay").style.display = "none";
+    shopButton1.style.display = "none";
+    shopButton2.style.display = "none";
+    menuButton.style.display = "none";
+    shop1.style.display = "none";
+    shop2.style.display = "none";
+    player2Card.style.display = "none";
+    document.getElementById("touchControls").style.display = "none";
+    startScreen.style.display = "flex";
+
+    gameStarted = false;
+    multiplayer = false;
+
+    // Restore persistent upgrades when moving back to the setup menu
+    loadGameData();
+    player.magnetTimer = 0; player.doubleCoinsTimer = 0; player.forceFieldTimer = 0; player.speedBoostTimer = 0; player.stingTimer = 0; player.megaJumpTimer = 0;
+    player2.magnetTimer = 0; player2.doubleCoinsTimer = 0; player2.forceFieldTimer = 0; player2.speedBoostTimer = 0; player2.stingTimer = 0; player2.megaJumpTimer = 0;
+    chickenFrozenTimer = 0;
+    player.mesh.position.set(200, 0, 300);
+    player2.mesh.position.set(500, 0, 350);
+    player2.mesh.visible = false;
+    chicken.mesh.visible = false;
+
+    if(player.mesh && player.mesh.userData.bodyMesh) player.mesh.userData.bodyMesh.material.color.set(player.color);
+    if(player2.mesh && player2.mesh.userData.bodyMesh) player2.mesh.userData.bodyMesh.material.color.set(player2.color);
+
+    keys = {};
+
+    coins3D.forEach(c => scene.remove(c));
+    coins3D = []; coins = [];
+    powerUps3D.forEach(p => scene.remove(p));
+    powerUps3D = []; powerUps = [];
+
+    bgMusic.pause();
+    bgMusic.currentTime = 0;
+    currentLevel = 1;
+    rebuildEnvironment();
+    updateUI();
+}
+
+// --- LEVEL 11-18 EXTENDED 3D PLATFORMER GENERATOR ENGINE ---
+function setupPlatformerLevel(resetPositions = true) {
+    platforms = [];
+    hazards = [];
+    platforms3D.forEach(p => scene.remove(p));
+    platforms3D = [];
+    hazards3D.forEach(h => scene.remove(h));
+    hazards3D = [];
+    coins3D.forEach(c => scene.remove(c));
+    coins3D = [];
+    coins = [];
+    powerUps3D.forEach(p => scene.remove(p));
+    powerUps3D = [];
+    powerUps = [];
+    animatedPlatforms = [];
+    windZones3D.forEach(g => scene.remove(g));
+    windZones3D = [];
+    windZones = [];
+
+    if(goalMesh) { scene.remove(goalMesh); goalMesh = null; }
+
+    const theme = getTheme();
+    const w = 4200; // Extra extended level space width length layout
+    
+    if (resetPositions) {
+        player.x = 80; player.y = 200; player.z = arenaHeight / 2; player.vy = 0; player.vx = 0; player.onIce = false; p1Grounded = false;
+        if (multiplayer) {
+            player2.x = 160; player2.y = 200; player2.z = arenaHeight / 2; player2.vy = 0; player2.vx = 0; player2.onIce = false; p2Grounded = false;
+        }
+        // Power-up timers intentionally left untouched so effects carry across levels.
+    }
+    
+    let platMat = new THREE.MeshToonMaterial({ color: theme.ground });
+    let leavesCapMat = new THREE.MeshToonMaterial({ color: theme.leaves });
+    let iceMat = new THREE.MeshToonMaterial({ color: 0xcdeeff });
+    let iceCapMat = new THREE.MeshToonMaterial({ color: 0xffffff });
+
+    function add3DPlatform(x, y, width, height, icy = false) {
+        platforms.push({ x: x, y: y, w: width, h: height, icy: icy });
+        
+        const platGroup = new THREE.Group();
+        const boxGeo = new THREE.BoxGeometry(width, height, 120); 
+        const mesh = new THREE.Mesh(boxGeo, icy ? iceMat : platMat);
+        mesh.position.set(width/2, -height/2, 0);
+        mesh.castShadow = true;
+        mesh.receiveShadow = true;
+        platGroup.add(mesh);
+
+        const capGeo = new THREE.BoxGeometry(width, 6, 122);
+        const capMesh = new THREE.Mesh(capGeo, icy ? iceCapMat : leavesCapMat);
+        capMesh.position.set(width/2, 3, 0);
+        platGroup.add(capMesh);
+
+        platGroup.position.set(x, y, arenaHeight / 2);
+        scene.add(platGroup);
+        platforms3D.push(platGroup);
+    }
+
+    // Vertically oscillating "elevator" platform (Elevator Shaft level type). Because the
+    // grounding check re-reads plat.y fresh every frame, a player standing on one is
+    // automatically carried up and down as it moves — no extra rider logic needed.
+    function add3DMovingPlatform(x, baseY, width, height, range, speed, phase = 0, icy = false) {
+        add3DPlatform(x, baseY, width, height, icy);
+        const plat = platforms[platforms.length - 1];
+        const group = platforms3D[platforms3D.length - 1];
+        animatedPlatforms.push({ plat: plat, group: group, center: baseY, range: range, speed: speed, phase: phase });
+    }
+
+    // A horizontal gust zone that nudges airborne players sideways (Wind Peaks level type).
+    function add3DWindZone(x, width, force) {
+        windZones.push({ x1: x, x2: x + width, force: force });
+
+        const group = new THREE.Group();
+        const streakMat = new THREE.MeshBasicMaterial({ color: 0xeafcff, transparent: true, opacity: 0.35 });
+        for (let i = 0; i < 5; i++) {
+            const streak = new THREE.Mesh(new THREE.BoxGeometry(46, 5, 5), streakMat);
+            streak.position.set(x + Math.random() * width, 140 + Math.random() * 320, (arenaHeight / 2) + (Math.random() - 0.5) * 100);
+            group.add(streak);
+        }
+        group.userData.x1 = x;
+        group.userData.x2 = x + width;
+        group.userData.dir = force >= 0 ? 1 : -1;
+        scene.add(group);
+        windZones3D.push(group);
+    }
+
+    function add3DSpikes(hx, hw, color = 0xff3838) {
+        hazards.push({ x: hx, y: 0, w: hw, h: 40 });
+
+        const hazGroup = new THREE.Group();
+        const spikeMat = new THREE.MeshToonMaterial({ color: color });
+        let totalSpikes = Math.ceil(hw / 24);
+        for(let i=0; i<totalSpikes; i++) {
+            const spikeGeo = new THREE.ConeGeometry(12, 35, 4);
+            const spike = new THREE.Mesh(spikeGeo, spikeMat);
+            spike.position.set(i * 24 + 12, 17.5, 0);
+            hazGroup.add(spike);
+        }
+        hazGroup.position.set(hx, 0, arenaHeight / 2);
+        scene.add(hazGroup);
+        hazards3D.push(hazGroup);
+    }
+
+    function createGoalMesh(gx, gy) {
+        winGoal = { x: gx, y: gy, w: 60, h: 90 };
+
+        const goalGroup = new THREE.Group();
+        const baseGeo = new THREE.CylinderGeometry(15, 20, 15, 8);
+        const goldMat = new THREE.MeshStandardMaterial({ color: 0xffd700, roughness: 0.2, metalness: 0.5 });
+        const base = new THREE.Mesh(baseGeo, goldMat);
+        base.position.y = 7.5;
+        goalGroup.add(base);
+
+        const cupGeo = new THREE.CylinderGeometry(25, 10, 40, 8);
+        const cup = new THREE.Mesh(cupGeo, goldMat);
+        cup.position.y = 35;
+        goalGroup.add(cup);
+
+        goalGroup.position.set(gx + 30, gy, arenaHeight / 2);
+        scene.add(goalGroup);
+        goalMesh = goalGroup;
+    }
+
+    // Checkered-flag finish line, used by the racing level instead of the trophy cup goal.
+    function createFinishLineMesh(gx, gy) {
+        winGoal = { x: gx, y: gy, w: 60, h: 90 };
+
+        const group = new THREE.Group();
+
+        const poleGeo = new THREE.CylinderGeometry(4, 4, 140, 8);
+        const poleMat = new THREE.MeshToonMaterial({ color: 0x333333 });
+        const pole = new THREE.Mesh(poleGeo, poleMat);
+        pole.position.y = 70;
+        group.add(pole);
+
+        const flagGroup = new THREE.Group();
+        const squareSize = 12;
+        for (let row = 0; row < 3; row++) {
+            for (let col = 0; col < 4; col++) {
+                const isBlack = (row + col) % 2 === 0;
+                const sqGeo = new THREE.BoxGeometry(squareSize, squareSize, 2);
+                const sqMat = new THREE.MeshBasicMaterial({ color: isBlack ? 0x111111 : 0xffffff });
+                const sq = new THREE.Mesh(sqGeo, sqMat);
+                sq.position.set(col * squareSize, row * squareSize, 0);
+                flagGroup.add(sq);
+            }
+        }
+        flagGroup.position.set(6, 120, 8);
+        group.add(flagGroup);
+
+        group.position.set(gx + 30, gy, arenaHeight / 2);
+        scene.add(group);
+        goalMesh = group;
+    }
+
+    if (currentLevel === 11) {
+        chicken.mesh.visible = false;
+        // Long structural ascent map layout chain sequence
+        add3DPlatform(0, 150, 450, 500); 
+        add3DPlatform(550, 230, 250, 40);
+        add3DPlatform(900, 310, 250, 40);
+        add3DPlatform(1250, 380, 200, 40);
+        add3DPlatform(1550, 290, 250, 40);
+        add3DPlatform(1900, 350, 200, 40);
+        add3DPlatform(2200, 430, 250, 40);
+        add3DPlatform(2550, 360, 200, 40);
+        add3DPlatform(2850, 280, 250, 40);
+        add3DPlatform(3200, 370, 200, 40);
+        add3DPlatform(3500, 450, 250, 40);
+        add3DPlatform(3850, 500, 450, 900);
+        
+        createGoalMesh(4000, 500);
+
+        for (let i = 0; i < 15; i++) spawnPlatformerCoin();
+    } 
+    else if (currentLevel === 12) {
+        chicken.mesh.visible = false;
+        // Long hazardous gap map featuring distributed check platform jumps
+        add3DPlatform(0, 150, 400, 500);
+        add3DPlatform(500, 240, 180, 30);
+        add3DPlatform(780, 330, 180, 30);
+        add3DPlatform(1060, 420, 180, 30);
+        add3DPlatform(1340, 320, 180, 30);
+        add3DPlatform(1620, 240, 200, 30);
+        add3DPlatform(1920, 350, 180, 30);
+        add3DPlatform(2200, 440, 180, 30);
+        add3DPlatform(2480, 520, 180, 30);
+        add3DPlatform(2760, 420, 200, 30);
+        add3DPlatform(3060, 320, 180, 30);
+        add3DPlatform(3340, 430, 180, 30);
+        add3DPlatform(3620, 520, 180, 30);
+        add3DPlatform(3880, 620, 400, 900);
+
+        add3DSpikes(400, 3480, 0xff3838);
+
+        createGoalMesh(4050, 620);
+
+        for (let i = 0; i < 15; i++) spawnPlatformerCoin();
+    }
+    else if (currentLevel === 13) {
+        chicken.mesh.visible = false;
+        // Precision distance runner spanning across deep toxic spike drops
+        add3DPlatform(0, 150, 350, 500);
+        add3DPlatform(450, 260, 120, 30);
+        add3DPlatform(670, 220, 120, 30);
+        add3DPlatform(890, 340, 120, 30);
+        add3DPlatform(1110, 450, 150, 30);
+        add3DPlatform(1360, 360, 120, 30);
+        add3DPlatform(1580, 260, 120, 30);
+        add3DPlatform(1800, 350, 140, 30);
+        add3DPlatform(2040, 460, 120, 30);
+        add3DPlatform(2260, 360, 120, 30);
+        add3DPlatform(2480, 260, 120, 30);
+        add3DPlatform(2700, 380, 150, 30);
+        add3DPlatform(2950, 480, 120, 30);
+        add3DPlatform(3170, 380, 120, 30);
+        add3DPlatform(3390, 280, 120, 30);
+        add3DPlatform(3610, 400, 140, 30);
+        add3DPlatform(3850, 500, 400, 900);
+
+        add3DSpikes(350, 3500, 0xd63031);
+
+        createGoalMesh(4000, 500);
+
+        for (let i = 0; i < 15; i++) spawnPlatformerCoin();
+    }
+    else if (currentLevel === 14) {
+        chicken.mesh.visible = false;
+        // LEVEL 14: THE ULTIMATE CHAMPIONSHIP HIGH-LOW COURSE
+        add3DPlatform(0, 150, 300, 500);
+        add3DPlatform(400, 250, 90, 30);
+        add3DPlatform(580, 350, 90, 30);
+        add3DPlatform(760, 450, 90, 30);
+        add3DPlatform(940, 320, 100, 30);
+        add3DPlatform(1140, 200, 90, 30);
+        add3DPlatform(1320, 300, 90, 30);
+        add3DPlatform(1500, 420, 120, 30);
+        add3DPlatform(1720, 520, 90, 30);
+        add3DPlatform(1900, 400, 90, 30);
+        add3DPlatform(2080, 280, 90, 30);
+        add3DPlatform(2260, 180, 100, 30);
+        add3DPlatform(2460, 300, 90, 30);
+        add3DPlatform(2640, 420, 90, 30);
+        add3DPlatform(2820, 520, 110, 30);
+        add3DPlatform(3030, 400, 90, 30);
+        add3DPlatform(3210, 280, 90, 30);
+        add3DPlatform(3390, 380, 90, 30);
+        add3DPlatform(3570, 480, 100, 30);
+        add3DPlatform(3800, 580, 450, 900);
+
+        add3DSpikes(300, 3500, 0x2d3436); // Industrial dark spike matrix
+
+        createGoalMesh(3980, 580);
+
+        for (let i = 0; i < 20; i++) spawnPlatformerCoin();
+    }
+    else if (currentLevel === 15) {
+        chicken.mesh.visible = false;
+        // LEVEL 15: ELEVATOR SHAFT — ride oscillating lifts up through a deep chasm
+        add3DPlatform(0, 150, 400, 500);
+        add3DMovingPlatform(500, 240, 180, 30, 60, 0.0015, 0);
+        add3DPlatform(780, 330, 180, 30);
+        add3DMovingPlatform(1060, 420, 180, 30, 60, 0.0015, 1.2);
+        add3DPlatform(1340, 320, 180, 30);
+        add3DMovingPlatform(1620, 240, 200, 30, 60, 0.0015, 2.4);
+        add3DPlatform(1920, 350, 180, 30);
+        add3DMovingPlatform(2200, 440, 180, 30, 60, 0.0015, 0.6);
+        add3DPlatform(2480, 520, 180, 30);
+        add3DMovingPlatform(2760, 420, 200, 30, 60, 0.0015, 1.8);
+        add3DPlatform(3060, 320, 180, 30);
+        add3DMovingPlatform(3340, 430, 180, 30, 60, 0.0015, 3.0);
+        add3DPlatform(3620, 520, 180, 30);
+        add3DPlatform(3880, 620, 400, 900);
+
+        add3DSpikes(400, 3480, 0x1e3a8a); // deep chasm below the shaft
+
+        createGoalMesh(4050, 620);
+
+        for (let i = 0; i < 18; i++) spawnPlatformerCoin();
+    }
+    else if (currentLevel === 16) {
+        chicken.mesh.visible = false;
+        // LEVEL 16: FROZEN FALLS — slippery ice platforms that carry your momentum
+        add3DPlatform(0, 150, 350, 500);
+        add3DPlatform(450, 260, 120, 30, true);
+        add3DPlatform(670, 220, 120, 30, true);
+        add3DPlatform(890, 340, 120, 30, true);
+        add3DPlatform(1110, 450, 150, 30, true);
+        add3DPlatform(1360, 360, 120, 30, true);
+        add3DPlatform(1580, 260, 120, 30, true);
+        add3DPlatform(1800, 350, 140, 30, true);
+        add3DPlatform(2040, 460, 120, 30, true);
+        add3DPlatform(2260, 360, 120, 30, true);
+        add3DPlatform(2480, 260, 120, 30, true);
+        add3DPlatform(2700, 380, 150, 30, true);
+        add3DPlatform(2950, 480, 120, 30, true);
+        add3DPlatform(3170, 380, 120, 30, true);
+        add3DPlatform(3390, 280, 120, 30, true);
+        add3DPlatform(3610, 400, 140, 30, true);
+        add3DPlatform(3850, 500, 400, 900);
+
+        add3DSpikes(350, 3500, 0x60a5fa); // icy blue chasm
+
+        createGoalMesh(4000, 500);
+
+        for (let i = 0; i < 18; i++) spawnPlatformerCoin();
+    }
+    else if (currentLevel === 17) {
+        chicken.mesh.visible = false;
+        // LEVEL 17: WIND PEAKS — gusts push you sideways mid-jump across the long gaps
+        add3DPlatform(0, 150, 300, 500);
+        add3DPlatform(400, 250, 90, 30);
+        add3DPlatform(580, 350, 90, 30);
+        add3DPlatform(760, 450, 90, 30);
+        add3DPlatform(940, 320, 100, 30);
+        add3DPlatform(1140, 200, 90, 30);
+        add3DPlatform(1320, 300, 90, 30);
+        add3DPlatform(1500, 420, 120, 30);
+        add3DPlatform(1720, 520, 90, 30);
+        add3DPlatform(1900, 400, 90, 30);
+        add3DPlatform(2080, 280, 90, 30);
+        add3DPlatform(2260, 180, 100, 30);
+        add3DPlatform(2460, 300, 90, 30);
+        add3DPlatform(2640, 420, 90, 30);
+        add3DPlatform(2820, 520, 110, 30);
+        add3DPlatform(3030, 400, 90, 30);
+        add3DPlatform(3210, 280, 90, 30);
+        add3DPlatform(3390, 380, 90, 30);
+        add3DPlatform(3570, 480, 100, 30);
+        add3DPlatform(3800, 580, 450, 900);
+
+        add3DSpikes(300, 3500, 0x0ea5a4);
+
+        add3DWindZone(900, 260, -1.4);   // headwind slows your run across this gap
+        add3DWindZone(1880, 220, 1.6);   // tailwind boost
+        add3DWindZone(2780, 260, -1.6);  // strong headwind near the summit
+        add3DWindZone(3550, 260, 1.8);   // final tailwind push to the goal
+
+        createGoalMesh(3980, 580);
+
+        for (let i = 0; i < 20; i++) spawnPlatformerCoin();
+    }
+    else if (currentLevel === 18) {
+        chicken.mesh.visible = false;
+        // LEVEL 18: THE OVERLORD'S GAUNTLET — elevators, ice, and wind, all at once
+        add3DPlatform(0, 150, 300, 500);
+        add3DPlatform(380, 240, 100, 30, true);
+        add3DMovingPlatform(560, 320, 140, 30, 70, 0.0016, 0);
+        add3DPlatform(820, 420, 100, 30);
+        add3DPlatform(1000, 300, 100, 30, true);
+        add3DMovingPlatform(1200, 220, 140, 30, 70, 0.0015, 1.5);
+        add3DPlatform(1460, 340, 100, 30);
+        add3DPlatform(1650, 460, 110, 30);
+        add3DMovingPlatform(1860, 380, 150, 30, 80, 0.0017, 2.8);
+        add3DPlatform(2120, 260, 100, 30, true);
+        add3DPlatform(2300, 180, 100, 30, true);
+        add3DMovingPlatform(2500, 300, 150, 30, 80, 0.0016, 0.9);
+        add3DPlatform(2760, 420, 110, 30);
+        add3DPlatform(2960, 520, 100, 30);
+        add3DMovingPlatform(3160, 420, 150, 30, 70, 0.0018, 3.4);
+        add3DPlatform(3420, 320, 100, 30, true);
+        add3DPlatform(3620, 460, 120, 30);
+        add3DPlatform(3850, 580, 450, 900);
+
+        add3DSpikes(300, 3550, 0x7f1d1d); // deep crimson doom-pit
+
+        add3DWindZone(700, 220, -1.5);
+        add3DWindZone(1750, 240, 1.5);
+        add3DWindZone(2650, 240, -1.7);
+        add3DWindZone(3500, 220, 1.7);
+
+        createGoalMesh(4000, 580);
+
+        for (let i = 0; i < 22; i++) spawnPlatformerCoin();
+    }
+    else if (currentLevel === 19) {
+        // LEVEL 19: RIVAL SPRINT — a low, fast hurdle track. Race the chicken to the finish line!
+        chicken.mesh.visible = chickenEnabled;
+        chicken.x = 0;
+        chicken.z = arenaHeight / 2;
+        raceRivalSpeed = chickenEnabled ? chickenSpeed * 1.3 : 0;
+
+        add3DPlatform(0, 100, 350, 500);
+        add3DPlatform(430, 100, 160, 30);
+        add3DPlatform(670, 120, 160, 30);
+        add3DPlatform(910, 90, 160, 30);
+        add3DPlatform(1150, 130, 160, 30);
+        add3DPlatform(1390, 100, 160, 30);
+        add3DPlatform(1630, 140, 160, 30);
+        add3DPlatform(1870, 100, 160, 30);
+        add3DPlatform(2110, 110, 160, 30);
+        add3DPlatform(2350, 90, 160, 30);
+        add3DPlatform(2590, 130, 160, 30);
+        add3DPlatform(2830, 100, 160, 30);
+        add3DPlatform(3070, 120, 160, 30);
+        add3DPlatform(3310, 100, 160, 30);
+        add3DPlatform(3550, 110, 160, 30);
+        add3DPlatform(3800, 100, 450, 900);
+
+        add3DSpikes(350, 3480, 0xdc2626); // fall off the track and you're out of the race
+
+        add3DWindZone(600, 2400, 2.0);    // a steady tailwind down the back straight
+        add3DWindZone(3300, 300, -1.6);   // one last headwind gauntlet before the line
+
+        createFinishLineMesh(3980, 100);
+
+        for (let i = 0; i < 16; i++) spawnPlatformerCoin();
+    }
+    
+    if(touchControlsEnabled && gameStarted) {
+        document.getElementById("btnJump").style.display = "flex";
+    }
+    if (resetPositions) gamePaused = false;
+}
+
+function spawnCoin(){
+    if(!gameStarted || gamePaused) return;
+    let maxCoins = currentLevel >= 11 ? 25 : 10;
+    if(coins.length >= maxCoins) return;
+
+    if (currentLevel < 11) {
+        let cx, cz, tries = 0;
+        do {
+            cx = Math.random() * (arenaWidth - 60) + 30;
+            cz = Math.random() * (arenaHeight - 60) + 30;
+            tries++;
+        } while (pointNearMazeWalls(cx, cz, 20) && tries < 10);
+        let isLucky = Math.random() < 0.08;
+        
+        coins.push({ x: cx, y: 15, z: cz, size: isLucky ? 32 : 24, value: isLucky ? 5 : 1 });
+        
+        const coinGeo = new THREE.CylinderGeometry(isLucky ? 16 : 12, isLucky ? 16 : 12, 4, 12);
+        const coinMat = new THREE.MeshStandardMaterial({ color: isLucky ? 0x39ff14 : 0xffd700, roughness: 0.2, metalness: isLucky ? 0.8 : 0.3 });
+        const cMesh = new THREE.Mesh(coinGeo, coinMat);
+        cMesh.rotation.x = Math.PI / 2;
+        cMesh.position.set(cx, 20, cz);
+        cMesh.castShadow = true;
+        scene.add(cMesh);
+        coins3D.push(cMesh);
+    } else {
+        spawnPlatformerCoin();
+    }
+}
+
+function spawnPlatformerCoin() {
+    if (platforms.length === 0) return;
+    let plat = platforms[Math.floor(Math.random() * platforms.length)];
+    let cx = plat.x + Math.random() * (plat.w - 30) + 15;
+    let cy = plat.y + 35;
+    let cz = arenaHeight / 2;
+    let isLucky = Math.random() < 0.08;
+
+    coins.push({ x: cx, y: cy, z: cz, size: isLucky ? 32 : 24, value: isLucky ? 5 : 1 });
+
+    const coinGeo = new THREE.CylinderGeometry(isLucky ? 16 : 12, isLucky ? 16 : 12, 4, 12);
+    const coinMat = new THREE.MeshStandardMaterial({ color: isLucky ? 0x39ff14 : 0xffd700, roughness: 0.2, metalness: isLucky ? 0.8 : 0.3 });
+    const cMesh = new THREE.Mesh(coinGeo, coinMat);
+    cMesh.rotation.x = Math.PI / 2;
+    cMesh.position.set(cx, cy, cz);
+    cMesh.castShadow = true;
+    scene.add(cMesh);
+    coins3D.push(cMesh);
+}
+
+// --- POWER UP SPARK SPONSOR ENGINE ---
+function spawnPowerUp() {
+    if(!gameStarted || gamePaused) return;
+    let maxPowerUps = currentLevel >= 11 ? 5 : 3;
+    if(powerUps.length >= maxPowerUps) return; 
+
+    // Selection pool for power ups - some types only make sense for the current level type
+    let pool = ['magnet', 'double', 'forcefield', 'speed', 'coinrain', 'vacuum', 'levelrush'];
+    if (currentLevel < 11) pool.push('frost');   // slows the hostile chicken - open world only
+    else pool.push('megajump');                  // higher jumps - platformer gauntlet only
+    let type = pool[Math.floor(Math.random() * pool.length)];
+
+    let cx, cy, cz;
+
+    if (currentLevel < 11) {
+        let tries = 0;
+        do {
+            cx = Math.random() * (arenaWidth - 60) + 30;
+            cz = Math.random() * (arenaHeight - 60) + 30;
+            tries++;
+        } while (pointNearMazeWalls(cx, cz, 20) && tries < 10);
+        cy = 15;
+    } else {
+        if(platforms.length === 0) return;
+        let plat = platforms[Math.floor(Math.random() * platforms.length)];
+        cx = plat.x + Math.random() * (plat.w - 30) + 15;
+        cy = plat.y + 35;
+        cz = arenaHeight / 2;
+    }
+
+    powerUps.push({ x: cx, y: cy, z: cz, type: type, size: 24 });
+
+    // Distinctive 3D base mesh configurations
+    let geo = new THREE.SphereGeometry(12, 12, 12);
+    const powerUpColors = {
+        magnet: 0x00d2ff, double: 0xff00ff, forcefield: 0x00ffcc, speed: 0xffe600,
+        coinrain: 0xffcc00, frost: 0x99e6ff, vacuum: 0x8844ff, levelrush: 0xff6600, megajump: 0xff3fa4
+    };
+    let matColor = powerUpColors[type] || 0xffffff;
+    let mat = new THREE.MeshStandardMaterial({ color: matColor, roughness: 0.2, metalness: 0.6 });
+    let mesh = new THREE.Mesh(geo, mat);
+
+    if(type === 'magnet') {
+        let innerGeo = new THREE.TorusGeometry(6, 2, 8, 12);
+        let innerMat = new THREE.MeshBasicMaterial({ color: 0xff3333 });
+        let innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        innerMesh.rotation.x = Math.PI / 2;
+        mesh.add(innerMesh);
+    } else if (type === 'double') {
+        let innerGeo = new THREE.BoxGeometry(8, 8, 8);
+        let innerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        let innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        mesh.add(innerMesh);
+    } else if (type === 'forcefield') {
+        let innerGeo = new THREE.IcosahedronGeometry(7, 0);
+        let innerMat = new THREE.MeshBasicMaterial({ color: 0xffff00, wireframe: true });
+        let innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        mesh.add(innerMesh);
+    } else if (type === 'speed') {
+        let innerGeo = new THREE.ConeGeometry(5, 16, 4);
+        let innerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        let innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        innerMesh.rotation.z = Math.PI / 8;
+        mesh.add(innerMesh);
+    } else if (type === 'coinrain') {
+        // Cluster of tiny mini-coins to signal an instant coin bonus
+        for(let k = 0; k < 4; k++) {
+            let miniGeo = new THREE.CylinderGeometry(3, 3, 1.5, 8);
+            let miniMat = new THREE.MeshBasicMaterial({ color: 0xfff2b0 });
+            let mini = new THREE.Mesh(miniGeo, miniMat);
+            mini.position.set((Math.random()-0.5)*10, (Math.random()-0.5)*10, (Math.random()-0.5)*10);
+            mesh.add(mini);
+        }
+    } else if (type === 'frost') {
+        let innerGeo = new THREE.OctahedronGeometry(7, 0);
+        let innerMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true });
+        let innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        mesh.add(innerMesh);
+    } else if (type === 'vacuum') {
+        let innerGeo = new THREE.TorusGeometry(6, 1.5, 8, 16);
+        let innerMat = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true });
+        let innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        mesh.add(innerMesh);
+        let inner2 = new THREE.Mesh(new THREE.TorusGeometry(3, 1, 8, 16), innerMat);
+        inner2.rotation.x = Math.PI / 2;
+        mesh.add(inner2);
+    } else if (type === 'levelrush') {
+        let innerGeo = new THREE.ConeGeometry(6, 18, 4);
+        let innerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        let innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        mesh.add(innerMesh);
+    } else if (type === 'megajump') {
+        let innerGeo = new THREE.ConeGeometry(6, 18, 4);
+        let innerMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        let innerMesh = new THREE.Mesh(innerGeo, innerMat);
+        innerMesh.rotation.x = Math.PI; // points downward like a spring
+        mesh.add(innerMesh);
+    }
+
+    mesh.position.set(cx, cy + 5, cz);
+    mesh.castShadow = true;
+    scene.add(mesh);
+    powerUps3D.push(mesh);
+}
+
+setInterval(spawnCoin, 1000);
+setInterval(spawnPowerUp, 8000); 
+
+// --- RUNTIME HITBOX INTERSECTIONS & ACTIONS ---
+function collectCoins(p){
+    for(let i = coins.length - 1; i >= 0; i--){
+        let c = coins[i];
+        
+        let dx = p.x - c.x;
+        let dy = p.y - c.y;
+        let dz = (currentLevel < 11) ? (p.z - c.z) : 0;
+        let dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+        if(dist < (p.size/2 + c.size/2)) {
+            let isLuckyCoin = (c.value || 1) > 1;
+            if (particlesEnabled) {
+                let burstCount = isLuckyCoin ? 18 : 8;
+                for(let j=0; j<burstCount; j++) {
+                    const pGeo = new THREE.SphereGeometry(isLuckyCoin ? 3 : 2, 4, 4);
+                    const pMat = new THREE.MeshBasicMaterial({ color: isLuckyCoin ? 0x39ff14 : 0xffea00 });
+                    const pMesh = new THREE.Mesh(pGeo, pMat);
+                    pMesh.position.set(c.x, c.y, c.z);
+                    scene.add(pMesh);
+                    walkParticles.push({
+                        mesh: pMesh,
+                        vx: (Math.random() - 0.5) * (isLuckyCoin ? 9 : 6),
+                        vy: (Math.random() - 0.5) * (isLuckyCoin ? 9 : 6),
+                        vz: (Math.random() - 0.5) * (isLuckyCoin ? 9 : 6),
+                        life: isLuckyCoin ? 35 : 25
+                    });
+                }
+            }
+
+            scene.remove(coins3D[i]);
+            coins3D.splice(i, 1);
+            coins.splice(i, 1);
+            
+            // Dynamic evaluation matching multiplier bonuses
+            let gain = (p.doubleCoinsTimer > 0) ? 2 : 1;
+            gain *= (c.value || 1);
+            p.coins += gain;
+            coinsCollectedThisLevel += gain;
+            
+            if(coinsCollectedThisLevel >= coinsNeededForNextLevel){
+                if(currentLevel >= 11){
+                    // Extended platformer gauntlets are won via physical endpoint trophy tracking
+                    updateUI();
+                    return;
+                }
+
+                currentLevel++;
+                coinsCollectedThisLevel = 0;
+                coinsNeededForNextLevel = 10 + (currentLevel - 1) * 5;
+                levelUpTimer = 90; 
+                
+                rebuildEnvironment();
+                if (currentLevel >= 11) {
+                    setupPlatformerLevel(true);
+                } else {
+                    clearLevelObjects();
+                }
+                return; 
+            }
+            updateUI();
+        }
+    }
+}
+
+function collectPowerUps(p) {
+    for(let i = powerUps.length - 1; i >= 0; i--) {
+        let pu = powerUps[i];
+        let dx = p.x - pu.x;
+        let dy = p.y - pu.y;
+        let dz = (currentLevel < 11) ? (p.z - pu.z) : 0;
+        let dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+        if(dist < (p.size/2 + pu.size/2)) {
+            if(pu.type === 'magnet') p.magnetTimer = 600; 
+            if(pu.type === 'double') p.doubleCoinsTimer = 600;
+            if(pu.type === 'forcefield') p.forceFieldTimer = 600; 
+            if(pu.type === 'speed') p.speedBoostTimer = 480;
+            if(pu.type === 'frost') chickenFrozenTimer = 400;
+            if(pu.type === 'megajump') p.megaJumpTimer = 480;
+
+            // Instant bonuses - applied immediately rather than as a timed buff
+            let instantGain = 0;
+            if(pu.type === 'coinrain') {
+                instantGain = 6 + Math.floor(Math.random() * 5); // 6-10 bonus coins
+            } else if (pu.type === 'levelrush') {
+                instantGain = 4 + Math.floor(Math.random() * 4); // 4-7 bonus progress/coins
+            } else if (pu.type === 'vacuum') {
+                // Instantly collect every coin currently on the field
+                for (let k = coins.length - 1; k >= 0; k--) {
+                    instantGain += (coins[k].value || 1);
+                    scene.remove(coins3D[k]);
+                    coins3D.splice(k, 1);
+                    coins.splice(k, 1);
+                }
+                if (p.doubleCoinsTimer > 0) instantGain *= 2;
+            }
+            if (instantGain > 0) {
+                p.coins += instantGain;
+                if (currentLevel < 11) coinsCollectedThisLevel += instantGain;
+            }
+
+            if (particlesEnabled) {
+                const powerUpParticleColors = {
+                    magnet: 0x00d2ff, double: 0xff00ff, forcefield: 0x00ffcc, speed: 0xffe600,
+                    coinrain: 0xffcc00, frost: 0x99e6ff, vacuum: 0x8844ff, levelrush: 0xff6600, megajump: 0xff3fa4
+                };
+                let pColor = powerUpParticleColors[pu.type] || 0xffffff;
+                for(let j=0; j<12; j++) {
+                    const pGeo = new THREE.SphereGeometry(2.5, 4, 4);
+                    const pMat = new THREE.MeshBasicMaterial({ color: pColor });
+                    const pMesh = new THREE.Mesh(pGeo, pMat);
+                    pMesh.position.set(pu.x, pu.y, pu.z);
+                    scene.add(pMesh);
+                    walkParticles.push({
+                        mesh: pMesh,
+                        vx: (Math.random() - 0.5) * 6,
+                        vy: (Math.random() - 0.5) * 6,
+                        vz: (Math.random() - 0.5) * 6,
+                        life: 25
+                    });
+                }
+            }
+
+            scene.remove(powerUps3D[i]);
+            powerUps3D.splice(i, 1);
+            powerUps.splice(i, 1);
+
+            // If an instant bonus pushed us over the line, advance to the next level
+            if (currentLevel < 11 && coinsCollectedThisLevel >= coinsNeededForNextLevel) {
+                currentLevel++;
+                coinsCollectedThisLevel = 0;
+                coinsNeededForNextLevel = 10 + (currentLevel - 1) * 5;
+                levelUpTimer = 90;
+
+                rebuildEnvironment();
+                if (currentLevel >= 11) {
+                    setupPlatformerLevel(true);
+                } else {
+                    clearLevelObjects();
+                }
+                return;
+            }
+            updateUI();
+        }
+    }
+}
+
+function applyMagnets() {
+    let pList = [player];
+    if(multiplayer) pList.push(player2);
+
+    for(let p of pList) {
+        if(p.magnetTimer > 0) {
+            for(let i = 0; i < coins.length; i++) {
+                let c = coins[i];
+                let dx = p.x - c.x;
+                let dy = p.y - c.y;
+                let dz = (currentLevel < 11) ? (p.z - c.z) : 0;
+                let dist = Math.sqrt(dx*dx + dy*dy + dz*dz);
+
+                if(dist < 280) {
+                    let pullFactor = 5.5;
+                    c.x += (dx / dist) * pullFactor;
+                    c.y += (dy / dist) * pullFactor;
+                    if(currentLevel < 11) c.z += (dz / dist) * pullFactor;
+                    coins3D[i].position.set(c.x, c.y + (currentLevel < 11 ? 5 : 0), c.z);
+                }
+            }
+        }
+    }
+}
+
+function checkHazardsAndGoals(p, isP2) {
+    if (currentLevel < 11) return;
+
+    for (let haz of hazards) {
+        if (p.x > haz.x && p.x < haz.x + haz.w && p.y > haz.y && p.y < haz.y + haz.h + 20) {
+            if (p.forceFieldTimer > 0) {
+                p.vy = 12;
+                p.forceFieldTimer = Math.max(0, p.forceFieldTimer - 90); 
+            } else {
+                resetPlatformerPosition(p);
+            }
+            return;
+        }
+    }
+
+    if (currentLevel >= 11 && p.x > winGoal.x && p.x < winGoal.x + winGoal.w && p.y > winGoal.y && p.y < winGoal.y + winGoal.h) {
+        if (currentLevel === 19) {
+            gamePaused = true;
+            showWinScreen(multiplayer 
+                ? (isP2 ? 'PLAYER 2 WON THE RACE AND CONQUERED THE GAUNTLET! 🎉' : 'PLAYER 1 WON THE RACE AND CONQUERED THE GAUNTLET! 🎉')
+                : 'YOU OUTRAN THE RIVAL AND CONQUERED ALL 19 LEVELS! YOU ARE A MASTER! 🎉');
+        } else {
+            gamePaused = true;
+            currentLevel++;
+            coinsCollectedThisLevel = 0;
+            coinsNeededForNextLevel = 10 + (currentLevel - 1) * 5;
+            levelUpTimer = 90; 
+            
+            rebuildEnvironment();
+            setupPlatformerLevel(true);
+            updateUI();
+        }
+    }
+}
+
+function resetPlatformerPosition(p) {
+    p.x = 80;
+    p.y = 400;
+    p.vy = 0;
+    p.vx = 0;
+    p.onIce = false;
+}
+
+// --- MOVEMENT ENGINE PROCESSING LOOP ---
+function update(){
+    if(!gameStarted || gamePaused || winnerTimer > 0) return;
+
+    // Power-up duration processing ticker clocks
+    if(player.magnetTimer > 0) player.magnetTimer--;
+    if(player.doubleCoinsTimer > 0) player.doubleCoinsTimer--;
+    if(player.forceFieldTimer > 0) player.forceFieldTimer--;
+    if(player.speedBoostTimer > 0) player.speedBoostTimer--;
+    if(player.stingTimer > 0) player.stingTimer--;
+    if(player.megaJumpTimer > 0) player.megaJumpTimer--;
+    if(chickenFrozenTimer > 0) chickenFrozenTimer--;
+    
+    // Toggle 3D mesh shield visible nodes dynamically
+    if(player.mesh && player.mesh.userData.shieldMesh) {
+        player.mesh.userData.shieldMesh.visible = (player.forceFieldTimer > 0);
+    }
+
+    if(multiplayer) {
+        if(player2.magnetTimer > 0) player2.magnetTimer--;
+        if(player2.doubleCoinsTimer > 0) player2.doubleCoinsTimer--;
+        if(player2.forceFieldTimer > 0) player2.forceFieldTimer--;
+        if(player2.speedBoostTimer > 0) player2.speedBoostTimer--;
+        if(player2.stingTimer > 0) player2.stingTimer--;
+        if(player2.megaJumpTimer > 0) player2.megaJumpTimer--;
+        if(player2.mesh && player2.mesh.userData.shieldMesh) {
+            player2.mesh.userData.shieldMesh.visible = (player2.forceFieldTimer > 0);
+        }
+    }
+
+    applyMagnets();
+    collectPowerUps(player);
+    if(multiplayer) collectPowerUps(player2);
+
+    // Live active display tag text updates
+    let p1Txt = "";
+    if(player.magnetTimer > 0) p1Txt += `🧲 Magnet: ${Math.ceil(player.magnetTimer/60)}s `;
+    if(player.doubleCoinsTimer > 0) p1Txt += `✨ 2x Coins: ${Math.ceil(player.doubleCoinsTimer/60)}s `;
+    if(player.forceFieldTimer > 0) p1Txt += `🛡️ Shield: ${Math.ceil(player.forceFieldTimer/60)}s `;
+    if(player.speedBoostTimer > 0) p1Txt += `⚡ Speed: ${Math.ceil(player.speedBoostTimer/60)}s `;
+    if(player.stingTimer > 0) p1Txt += `🐝 Stung: ${Math.ceil(player.stingTimer/60)}s `;
+    if(player.megaJumpTimer > 0) p1Txt += `🦘 Mega Jump: ${Math.ceil(player.megaJumpTimer/60)}s `;
+    if(chickenFrozenTimer > 0) p1Txt += `❄️ Chicken Slowed: ${Math.ceil(chickenFrozenTimer/60)}s`;
+    document.getElementById("p1PowerUps").innerHTML = p1Txt;
+
+    let p2Txt = "";
+    if(multiplayer) {
+        if(player2.magnetTimer > 0) p2Txt += `🧲 Magnet: ${Math.ceil(player2.magnetTimer/60)}s `;
+        if(player2.doubleCoinsTimer > 0) p2Txt += `✨ 2x Coins: ${Math.ceil(player2.doubleCoinsTimer/60)}s `;
+        if(player2.forceFieldTimer > 0) p2Txt += `🛡️ Shield: ${Math.ceil(player2.forceFieldTimer/60)}s `;
+        if(player2.speedBoostTimer > 0) p2Txt += `⚡ Speed: ${Math.ceil(player2.speedBoostTimer/60)}s `;
+        if(player2.stingTimer > 0) p2Txt += `🐝 Stung: ${Math.ceil(player2.stingTimer/60)}s `;
+        if(player2.megaJumpTimer > 0) p2Txt += `🦘 Mega Jump: ${Math.ceil(player2.megaJumpTimer/60)}s`;
+        document.getElementById("p2PowerUps").innerHTML = p2Txt;
+    }
+
+    if (currentLevel < 11) {
+        chicken.mesh.visible = chickenEnabled;
+        
+        // P1 Controls (WASD)
+        let p1Moving = false;
+        let p1Spd = getSpeed(player);
+        let p1OldX = player.x, p1OldZ = player.z;
+        if(keys["w"]) { player.z -= p1Spd; p1Moving = true; player.mesh.rotation.y = Math.PI; }
+        if(keys["s"]) { player.z += p1Spd; p1Moving = true; player.mesh.rotation.y = 0; }
+        if(keys["a"]) { player.x -= p1Spd; p1Moving = true; player.mesh.rotation.y = -Math.PI/2; }
+        if(keys["d"]) { player.x += p1Spd; p1Moving = true; player.mesh.rotation.y = Math.PI/2; }
+
+        // Hedge maze collision (only present on maze-type levels) - resolved per axis so players can slide along walls
+        if(mazeWalls.length){
+            if(collidesMazeWall(player.x, p1OldZ, player.size/2)) player.x = p1OldX;
+            if(collidesMazeWall(player.x, player.z, player.size/2)) player.z = p1OldZ;
+        }
+        
+        if (p1Moving) {
+            player.walk += 0.25;
+            player.mesh.position.y = Math.abs(Math.sin(player.walk)) * 8; 
+            spawnWalkParticle(player.x, player.z);
+        } else { player.mesh.position.y = 0; }
+        
+        player.x = Math.max(20, Math.min(arenaWidth - 20, player.x));
+        player.z = Math.max(20, Math.min(arenaHeight - 20, player.z));
+        player.mesh.position.set(player.x, player.mesh.position.y, player.z);
+        collectCoins(player);
+        checkBeeSwarms(player);
+
+        // P2 Controls (Arrows)
+        if(multiplayer) {
+            let p2Moving = false;
+            let p2Spd = getSpeed(player2);
+            let p2OldX = player2.x, p2OldZ = player2.z;
+            if(keys["arrowup"]) { player2.z -= p2Spd; p2Moving = true; player2.mesh.rotation.y = Math.PI; }
+            if(keys["arrowdown"]) { player2.z += p2Spd; p2Moving = true; player2.mesh.rotation.y = 0; }
+            if(keys["arrowleft"]) { player2.x -= p2Spd; p2Moving = true; player2.mesh.rotation.y = -Math.PI/2; }
+            if(keys["arrowright"]) { player2.x += p2Spd; p2Moving = true; player2.mesh.rotation.y = Math.PI/2; }
+
+            // Hedge maze collision for player 2
+            if(mazeWalls.length){
+                if(collidesMazeWall(player2.x, p2OldZ, player2.size/2)) player2.x = p2OldX;
+                if(collidesMazeWall(player2.x, player2.z, player2.size/2)) player2.z = p2OldZ;
+            }
+            
+            if (p2Moving) {
+                player2.walk += 0.25;
+                player2.mesh.position.y = Math.abs(Math.sin(player2.walk)) * 8;
+                spawnWalkParticle(player2.x, player2.z);
+            } else { player2.mesh.position.y = 0; }
+            
+            player2.x = Math.max(20, Math.min(arenaWidth - 20, player2.x));
+            player2.z = Math.max(20, Math.min(arenaHeight - 20, player2.z));
+            player2.mesh.position.set(player2.x, player2.mesh.position.y, player2.z);
+            collectCoins(player2);
+            checkBeeSwarms(player2);
+        }
+
+        // Hostile Chicken 3D AI Chase Script
+        if(chickenEnabled){
+            let target = player;
+            if(multiplayer){
+                let d1 = Math.hypot(chicken.x - player.x, chicken.z - player.z);
+                let d2 = Math.hypot(chicken.x - player2.x, chicken.z - player2.z);
+                target = d1 < d2 ? player : player2;
+            }
+
+            let angle = Math.atan2(target.z - chicken.z, target.x - chicken.x);
+            let currentChickenSpeed = chickenSpeed + (currentLevel - 1) * 0.25;
+            if(difficulty === 'hard') {
+                currentChickenSpeed = Math.min(player.speed * 0.85 + (currentLevel - 1) * 0.3, 7.5);
+            }
+            if(chickenFrozenTimer > 0) currentChickenSpeed *= 0.4; // ❄️ Frost power-up slows the chase
+
+            chicken.x += Math.cos(angle) * currentChickenSpeed;
+            chicken.z += Math.sin(angle) * currentChickenSpeed;
+            chicken.mesh.position.set(chicken.x, Math.abs(Math.sin(performance.now() * 0.01)) * 6, chicken.z);
+            chicken.mesh.rotation.y = -angle + Math.PI / 2;
+
+            let chaseDist = Math.hypot(chicken.x - target.x, chicken.z - target.z);
+            if(chaseDist < 35) {
+                if(target.forceFieldTimer > 0) {
+                    chicken.x -= Math.cos(angle) * 150;
+                    chicken.z -= Math.sin(angle) * 150;
+                    target.forceFieldTimer = Math.max(0, target.forceFieldTimer - 120); 
+                } else {
+                    alert('The chicken caught you!');
+                    returnToMenu();
+                }
+            }
+        }
+    } else {
+        updateAnimatedPlatforms();
+        updateRaceRival();
+        processPlatformerPhysics(player, "a", "d", "w", false);
+        collectCoins(player);
+        checkHazardsAndGoals(player, false);
+
+        if(multiplayer) {
+            processPlatformerPhysics(player2, "arrowleft", "arrowright", "arrowup", true);
+            collectCoins(player2);
+            checkHazardsAndGoals(player2, true);
+        }
+    }
+}
+
+// Advances any oscillating "elevator" platforms (Elevator Shaft / Overlord's Gauntlet levels).
+// Vertical carry of a standing player happens for free since processPlatformerPhysics reads
+// plat.y fresh every frame when checking/snapping to the ground.
+function updateAnimatedPlatforms() {
+    const t = performance.now();
+    for (const ap of animatedPlatforms) {
+        const offset = Math.sin(t * ap.speed + ap.phase) * ap.range;
+        ap.plat.y = ap.center + offset;
+        ap.group.position.y = ap.plat.y;
+    }
+}
+
+// Drives the rival chicken racer on the "Rival Sprint" racing level (19). The rival just
+// runs straight for the finish line at a fixed pace — reach it before the rival does!
+function updateRaceRival() {
+    if (currentLevel !== 19 || raceRivalSpeed <= 0) return;
+
+    chicken.x += raceRivalSpeed;
+    chicken.z = arenaHeight / 2;
+    chicken.mesh.position.set(chicken.x, Math.abs(Math.sin(performance.now() * 0.01)) * 6, chicken.z);
+    chicken.mesh.rotation.y = Math.PI / 2;
+
+    const pct = Math.min(100, Math.max(0, Math.round((chicken.x / winGoal.x) * 100)));
+    const raceTxt = ` 🐔 Rival: ${pct}% to the finish!`;
+    document.getElementById("p1PowerUps").innerHTML += raceTxt;
+    if (multiplayer) document.getElementById("p2PowerUps").innerHTML += raceTxt;
+
+    if (chicken.x > winGoal.x) {
+        alert("The rival chicken sprinted across the finish line first! Let's race again.");
+        setupPlatformerLevel(true);
+    }
+}
+
+function processPlatformerPhysics(p, leftKey, rightKey, jumpKey, isP2) {
+    let oldX = p.x;
+    let moving = false;
+
+    let curSpd = getSpeed(p);
+
+    if (p.onIce) {
+        // Frozen Falls / Overlord's Gauntlet: momentum-based, slippery control
+        if (keys[leftKey]) { p.vx -= 0.55; moving = true; p.mesh.rotation.y = -Math.PI/2; }
+        if (keys[rightKey]) { p.vx += 0.55; moving = true; p.mesh.rotation.y = Math.PI/2; }
+        p.vx *= 0.965; // gentle friction so momentum carries for a bit rather than stopping instantly
+        let maxIceSpeed = curSpd * 1.6;
+        p.vx = Math.max(-maxIceSpeed, Math.min(maxIceSpeed, p.vx));
+        p.x += p.vx;
+    } else {
+        p.vx = 0;
+        if (keys[leftKey]) { p.x -= curSpd; moving = true; p.mesh.rotation.y = -Math.PI/2; }
+        if (keys[rightKey]) { p.x += curSpd; moving = true; p.mesh.rotation.y = Math.PI/2; }
+    }
+
+    for (let plat of platforms) {
+        if (p.x < plat.x + plat.w && p.x + 30 > plat.x && p.y < plat.y && p.y > plat.y - plat.h) {
+            p.x = oldX;
+            p.vx = 0;
+        }
+    }
+
+    p.vy -= 0.55; 
+    p.y += p.vy;
+
+    let grounded = false;
+    let standingPlat = null;
+    for (let plat of platforms) {
+        if (p.x < plat.x + plat.w && p.x + 30 > plat.x) {
+            if (p.y <= plat.y && p.y >= plat.y - 40) {
+                if (p.vy <= 0) {
+                    p.y = plat.y;
+                    p.vy = 0;
+                    grounded = true;
+                    standingPlat = plat;
+                }
+            }
+        }
+    }
+
+    if (isP2) p2Grounded = grounded; else p1Grounded = grounded;
+
+    // Wind Peaks / Overlord's Gauntlet: gusts nudge the player sideways while airborne
+    if (!grounded && windZones.length) {
+        for (let wz of windZones) {
+            if (p.x > wz.x1 && p.x < wz.x2) p.x += wz.force;
+        }
+    }
+
+    p.onIce = grounded && !!(standingPlat && standingPlat.icy);
+
+    if (keys[jumpKey] && grounded) {
+        p.vy = (p.megaJumpTimer > 0) ? 20 : 14; // 🦘 Mega Jump power-up boosts jump height
+        if (isP2) p2Grounded = false; else p1Grounded = false;
+    }
+
+    if(moving && grounded) {
+        p.walk += 0.3;
+        spawnWalkParticle(p.x, arenaHeight / 2);
+    }
+
+    let currentWidth = currentLevel >= 11 ? 4200 : arenaWidth;
+    p.x = Math.max(20, Math.min(currentWidth - 20, p.x));
+    p.mesh.position.set(p.x, p.y, arenaHeight / 2);
+
+    if (p.y < -100) resetPlatformerPosition(p);
+}
+
+function spawnWalkParticle(x, z) {
+    if (!particlesEnabled || Math.random() > 0.25) return;
+    const pGeo = new THREE.SphereGeometry(2.5, 4, 4);
+    const pMat = new THREE.MeshBasicMaterial({ color: 0xddffdd, transparent: true, opacity: 0.6 });
+    const pMesh = new THREE.Mesh(pGeo, pMat);
+    pMesh.position.set(x, 2, z);
+    scene.add(pMesh);
+    walkParticles.push({ mesh: pMesh, vx: (Math.random()-0.5)*2, vy: Math.random()*2, vz: (Math.random()-0.5)*2, life: 20 });
+}
+
+function showWinScreen(text) {
+    winnerText = text;
+    winnerTimer = 300;
+    alert(text);
+    setTimeout(() => {
+        if(gameStarted) returnToMenu();
+    }, 1500);
+    updateUI();
+}
+
+// --- DPAD/BUTTON BINDING WRAPPERS ---
+function setupTouchInput(elementId, targetKey) {
+    const el = document.getElementById(elementId);
+    if (!el) return;
+    
+    const bindStart = (e) => {
+        e.preventDefault();
+        keys[targetKey] = true;
+    };
+    
+    const bindEnd = (e) => {
+        e.preventDefault();
+        keys[targetKey] = false;
+    };
+    
+    el.addEventListener("touchstart", bindStart, { passive: false });
+    el.addEventListener("touchend", bindEnd, { passive: false });
+    el.addEventListener("touchcancel", bindEnd, { passive: false });
+}
+
+setupTouchInput("btnUp", "w");
+setupTouchInput("btnDown", "s");
+setupTouchInput("btnLeft", "a");
+setupTouchInput("btnRight", "d");
+setupTouchInput("btnJump", "w");
+
+function updateParticles() {
+    for (let i = walkParticles.length - 1; i >= 0; i--) {
+        let p = walkParticles[i];
+        p.mesh.position.x += p.vx;
+        p.mesh.position.y += p.vy;
+        p.mesh.position.z += p.vz;
+        p.life--;
+        if(p.life <= 0) {
+            scene.remove(p.mesh);
+            walkParticles.splice(i, 1);
+        }
+    }
+}
+
+// --- DYNAMIC CAMERA & GRAPHICS RENDER LOOP ---
+function renderLoop(){
+    update();
+    updateRace();
+    updateParticles();
+
+    coins3D.forEach(cMesh => { cMesh.rotation.z += 0.04; });
+    powerUps3D.forEach(puMesh => { puMesh.rotation.y += 0.05; puMesh.rotation.x += 0.02; });
+    if(goalMesh) goalMesh.rotation.y += 0.02;
+
+    // Animate bee swarms bobbing/orbiting around their hazard center
+    let t = performance.now() * 0.003;
+    beeSwarms.forEach(swarm => {
+        swarm.mesh.children.forEach((bee, idx) => {
+            let off = bee.userData.orbitOffset + idx;
+            bee.position.x = Math.cos(t + off) * 22;
+            bee.position.z = Math.sin(t + off) * 22;
+            bee.position.y = 14 + Math.sin(t * 2 + off) * 6;
+            bee.rotation.y = t + off;
+        });
+    });
+
+    // Drift the visual streaks inside wind gust zones (Wind Peaks / Overlord's Gauntlet)
+    windZones3D.forEach(group => {
+        const dir = group.userData.dir;
+        const x1 = group.userData.x1, x2 = group.userData.x2;
+        group.children.forEach(streak => {
+            streak.position.x += dir * 3.2;
+            if (dir > 0 && streak.position.x > x2) streak.position.x = x1;
+            if (dir < 0 && streak.position.x < x1) streak.position.x = x2;
+        });
+    });
+
+    // Rainbow legendary skin: continuously cycle hue for players who bought it
+    if(player.rainbowSkin && player.mesh && player.mesh.userData.bodyMesh) {
+        player.mesh.userData.bodyMesh.material.color.setHSL((performance.now() * 0.0002) % 1, 0.85, 0.6);
+    }
+    if(player2.rainbowSkin && player2.mesh && player2.mesh.userData.bodyMesh) {
+        player2.mesh.userData.bodyMesh.material.color.setHSL((performance.now() * 0.0002 + 0.5) % 1, 0.85, 0.6);
+    }
+
+    // Night mode lantern lights follow each active player
+    if(nightModeEnabled){
+        lanternLight1.position.set(player.x, 90, player.z);
+        if(multiplayer) lanternLight2.position.set(player2.x, 90, player2.z);
+    }
+
+    // Spin active forcefield visual wireframe lines
+    if(player.mesh && player.mesh.userData.shieldMesh.visible) {
+        player.mesh.userData.shieldMesh.rotation.y += 0.02;
+        player.mesh.userData.shieldMesh.rotation.x += 0.01;
+    }
+    if(player2.mesh && player2.mesh.userData.shieldMesh.visible) {
+        player2.mesh.userData.shieldMesh.rotation.y += 0.02;
+        player2.mesh.userData.shieldMesh.rotation.x += 0.01;
+    }
+
+    if (raceActive || raceFinished) {
+        // Racing chase camera: stay directly behind the car, close to the road,
+        // and look forward along the track instead of from a high side angle.
+        const rx = racePlayerCar ? racePlayerCar.x : 0;
+        const rz = racePlayerCar ? racePlayerCar.z : RACE_TRACK_CENTER_Z;
+
+        const raceCamX = rx - 105;
+        const raceCamY = 72;
+        const raceCamZ = rz + 92;
+
+        // Smooth the camera so lane changes and acceleration do not jerk the view.
+        camera.position.x += (raceCamX - camera.position.x) * 0.12;
+        camera.position.y += (raceCamY - camera.position.y) * 0.12;
+        camera.position.z += (raceCamZ - camera.position.z) * 0.12;
+
+        camera.lookAt(rx + 180, 22, rz);
+    } else if (currentLevel < 11) {
+        let targetX = player.x;
+        let targetZ = player.z;
+        if(multiplayer) {
+            targetX = (player.x + player2.x) / 2;
+            targetZ = (player.z + player2.z) / 2;
+        }
+        camera.position.set(targetX, 580, targetZ + 360);
+        camera.lookAt(targetX, 0, targetZ);
+    } else {
+        let targetX = player.x;
+        let targetY = player.y + 100;
+        if(multiplayer) {
+            targetX = (player.x + player2.x) / 2;
+            targetY = ((player.y + player2.y) / 2) + 100;
+        }
+        camera.position.set(targetX, targetY + 20, (arenaHeight / 2) + 520);
+        camera.lookAt(targetX, targetY - 40, arenaHeight / 2);
+    }
+
+    updateSeasonFx();
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(renderLoop);
+}
+
+renderLoop();
+
+// ==================================================================
+// --- RACE MODE ENGINE (separate car-racing mode from the main menu) ---
+// ==================================================================
+
+function placeLabel(place) {
+    if (place === 1) return '1st';
+    if (place === 2) return '2nd';
+    if (place === 3) return '3rd';
+    return place + 'th';
+}
+
+function openRaceTrackSelect() {
+    startScreen.style.display = 'none';
+    document.getElementById('raceTrackSelect').style.display = 'flex';
+    renderRaceTrackList();
+}
+
+function renderRaceTrackList() {
+    const listEl = document.getElementById('raceTrackList');
+    listEl.innerHTML = '';
+    raceTracks.forEach((track, i) => {
+        const unlocked = i < raceUnlockedTracks;
+        const best = raceBestResults[i];
+        const row = document.createElement('button');
+        row.className = 'menuButton';
+        row.style.width = '100%';
+        row.style.fontSize = '20px';
+        row.style.textAlign = 'left';
+        if (unlocked) {
+            const sub = best ? `Best: ${placeLabel(best.place)} — ${best.time.toFixed(1)}s` : 'Not raced yet';
+            row.innerHTML = `🏁 ${track.name}<div class="raceTrackBest">${sub}</div>`;
+            row.onclick = () => { document.getElementById('raceTrackSelect').style.display = 'none'; buildRaceTrack(i); };
+        } else {
+            row.innerHTML = `🔒 ${track.name}<div class="raceTrackBest">Finish the previous track to unlock</div>`;
+            row.disabled = true;
+            row.style.opacity = '0.55';
+            row.style.cursor = 'default';
+        }
+        listEl.appendChild(row);
+    });
+}
+
+function pickObstacleLanes() {
+    const blockTwo = Math.random() < 0.3;
+    const lanes = [0, 1, 2];
+    for (let i = lanes.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [lanes[i], lanes[j]] = [lanes[j], lanes[i]];
+    }
+    return blockTwo ? lanes.slice(0, 2) : lanes.slice(0, 1);
+}
+
+function clearRaceObjects() {
+    if (racePlayerCar && racePlayerCar.mesh) scene.remove(racePlayerCar.mesh);
+    racePlayerCar = null;
+    raceRivalCars.forEach(r => scene.remove(r.mesh));
+    raceRivalCars = [];
+    raceObstacles3D.forEach(o => scene.remove(o.mesh));
+    raceObstacles3D = [];
+    raceBoosts3D.forEach(b => scene.remove(b.mesh));
+    raceBoosts3D = [];
+    raceRoadMeshes.forEach(m => scene.remove(m));
+    raceRoadMeshes = [];
+    trees3D.forEach(t => scene.remove(t));
+    trees3D = [];
+}
+
+function buildRaceTrack(index) {
+    if (index < 0 || index >= raceTracks.length) return;
+    clearRaceObjects();
+    raceTrackIndex = index;
+    if(activeWorldId){ const w=getActiveWorld(); if(w){ w.data = buildWorldSaveData(); w.data.modeType = "race"; w.data.raceTrackIndex = index; w.updatedAt=Date.now(); persistWorlds(); } }
+    const track = raceTracks[index];
+    const theme = seasonizeTheme(levelThemes[track.themeIndex % levelThemes.length]);
+
+    renderer.setClearColor(theme.skyBottom, 1);
+    scene.background = new THREE.Color(theme.skyBottom);
+    syncSeasonScene(theme);
+
+    // Hide the normal forest world/characters while racing
+    groundMesh.visible = false;
+    player.mesh.visible = false;
+    player2.mesh.visible = false;
+    chicken.mesh.visible = false;
+
+    const roadWidth = 300;
+    const roadGeo = new THREE.BoxGeometry(track.length + 800, 10, roadWidth);
+    const roadMat = new THREE.MeshToonMaterial({ color: 0x4a4a52 });
+    const road = new THREE.Mesh(roadGeo, roadMat);
+    road.position.set(track.length / 2, -5, RACE_TRACK_CENTER_Z);
+    road.receiveShadow = true;
+    scene.add(road);
+    raceRoadMeshes.push(road);
+
+    const grassGeo = new THREE.BoxGeometry(track.length + 900, 8, 2000);
+    const grassMat = new THREE.MeshToonMaterial({ color: theme.ground });
+    const grass = new THREE.Mesh(grassGeo, grassMat);
+    grass.position.set(track.length / 2, -9, RACE_TRACK_CENTER_Z);
+    grass.receiveShadow = true;
+    scene.add(grass);
+    raceRoadMeshes.push(grass);
+
+    for (let x = 0; x < track.length + 400; x += 90) {
+        [(RACE_LANES[0] + RACE_LANES[1]) / 2, (RACE_LANES[1] + RACE_LANES[2]) / 2].forEach(dz => {
+            const dash = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+            dash.position.set(x, 0.6, RACE_TRACK_CENTER_Z + dz);
+            scene.add(dash);
+            raceRoadMeshes.push(dash);
+        });
+    }
+
+    for (let x = 100; x < track.length + 400; x += 260) {
+        create3DTree(x, RACE_TRACK_CENTER_Z - 220, theme);
+        create3DTree(x + 60, RACE_TRACK_CENTER_Z + 220, theme);
+    }
+
+    const startLine = new THREE.Mesh(new THREE.BoxGeometry(12, 1, roadWidth), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    startLine.position.set(0, 1, RACE_TRACK_CENTER_Z);
+    scene.add(startLine);
+    raceRoadMeshes.push(startLine);
+
+    const stripeW = roadWidth / 6;
+    for (let i = 0; i < 6; i++) {
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(14, 2, stripeW), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0x111111 : 0xffffff }));
+        stripe.position.set(track.length, 1.2, RACE_TRACK_CENTER_Z - roadWidth / 2 + stripeW * i + stripeW / 2);
+        scene.add(stripe);
+        raceRoadMeshes.push(stripe);
+    }
+
+    raceObstacles3D = [];
+    const obstacleSpacing = track.length / (track.obstacles + 1);
+    for (let i = 1; i <= track.obstacles; i++) {
+        const x = obstacleSpacing * i + (Math.random() * 40 - 20);
+        pickObstacleLanes().forEach(lane => {
+            const mesh = create3DBarrel();
+            mesh.position.set(x, 12, RACE_TRACK_CENTER_Z + RACE_LANES[lane]);
+            raceObstacles3D.push({ x, lane, mesh, hitBy: new Set() });
+        });
+    }
+
+    raceBoosts3D = [];
+    const boostSpacing = track.length / (track.boosts + 1);
+    for (let i = 1; i <= track.boosts; i++) {
+        const x = boostSpacing * i + (Math.random() * 50 - 25) + 35;
+        const lane = Math.floor(Math.random() * 3);
+        const mesh = create3DBoostPad();
+        mesh.position.set(x, 1, RACE_TRACK_CENTER_Z + RACE_LANES[lane]);
+        raceBoosts3D.push({ x, lane, mesh, used: false });
+    }
+
+    let playerColorHex = parseInt((player.color || '#ff3333').replace('#', '0x'));
+    if (isNaN(playerColorHex)) playerColorHex = 0xff3333;
+    const playerMesh = create3DCar(playerColorHex);
+    racePlayerCar = {
+        x: -40, lane: 1, z: RACE_TRACK_CENTER_Z + RACE_LANES[1], speed: 0,
+        maxSpeed: 6.4 + (player.speedLevel - 1) * 0.25, mesh: playerMesh,
+        finished: false, finishTime: 0, boostTimer: 0, laneCooldown: 0
+    };
+
+    raceRivalCars = track.rivals.map((r, i) => {
+        const lane = i % 3;
+        const mesh = create3DCar(r.color);
+        return {
+            x: -40 - (i + 1) * 55, lane, z: RACE_TRACK_CENTER_Z + RACE_LANES[lane],
+            speed: 0, baseSpeed: r.baseSpeed, mesh, name: r.name, color: r.color,
+            finished: false, finishTime: 0, phase: Math.random() * Math.PI * 2,
+            laneCooldown: 60 + Math.random() * 60
+        };
+    });
+
+    raceElapsed = 0;
+    raceFinished = false;
+    raceCountdown = 180;
+    raceActive = true;
+    racePaused = false;
+
+    document.getElementById('raceTrackNameDisplay').textContent = track.name;
+    document.getElementById('raceProgressFill').style.width = '0%';
+    document.getElementById('raceHud').style.display = 'block';
+    document.getElementById('raceQuitButton').style.display = 'block';
+    document.getElementById('raceResultScreen').style.display = 'none';
+    const overlay = document.getElementById('raceCountdownOverlay');
+    overlay.style.display = 'flex';
+    document.getElementById('raceCountdownText').textContent = '3';
+
+    if (touchControlsEnabled) {
+        document.getElementById('touchControls').style.display = 'block';
+        document.getElementById('btnJump').style.display = 'none';
+        document.getElementById('btnUp').textContent = '🚗💨';
+        document.getElementById('btnDown').textContent = '🛑';
+    }
+}
+
+function spawnRaceImpactParticles(x, z) {
+    if (!particlesEnabled) return;
+    for (let j = 0; j < 10; j++) {
+        const pMesh = new THREE.Mesh(new THREE.SphereGeometry(3, 4, 4), new THREE.MeshBasicMaterial({ color: 0xff9933 }));
+        pMesh.position.set(x, 14, z);
+        scene.add(pMesh);
+        walkParticles.push({ mesh: pMesh, vx: (Math.random() - 0.5) * 6, vy: Math.random() * 5, vz: (Math.random() - 0.5) * 6, life: 25 });
+    }
+}
+
+function updateRaceHud() {
+    const track = raceTracks[raceTrackIndex];
+    const p = racePlayerCar;
+    const pct = Math.max(0, Math.min(100, (p.x / track.length) * 100));
+    document.getElementById('raceProgressFill').style.width = pct + '%';
+
+    const allX = [p.x, ...raceRivalCars.map(r => r.x)].sort((a, b) => b - a);
+    const place = allX.indexOf(p.x) + 1;
+    document.getElementById('racePlace').textContent = placeLabel(place);
+    document.getElementById('raceTimer').textContent = raceElapsed.toFixed(1) + 's';
+    document.getElementById('raceSpeed').textContent = Math.round(p.speed * 18) + ' km/h';
+}
+
+function finishRace(place) {
+    raceActive = false;
+    const coinsAward = [10, 6, 3, 1][Math.min(place - 1, 3)] || 1;
+    player.coins += coinsAward;
+
+    const prevBest = raceBestResults[raceTrackIndex];
+    if (!prevBest || place < prevBest.place || (place === prevBest.place && racePlayerCar.finishTime < prevBest.time)) {
+        raceBestResults[raceTrackIndex] = { place, time: racePlayerCar.finishTime };
+    }
+    raceUnlockedTracks = Math.min(raceTracks.length, Math.max(raceUnlockedTracks, raceTrackIndex + 2));
+    saveGameData();
+    if(activeWorldId){ const w=getActiveWorld(); if(w){ w.data=buildWorldSaveData(); w.updatedAt=Date.now(); persistWorlds(); } }
+    updateUI();
+
+    document.getElementById('raceResultTitle').textContent = place === 1 ? '🏆 1ST PLACE!' : `${placeLabel(place)} PLACE`;
+    document.getElementById('raceResultDetail').textContent = `Time: ${racePlayerCar.finishTime.toFixed(1)}s   •   +${coinsAward} 🪙`;
+    document.getElementById('raceNextTrackButton').style.display = (raceTrackIndex + 1 < raceTracks.length) ? 'inline-block' : 'none';
+    document.getElementById('raceHud').style.display = 'none';
+    document.getElementById('raceQuitButton').style.display = 'none';
+    document.getElementById('raceCountdownOverlay').style.display = 'none';
+    document.getElementById('touchControls').style.display = 'none';
+    document.getElementById('raceResultScreen').style.display = 'flex';
+}
+
+function updateRace() {
+    if (!raceActive || racePaused) return;
+
+    if (raceCountdown > 0) {
+        raceCountdown--;
+        const secs = Math.ceil(raceCountdown / 60);
+        document.getElementById('raceCountdownText').textContent = secs > 0 ? secs : 'GO!';
+        if (raceCountdown === 0) document.getElementById('raceCountdownOverlay').style.display = 'none';
+        return;
+    }
+
+    raceElapsed += 1 / 60;
+    const track = raceTracks[raceTrackIndex];
+    const p = racePlayerCar;
+
+    if (!p.finished) {
+        if (keys['w'] || keys['arrowup']) {
+            p.speed = Math.min(p.speed + 0.14, p.boostTimer > 0 ? p.maxSpeed * 1.4 : p.maxSpeed);
+        } else if (keys['s'] || keys['arrowdown']) {
+            p.speed = Math.max(p.speed - 0.22, 0);
+        } else {
+            p.speed = Math.max(p.speed - 0.05, 0);
+        }
+        if (p.boostTimer > 0) p.boostTimer--;
+
+        if (p.laneCooldown > 0) p.laneCooldown--;
+        if (p.laneCooldown <= 0) {
+            if ((keys['a'] || keys['arrowleft']) && p.lane > 0) { p.lane--; p.laneCooldown = 18; }
+            else if ((keys['d'] || keys['arrowright']) && p.lane < 2) { p.lane++; p.laneCooldown = 18; }
+        }
+
+        const targetZ = RACE_TRACK_CENTER_Z + RACE_LANES[p.lane];
+        p.z += (targetZ - p.z) * 0.18;
+        p.x += p.speed;
+
+        raceObstacles3D.forEach(o => {
+            if (!o.hitBy.has(p) && o.lane === p.lane && p.x > o.x - 18 && p.x < o.x + 18) {
+                o.hitBy.add(p);
+                p.speed *= 0.35;
+                spawnRaceImpactParticles(p.x, p.z);
+            }
+        });
+        raceBoosts3D.forEach(b => {
+            if (!b.used && b.lane === p.lane && p.x > b.x - 20 && p.x < b.x + 20) {
+                b.used = true;
+                p.boostTimer = 90;
+                b.mesh.visible = false;
+            }
+        });
+
+        p.mesh.position.set(p.x, 0, p.z);
+        p.mesh.rotation.z = (targetZ - p.z) * -0.01;
+
+        if (p.x >= track.length) { p.finished = true; p.finishTime = raceElapsed; }
+    }
+
+    raceRivalCars.forEach(r => {
+        if (r.finished) return;
+        let targetSpeed = r.baseSpeed + Math.sin((raceElapsed + r.phase) * 0.7) * 0.35;
+        const gap = p.x - r.x;
+        if (gap > 220) targetSpeed += 0.6;
+        else if (gap < -220) targetSpeed -= 0.5;
+        r.speed += (targetSpeed - r.speed) * 0.05;
+        r.x += Math.max(r.speed, 0);
+
+        raceObstacles3D.forEach(o => {
+            if (!o.hitBy.has(r) && o.lane === r.lane && r.x > o.x - 18 && r.x < o.x + 18) {
+                o.hitBy.add(r);
+                r.speed *= 0.35;
+                spawnRaceImpactParticles(r.x, r.z);
+            }
+        });
+
+        r.laneCooldown--;
+        if (r.laneCooldown <= 0 && Math.random() < 0.01) {
+            r.lane = Math.max(0, Math.min(2, r.lane + (Math.random() < 0.5 ? -1 : 1)));
+            r.laneCooldown = 90;
+        }
+        const rTargetZ = RACE_TRACK_CENTER_Z + RACE_LANES[r.lane];
+        r.z += (rTargetZ - r.z) * 0.12;
+        r.mesh.position.set(r.x, 0, r.z);
+
+        if (r.x >= track.length) { r.finished = true; r.finishTime = raceElapsed; }
+    });
+
+    updateRaceHud();
+
+    if (p.finished && !raceFinished) {
+        raceFinished = true;
+        const place = 1 + raceRivalCars.filter(r => r.finished && r.finishTime <= p.finishTime).length;
+        finishRace(place);
+    }
+}
+
+function exitRaceToTrackSelect() {
+    raceActive = false;
+    racePaused = false;
+    raceFinished = false;
+    clearRaceObjects();
+    groundMesh.visible = true;
+    player.mesh.visible = true;
+    player2.mesh.visible = false;
+    chicken.mesh.visible = false;
+    document.getElementById('raceHud').style.display = 'none';
+    document.getElementById('raceResultScreen').style.display = 'none';
+    document.getElementById('raceCountdownOverlay').style.display = 'none';
+    document.getElementById('raceQuitButton').style.display = 'none';
+    document.getElementById('touchControls').style.display = 'none';
+    document.getElementById('btnUp').textContent = '▲';
+    document.getElementById('btnDown').textContent = '▼';
+    openRaceTrackSelect();
+}
+
+function exitRaceToMainMenu() {
+    raceActive = false;
+    racePaused = false;
+    raceFinished = false;
+    clearRaceObjects();
+    groundMesh.visible = true;
+    player.mesh.visible = true;
+    player2.mesh.visible = false;
+    chicken.mesh.visible = false;
+    document.getElementById('raceHud').style.display = 'none';
+    document.getElementById('raceResultScreen').style.display = 'none';
+    document.getElementById('raceCountdownOverlay').style.display = 'none';
+    document.getElementById('raceQuitButton').style.display = 'none';
+    document.getElementById('raceTrackSelect').style.display = 'none';
+    document.getElementById('touchControls').style.display = 'none';
+    document.getElementById('btnUp').textContent = '▲';
+    document.getElementById('btnDown').textContent = '▼';
+    startScreen.style.display = 'flex';
+}
+
+// --- UPGRADE SHOP ACTION IMPLEMENTATIONS ---
+function buySpeed(p){
+    if(p.coins >= p.speedCost){
+        p.coins -= p.speedCost;
+        p.speedLevel++;
+        p.speed += 0.9;
+        p.speedCost = Math.floor(p.speedCost * 1.5);
+        updateUI();
+    }
+}
+
+function buySkin(p, colorHex, cost){
+    if(p.coins >= cost){
+        p.coins -= cost;
+        if(colorHex === 'rainbow'){
+            p.rainbowSkin = true;
+        } else {
+            p.rainbowSkin = false;
+            p.color = colorHex;
+            if(p.mesh && p.mesh.userData.bodyMesh) {
+                p.mesh.userData.bodyMesh.material.color.set(colorHex);
+            }
+        }
+        updateUI();
+    }
+}
+
+function buyWin(p){
+    if(p.coins >= 100){
+        p.coins -= 100;
+        const playerName = prompt("Enter your name for the leaderboard:") || "Player";
+        console.log(`Leaderboard updated: ${playerName} achieved ${p.coins + 100} points!`);
+        showWinScreen(multiplayer ? (p === player ? 'PLAYER 1 WINS! 🎉' : 'PLAYER 2 WINS! 🎉') : 'YOU WIN! 🎉');
+    }
+}
+
+function updateUI(){
+    document.getElementById("coinCount1").textContent = player.coins;
+    document.getElementById("speedLevel1").textContent = player.speedLevel;
+    document.getElementById("coinCount2").textContent = player2.coins;
+    document.getElementById("speedLevel2").textContent = player2.speedLevel;
+
+    const prefix = translations[currentLanguage]?.level || "Level";
+    const typeName = getLevelTypeName(currentLevel);
+    document.getElementById("levelDisplay").textContent = `${prefix} ${currentLevel} — ${typeName} (${coinsCollectedThisLevel}/${coinsNeededForNextLevel} 🪙)`;
+    
+    // Auto-save changes dynamically whenever data/UI alterations hit the engine
+    saveGameData();
+}
+
+window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// Sync UI states with cookie load variables on deployment
+document.getElementById("musicStatus").textContent = musicEnabled ? "ON" : "OFF";
+document.getElementById("particleStatus").textContent = particlesEnabled ? "ON" : "OFF";
+document.getElementById("touchStatus").textContent = touchControlsEnabled ? "ON" : "OFF";
+document.getElementById("nightModeStatus").textContent = nightModeEnabled ? "ON" : "OFF";
+applyNightMode();
+applySeason();
+setLanguage(currentLanguage);
+
+updateUI();
+
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('Service Worker Registered!'))
+            .catch(err => console.log('Service Worker Registration Failed:', err));
+    });
+}    
+
+function animate() {
+    requestAnimationFrame(animate);
+
+    // 1. Update Gamepad Status first so movement logics read current inputs
+    pollGamepads();
+
+    // 2. Existing physics updates, player movement, and collision checking
+    if (gameStarted && !gamePaused) {
+        updatePlayerMovement(); // Wherever your keys['w', 'a', 's', 'd'] is evaluated
+        updateGameObjects();
+    }
+
+    // 3. Render WebGL Scene
+    renderer.render(scene, camera);
+}
+
+// --- DEBUG TERMINAL (F7) ---
+let debugTerminalOpen = false;
+const debugTerminalEl = document.getElementById("debugTerminal");
+const debugTerminalOutputEl = document.getElementById("debugTerminalOutput");
+const debugTerminalInputEl = document.getElementById("debugTerminalInput");
+let debugTerminalHistory = [];
+let debugTerminalHistoryPos = -1;
+
+function debugTermPrint(text, cls){
+    const line = document.createElement("div");
+    if(cls) line.className = cls;
+    line.textContent = text;
+    debugTerminalOutputEl.appendChild(line);
+    debugTerminalOutputEl.scrollTop = debugTerminalOutputEl.scrollHeight;
+}
+
+function toggleDebugTerminal(force){
+    debugTerminalOpen = (force !== undefined) ? force : !debugTerminalOpen;
+    debugTerminalEl.style.display = debugTerminalOpen ? "flex" : "none";
+    if(debugTerminalOpen){
+        if(debugTerminalOutputEl.childElementCount === 0){
+            debugTermPrint("Gooblet Forest debug console. Type 'help' for a list of commands.", "term-ok");
+        }
+        // Prevent held movement keys from sticking while the console is open
+        keys = {};
+        setTimeout(() => debugTerminalInputEl.focus(), 0);
+    } else {
+        debugTerminalInputEl.blur();
+    }
+}
+
+function resolvePlayerArg(arg){
+    if(!arg) return null;
+    const a = arg.toLowerCase();
+    if(a === "p1" || a === "player1" || a === "1") return player;
+    if(a === "p2" || a === "player2" || a === "2") return player2;
+    return null;
+}
+
+const debugCommands = {
+    help(){
+        debugTermPrint([
+            "Available commands:",
+            "  help                          - show this list",
+            "  clear                         - clear the console",
+            "  coins <p1|p2> <amount>        - add coins to a player",
+            "  setcoins <p1|p2> <amount>     - set a player's coin total",
+            "  speed <p1|p2> <amount>        - add to a player's move speed",
+            "  level <n>                     - jump to level n (1-10 forest/maze, 11-19 gauntlet)",
+            "  god <p1|p2> <on|off>          - toggle temporary invincibility",
+            "  freezechicken <seconds>       - freeze the chasing chicken",
+            "  tp <p1|p2> <x> <z>            - teleport a player",
+            "  toggle <music|particles|night> - toggle a game setting",
+            "  season <name>                 - auto|off|spring|summer|autumn|winter|christmas|halloween",
+            "  state                         - print current game state"
+        ].join("\n"));
+    },
+    clear(){
+        debugTerminalOutputEl.innerHTML = "";
+    },
+    coins(args){
+        const p = resolvePlayerArg(args[0]);
+        const amt = parseInt(args[1], 10);
+        if(!p || isNaN(amt)){ debugTermPrint("Usage: coins <p1|p2> <amount>", "term-err"); return; }
+        p.coins += amt;
+        updateUI();
+        debugTermPrint(`OK: ${args[0]} now has ${p.coins} coins.`, "term-ok");
+    },
+    setcoins(args){
+        const p = resolvePlayerArg(args[0]);
+        const amt = parseInt(args[1], 10);
+        if(!p || isNaN(amt)){ debugTermPrint("Usage: setcoins <p1|p2> <amount>", "term-err"); return; }
+        p.coins = amt;
+        updateUI();
+        debugTermPrint(`OK: ${args[0]} coins set to ${p.coins}.`, "term-ok");
+    },
+    speed(args){
+        const p = resolvePlayerArg(args[0]);
+        const amt = parseFloat(args[1]);
+        if(!p || isNaN(amt)){ debugTermPrint("Usage: speed <p1|p2> <amount>", "term-err"); return; }
+        p.speed += amt;
+        debugTermPrint(`OK: ${args[0]} speed is now ${p.speed.toFixed(2)}.`, "term-ok");
+    },
+    level(args){
+        if(!gameStarted){ debugTermPrint("Start a game first.", "term-err"); return; }
+        const n = parseInt(args[0], 10);
+        if(isNaN(n) || n < 1){ debugTermPrint("Usage: level <n>", "term-err"); return; }
+        currentLevel = n;
+        coinsCollectedThisLevel = 0;
+        coinsNeededForNextLevel = 10 + (currentLevel - 1) * 5;
+        levelUpTimer = 90;
+        rebuildEnvironment();
+        if(currentLevel >= 11){
+            setupPlatformerLevel(true);
+        } else {
+            clearLevelObjects();
+        }
+        updateUI();
+        debugTermPrint(`OK: jumped to level ${currentLevel} (${getLevelTypeName(currentLevel)}).`, "term-ok");
+    },
+    god(args){
+        const p = resolvePlayerArg(args[0]);
+        const on = (args[1] || "on").toLowerCase() !== "off";
+        if(!p){ debugTermPrint("Usage: god <p1|p2> <on|off>", "term-err"); return; }
+        p.forceFieldTimer = on ? 999999 : 0;
+        debugTermPrint(`OK: ${args[0]} invincibility ${on ? "ON" : "OFF"}.`, "term-ok");
+    },
+    freezechicken(args){
+        const secs = parseFloat(args[0]);
+        if(isNaN(secs)){ debugTermPrint("Usage: freezechicken <seconds>", "term-err"); return; }
+        chickenFrozenTimer = Math.max(0, secs) * 60;
+        debugTermPrint(`OK: chicken frozen for ${secs}s.`, "term-ok");
+    },
+    tp(args){
+        const p = resolvePlayerArg(args[0]);
+        const x = parseFloat(args[1]);
+        const z = parseFloat(args[2]);
+        if(!p || isNaN(x) || isNaN(z)){ debugTermPrint("Usage: tp <p1|p2> <x> <z>", "term-err"); return; }
+        p.x = x;
+        p.z = z;
+        debugTermPrint(`OK: ${args[0]} teleported to (${x}, ${z}).`, "term-ok");
+    },
+    toggle(args){
+        const what = (args[0] || "").toLowerCase();
+        if(what === "music"){ toggleMusic(); }
+        else if(what === "particles"){ toggleParticles(); }
+        else if(what === "night"){ toggleNightMode(); }
+        else { debugTermPrint("Usage: toggle <music|particles|night>", "term-err"); return; }
+        debugTermPrint(`OK: toggled ${what}.`, "term-ok");
+    },
+    season(args){
+        const k = (args[0] || "").toLowerCase();
+        if(!SEASON_ORDER.includes(k)){ debugTermPrint("Usage: season <" + SEASON_ORDER.join("|") + ">", "term-err"); return; }
+        setSeason(k);
+        debugTermPrint(`OK: season set to ${k}. It shows up on the next level, race or new game.`, "term-ok");
+    },
+    state(){
+        debugTermPrint([
+            `gameStarted=${gameStarted} gamePaused=${gamePaused} multiplayer=${multiplayer}`,
+            `currentLevel=${currentLevel} (${getLevelTypeName(currentLevel)}) coins=${coinsCollectedThisLevel}/${coinsNeededForNextLevel}`,
+            `player1: coins=${player.coins} speed=${player.speed.toFixed(2)} pos=(${player.x.toFixed(0)}, ${player.z.toFixed(0)})`,
+            `player2: coins=${player2.coins} speed=${player2.speed.toFixed(2)} pos=(${player2.x.toFixed(0)}, ${player2.z.toFixed(0)})`
+        ].join("\n"));
+    }
+};
+
+function runDebugCommand(raw){
+    const trimmed = raw.trim();
+    if(!trimmed) return;
+    debugTermPrint("> " + trimmed, "term-cmd");
+    const parts = trimmed.split(/\s+/);
+    const cmdName = parts[0].toLowerCase();
+    const args = parts.slice(1);
+    const cmd = debugCommands[cmdName];
+    if(!cmd){
+        debugTermPrint(`Unknown command: "${cmdName}". Type "help" for a list.`, "term-err");
+        return;
+    }
+    try {
+        cmd(args);
+    } catch(err){
+        debugTermPrint("Error running command: " + err.message, "term-err");
+    }
+}
+
+debugTerminalInputEl.addEventListener("keydown", e => {
+    if(e.key === "F7"){
+        e.preventDefault();
+        e.stopPropagation();
+        toggleDebugTerminal(false);
+        return;
+    }
+    // Stop game movement keys from firing while typing in the console
+    e.stopPropagation();
+    if(e.key === "Enter"){
+        const val = debugTerminalInputEl.value;
+        if(val.trim()){
+            debugTerminalHistory.push(val);
+            debugTerminalHistoryPos = debugTerminalHistory.length;
+        }
+        runDebugCommand(val);
+        debugTerminalInputEl.value = "";
+    } else if(e.key === "Escape"){
+        toggleDebugTerminal(false);
+    } else if(e.key === "ArrowUp"){
+        e.preventDefault();
+        if(debugTerminalHistoryPos > 0){
+            debugTerminalHistoryPos--;
+            debugTerminalInputEl.value = debugTerminalHistory[debugTerminalHistoryPos] || "";
+        }
+    } else if(e.key === "ArrowDown"){
+        e.preventDefault();
+        if(debugTerminalHistoryPos < debugTerminalHistory.length - 1){
+            debugTerminalHistoryPos++;
+            debugTerminalInputEl.value = debugTerminalHistory[debugTerminalHistoryPos] || "";
+        } else {
+            debugTerminalHistoryPos = debugTerminalHistory.length;
+            debugTerminalInputEl.value = "";
+        }
+    }
+});
+debugTerminalInputEl.addEventListener("keyup", e => e.stopPropagation());
+
+addEventListener("keydown", e => {
+    if(e.key === "F7"){
+        e.preventDefault();
+        toggleDebugTerminal();
+    }
+});
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+    
+</script>
+</body>
+</html>
