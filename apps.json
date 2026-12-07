@@ -83,8 +83,12 @@
       "path": "https://snoopy9989.github.io/game",
       "color": "#2f7d4f",
       "files": [
-        "game.html"
-      ]
+        "game.html",
+        "Forest_Ambience.mp3",
+        "icon-192.png",
+        "icon-512.png"
+      ],
+      "icon": "apps/gooblet-forest/icon-192.png"
     },
     {
       "id": "tag-escape",
@@ -93,9 +97,7 @@
       "category": "Games",
       "path": "https://nickyserver.github.io",
       "color": "#d97706",
-      "files": [
-        "index.html"
-      ]
+      "files": []
     },
     {
       "id": "slope2",
@@ -104,11 +106,7 @@
       "category": "Games",
       "path": "https://vavstorage.github.io",
       "color": "#d97706",
-      "files": [
-        "index.html",
-        "gti.html",
-        "slope.html"
-      ]
+      "files": []
     },
     {
       "id": "slow-roads",
@@ -117,9 +115,7 @@
       "category": "Games",
       "path": "https://slowroads.io",
       "color": "#d97706",
-      "files": [
-        "index.html"
-      ]
+      "files": []
     },
     {
       "id": "aegis-protocol",

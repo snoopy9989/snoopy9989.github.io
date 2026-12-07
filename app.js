@@ -31,7 +31,10 @@ function render() {
     (a.name + ' ' + a.description + ' ' + a.category).toLowerCase().includes(term));
   shown.forEach(a => {
     const li = document.createElement('li'); li.className = 'item';
-    const img = document.createElement('img'); img.src = a.path + 'icon-192.png'; img.alt = ''; img.width = 64; img.height = 64;
+    const src = iconFor(a);
+    let img;
+    if (src) { img = document.createElement('img'); img.src = src; img.alt = ''; img.width = 64; img.height = 64; }
+    else { img = document.createElement('div'); img.className = 'tile'; img.textContent = a.name.charAt(0).toUpperCase(); img.style.background = a.color || '#1f6f5c'; }
     const meta = document.createElement('div'); meta.className = 'meta';
     const h = document.createElement('h2'); h.textContent = a.name;
     const p = document.createElement('p'); p.textContent = a.description;
@@ -47,15 +50,16 @@ function render() {
       const inst = document.createElement('install');
       inst.setAttribute('installurl', new URL(a.path, location.href).href);
       if (a.manifestid) inst.setAttribute('manifestid', new URL(a.manifestid, location.href).href);
-      inst.addEventListener('promptaction', () => saveOffline(a, save));
+      if (canCache(a)) inst.addEventListener('promptaction', () => saveOffline(a, save));
       inst.addEventListener('validationstatuschanged', e => {
         if (e.target.invalidReason === 'install_data_invalid') { console.error('Cannot install ' + a.id + ':', e.target.invalidReason); inst.replaceWith(open); open.textContent = 'Open'; }
       });
       open.classList.add('quiet');
-      acts.append(inst, open, save);
+      acts.append(inst, open);
     } else {
-      acts.append(open, save);
+      acts.append(open);
     }
+    if (canCache(a)) acts.append(save);
     li.append(img, meta, acts);
     list.appendChild(li);
   });
@@ -64,6 +68,16 @@ function render() {
   if (!shown.length) empty.textContent = term
     ? 'No apps match "' + term + '". Clear the search to see all ' + apps.length + ' apps.'
     : 'No apps in this category yet.';
+}
+
+// Icon: explicit "icon" wins; otherwise the app folder's icon; apps hosted elsewhere get a letter tile.
+function iconFor(a) {
+  if (a.icon) return a.icon;
+  return /^https?:/i.test(a.path) ? null : a.path + 'icon-192.png';
+}
+// "Save offline" only works for apps on this site that list their files.
+function canCache(a) {
+  return Array.isArray(a.files) && a.files.length > 0 && new URL(a.path, location.href).origin === location.origin;
 }
 
 function setSave(btn, state) {
@@ -76,7 +90,8 @@ async function saveOffline(app, btn) {
   if (!('serviceWorker' in navigator)) { btn.textContent = 'Not supported'; return; }
   setSave(btn, 'busy');
   try {
-    const reg = await navigator.serviceWorker.ready;
+    const reg = await navigator.serviceWorker.getRegistration();
+    if (!reg || !reg.active) throw new Error('worker not active yet');
     reg.active.postMessage({ type: 'cache-app', id: app.id, files: app.files });
   } catch (e) { setSave(btn, 'idle'); }
 }

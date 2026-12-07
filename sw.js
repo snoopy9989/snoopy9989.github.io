@@ -1,6 +1,6 @@
 // Store service worker (scope: whole site).
 // Bump VERSION whenever you change store files so installed copies refresh.
-const VERSION = 'v2';
+const VERSION = 'v3';
 const CACHE = 'store-' + VERSION;
 const SHELL = ['./', './index.html', './style.css', './app.js', './apps.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
@@ -20,10 +20,13 @@ self.addEventListener('activate', e => {
 // Stale-while-revalidate for same-origin GET requests
 self.addEventListener('fetch', e => {
   const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
+  const u = new URL(req.url);
+  // Same-origin files, plus three.js from cdnjs so the game can run offline.
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  if (u.origin !== location.origin && u.hostname !== 'cdnjs.cloudflare.com') return;
   e.respondWith(caches.open(CACHE).then(async cache => {
     const hit = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(res => { if (res.ok) cache.put(req, res.clone()); return res; }).catch(() => hit);
+    const net = fetch(req).then(res => { if (res.status === 200 || res.type === 'opaque') cache.put(req, res.clone()); return res; }).catch(() => hit || Response.error());
     return hit || net;
   }));
 });

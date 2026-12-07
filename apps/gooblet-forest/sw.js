@@ -2,7 +2,7 @@
 // Besides the core files it caches whatever the game loads (music, three.js from a CDN)
 // the first time it is used, so the game keeps working offline afterwards.
 // Bump VERSION whenever you change any file so installed copies update.
-const VERSION = 'v1';
+const VERSION = 'v2';
 const CACHE = 'gooblet-forest-' + VERSION;
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 const OPTIONAL = ['./Forest_Ambience.mp3']; // cached if present; a missing file does not break install
