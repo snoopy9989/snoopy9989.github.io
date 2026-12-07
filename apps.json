@@ -80,14 +80,10 @@
       "name": "Gooblet Forest 3D",
       "description": "3D forest game that works offline.",
       "category": "Games",
-      "path": "apps/gooblet-forest-3d/",
+      "path": "https://snoopy9989.github.io/game",
       "color": "#2f7d4f",
       "files": [
-        "apps/gooblet-forest-3d/",
-        "apps/gooblet-forest-3d/index.html",
-        "apps/gooblet-forest-3d/manifest.webmanifest",
-        "apps/gooblet-forest-3d/icon-192.png",
-        "apps/gooblet-forest-3d/icon-512.png"
+        "game.html"
       ]
     },
     {
@@ -95,14 +91,10 @@
       "name": "TAG ESCAPE",
       "description": "Collect coins, avoid the taggers, and reach the green exit across 100 levels.",
       "category": "Games",
-      "path": "apps/tag-escape/",
+      "path": "https://nickyserver.github.io",
       "color": "#d97706",
       "files": [
-        "apps/tag-escape/",
-        "apps/tag-escape/index.html",
-        "apps/tag-escape/manifest.webmanifest",
-        "apps/tag-escape/icon-192.png",
-        "apps/tag-escape/icon-512.png"
+        "index.html"
       ]
     },
     {
@@ -110,14 +102,12 @@
       "name": "slope2",
       "description": "the og slope 2",
       "category": "Games",
-      "path": "apps/slope2/",
+      "path": "https://vavstorage.github.io",
       "color": "#d97706",
       "files": [
-        "apps/slope2/",
-        "apps/slope2/index.html",
-        "apps/slope2/manifest.webmanifest",
-        "apps/slope2/icon-192.png",
-        "apps/slope2/icon-512.png"
+        "index.html",
+        "gti.html",
+        "slope.html"
       ]
     },
     {
@@ -125,14 +115,10 @@
       "name": "slow roads",
       "description": "the car game pwa",
       "category": "Games",
-      "path": "apps/slow-roads/",
+      "path": "https://slowroads.io",
       "color": "#d97706",
       "files": [
-        "apps/slow-roads/",
-        "apps/slow-roads/index.html",
-        "apps/slow-roads/manifest.webmanifest",
-        "apps/slow-roads/icon-192.png",
-        "apps/slow-roads/icon-512.png"
+        "index.html"
       ]
     },
     {
@@ -140,15 +126,9 @@
       "name": "AEGIS PROTOCOL",
       "description": "3D Tactical FPS featuring Adaptive Beta AI and cross-device multiplayer PvP rooms.",
       "category": "Games",
-      "path": "apps/aegis-protocol/",
+      "path": "https://brogamer654.github.io",
       "color": "#2563eb",
-      "files": [
-        "apps/aegis-protocol/",
-        "apps/aegis-protocol/index.html",
-        "apps/aegis-protocol/manifest.webmanifest",
-        "apps/aegis-protocol/icon-192.png",
-        "apps/aegis-protocol/icon-512.png"
-      ]
+      "files": []
     }
   ]
 }
