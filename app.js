@@ -45,14 +45,18 @@ function render() {
     const save = document.createElement('button'); save.className = 'save'; save.type = 'button';
     setSave(save, savedIds.has(a.id) ? 'done' : 'idle');
     save.onclick = () => saveOffline(a, save);
-    if (HAS_INSTALL) {
-      // The browser draws this button itself. The app's manifest has an id, so installurl is enough.
+    const manifestUrl = manifestFor(a);
+    if (HAS_INSTALL && manifestUrl) {
+      // The browser draws this button itself. It takes the app's manifest URL (the manifest needs an id).
       const inst = document.createElement('install');
-      inst.setAttribute('installurl', new URL(a.path, location.href).href);
+      inst.setAttribute('manifest', manifestUrl);
       if (a.manifestid) inst.setAttribute('manifestid', new URL(a.manifestid, location.href).href);
-      if (canCache(a)) inst.addEventListener('promptaction', () => saveOffline(a, save));
-      inst.addEventListener('validationstatuschanged', e => {
-        if (e.target.invalidReason === 'install_data_invalid') { console.error('Cannot install ' + a.id + ':', e.target.invalidReason); inst.replaceWith(open); open.textContent = 'Open'; }
+      inst.addEventListener('installresult', e => {
+        if (e.result === 'success') { if (canCache(a)) saveOffline(a, save); }
+        else if (e.result === 'invalid-data') {
+          console.error('Cannot install ' + a.id + ': the manifest or manifestid is invalid (' + manifestUrl + ')');
+          open.classList.remove('quiet'); inst.replaceWith(open);
+        }
       });
       open.classList.add('quiet');
       acts.append(inst, open);
@@ -74,6 +78,11 @@ function render() {
 function iconFor(a) {
   if (a.icon) return a.icon;
   return /^https?:/i.test(a.path) ? null : a.path + 'icon-192.png';
+}
+// Manifest URL for the <install> element: explicit "manifest" wins; apps in a folder here use their own manifest.
+function manifestFor(a) {
+  if (a.manifest) return new URL(a.manifest, location.href).href;
+  return /^https?:/i.test(a.path) ? null : new URL(a.path + 'manifest.webmanifest', location.href).href;
 }
 // "Save offline" only works for apps on this site that list their files.
 function canCache(a) {

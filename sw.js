@@ -1,6 +1,6 @@
 // Store service worker (scope: whole site).
 // Bump VERSION whenever you change store files so installed copies refresh.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const CACHE = 'store-' + VERSION;
 const SHELL = ['./', './index.html', './style.css', './app.js', './apps.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 

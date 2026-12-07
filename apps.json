@@ -88,7 +88,8 @@
         "icon-192.png",
         "icon-512.png"
       ],
-      "icon": "apps/gooblet-forest/icon-192.png"
+      "icon": "apps/gooblet-forest/icon-192.png",
+      "manifest": "apps/gooblet-forest/manifest.webmanifest"
     },
     {
       "id": "tag-escape",
