@@ -9,7 +9,7 @@
 @media(prefers-color-scheme:dark){:root{--bg:#131314;--panel:#1e1f20;--text:#e3e3e3;--muted:#9aa0a6;--line:#3c4043;--accent:#a8c7fa;--accent-bg:#0842a0;--hover:#2a2b2d;--danger:#f28b82;--shadow:0 2px 12px rgba(0,0,0,.6)}}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+body{font-family:var(--font,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 input{font:inherit;color:inherit}
 header{display:flex;align-items:center;gap:16px;padding:10px 16px}
@@ -17,10 +17,10 @@ header{display:flex;align-items:center;gap:16px;padding:10px 16px}
 .search{flex:1;max-width:680px;background:var(--hover);border-radius:24px;padding:0 18px;display:flex;align-items:center;gap:10px;height:46px}
 .search input{flex:1;background:none;border:0;outline:0}
 .userbox{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
-.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:600}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--on-accent,var(--bg));display:grid;place-items:center;font-weight:600}
 .btn{padding:8px 16px;border-radius:20px;border:1px solid var(--line)}
 .btn:hover{background:var(--hover)}
-.btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--on-accent,var(--bg));border-color:var(--accent)}
 .main{flex:1;display:flex;min-height:0}
 aside{width:240px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
 .newbtn{display:flex;align-items:center;gap:10px;background:var(--panel);box-shadow:var(--shadow);border-radius:16px;padding:14px 22px;font-weight:500;margin-bottom:12px;width:max-content;position:relative}
@@ -38,11 +38,11 @@ section.content{flex:1;background:var(--panel);border-radius:16px 0 0 0;margin-r
 .sep{color:var(--muted)}
 .files{flex:1;overflow:auto;padding:16px 20px}
 .files h4{margin:14px 0 10px;font-size:13px;color:var(--muted);font-weight:500}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--card-min,190px),1fr));gap:14px}
 .card{border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;position:relative;overflow:hidden;user-select:none}
 .card:hover{background:var(--hover)}
 .card.dragover{outline:2px solid var(--accent);background:var(--accent-bg)}
-.card .thumb{height:110px;display:grid;place-items:center;font-size:44px;background:var(--hover);overflow:hidden}
+.card .thumb{height:calc(var(--card-min,190px)*.58);display:grid;place-items:center;font-size:44px;background:var(--hover);overflow:hidden}
 .card .thumb img{width:100%;height:100%;object-fit:cover}
 .card.folder{display:flex;align-items:center;gap:10px;padding:12px 14px}
 .card.folder .thumb{height:auto;background:none;font-size:22px}
@@ -60,7 +60,7 @@ section.content{flex:1;background:var(--panel);border-radius:16px 0 0 0;margin-r
 .list .card .meta.right{width:110px;text-align:right}
 .empty{text-align:center;color:var(--muted);margin-top:90px}
 .empty .big{font-size:64px}
-.menu{position:fixed;background:var(--panel);border-radius:8px;box-shadow:var(--shadow);padding:6px 0;min-width:180px;z-index:50;border:1px solid var(--line)}
+.menu{position:fixed;background:var(--panel);border-radius:8px;box-shadow:var(--shadow);padding:6px 0;min-width:180px;z-index:150;border:1px solid var(--line)}
 .menu button{display:block;width:100%;text-align:left;padding:9px 18px;font-size:14px}
 .menu button:hover{background:var(--hover)}
 .menu .danger{color:var(--danger)}
@@ -147,6 +147,85 @@ section.content{flex:1;background:var(--panel);border-radius:16px 0 0 0;margin-r
 .chgrp{padding:10px 16px 4px;font-size:12px;color:var(--muted);font-weight:600}
 .chr{display:flex;align-items:center;gap:12px;padding-left:6px}
 .chtxt{min-width:0;flex:1}
+.docEd{position:fixed;inset:0;background:var(--bg);z-index:85;display:none;flex-direction:column}
+.docEd.on{display:flex}
+.dtop{display:flex;align-items:center;gap:12px;padding:8px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dtitlewrap{flex:1;min-width:0}
+.dtitlewrap input{width:100%;font-size:18px;border:1px solid transparent;border-radius:6px;padding:2px 8px;background:none;outline:0}
+.dtitlewrap input:hover:not([readonly]),.dtitlewrap input:focus{border-color:var(--line)}
+.dstatus{font-size:12px;color:var(--muted);padding-left:8px}
+.dtool{display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:6px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
+.dtool button,.colorbtn{min-width:32px;height:32px;border-radius:6px;display:inline-grid;place-items:center;font-size:15px;padding:0 6px}
+.dtool button:hover,.colorbtn:hover{background:var(--hover)}
+.dtool button.on{background:var(--accent-bg)}
+.dtool select{height:32px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);margin:0 3px;font:inherit;font-size:13px}
+.dtool.ro{opacity:.45;pointer-events:none}
+.sepv{width:1px;height:22px;background:var(--line);margin:0 6px}
+.colorbtn{position:relative;cursor:pointer;font-weight:700}
+.colorbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.dscroll{flex:1;overflow:auto;padding:24px 12px;background:var(--hover)}
+.dpage{width:min(var(--doc-w,816px),100%);min-height:1056px;margin:0 auto;background:var(--pg-bg,#fff);color:var(--pg-text,#202124);padding:72px;box-shadow:0 1px 3px rgba(0,0,0,.25);outline:0;font:var(--doc-size,16px)/1.55 var(--doc-font,Arial,sans-serif);word-break:break-word}
+.dpage h1{font-size:2em;margin:.6em 0 .3em}.dpage h2{font-size:1.5em;margin:.6em 0 .3em}.dpage h3{font-size:1.2em;margin:.6em 0 .3em}
+.dpage p{margin:0 0 .6em}
+.dpage table{border-collapse:collapse;width:100%;margin:8px 0}
+.dpage td,.dpage th{border:1px solid #bbb;padding:6px;min-width:40px;vertical-align:top}
+.dpage blockquote{border-left:4px solid #ccc;margin:1em 0;padding-left:14px;color:#555}
+.dpage a{color:#1a0dab}
+.dfoot{display:flex;justify-content:space-between;gap:12px;padding:6px 16px;font-size:12px;color:var(--muted);background:var(--panel);border-top:1px solid var(--line)}
+.shrow{display:flex;align-items:center;gap:10px;padding:6px 0}
+.shrow .shn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.shrow select{border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--text);padding:4px}
+
+/* ---- customization: themes, density, corners, backgrounds ---- */
+:root{--on-accent:#fff}
+@media(prefers-color-scheme:dark){:root{--on-accent:#062e6f}}
+:root[data-theme=light]{--bg:#f8fafd;--panel:#fff;--text:#1f1f1f;--muted:#5f6368;--line:#dadce0;--accent:#0b57d0;--accent-bg:#d3e3fd;--hover:#edf0f6;--danger:#d93025;--on-accent:#fff;--shadow:0 2px 10px rgba(0,0,0,.18)}
+:root[data-theme=dark]{--bg:#131314;--panel:#1e1f20;--text:#e3e3e3;--muted:#9aa0a6;--line:#3c4043;--accent:#a8c7fa;--accent-bg:#0842a0;--hover:#2a2b2d;--danger:#f28b82;--on-accent:#062e6f;--shadow:0 2px 12px rgba(0,0,0,.6)}
+:root[data-theme=midnight]{--bg:#000;--panel:#0a0a0a;--text:#eaeaea;--muted:#8a8a8a;--line:#262626;--accent:#8ab4f8;--accent-bg:#1a2b4a;--hover:#161616;--danger:#f28b82;--on-accent:#041428;--shadow:0 2px 12px rgba(0,0,0,.8)}
+:root[data-theme=sepia]{--bg:#f1e7d0;--panel:#fbf5e6;--text:#3b2f1e;--muted:#7a6a50;--line:#dccfb0;--accent:#9a5b13;--accent-bg:#ecd9b0;--hover:#efe3c6;--danger:#b3261e;--on-accent:#fff;--shadow:0 2px 10px rgba(60,40,10,.2)}
+:root[data-theme=ocean]{--bg:#0b1d2a;--panel:#10283a;--text:#dcebf5;--muted:#8fb0c6;--line:#1f4058;--accent:#4fc3f7;--accent-bg:#14486a;--hover:#173a52;--danger:#ff8a80;--on-accent:#04202f;--shadow:0 2px 12px rgba(0,0,0,.5)}
+:root[data-theme=rose]{--bg:#fff1f4;--panel:#fff;--text:#3a1f27;--muted:#8a6470;--line:#f1ccd5;--accent:#c2185b;--accent-bg:#fbd0de;--hover:#fde4ea;--danger:#b3261e;--on-accent:#fff;--shadow:0 2px 10px rgba(120,20,60,.18)}
+header,.main{zoom:var(--zoom,1)}
+:root[data-bg=glow] body{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 32%,var(--bg)),var(--bg) 65%)}
+:root[data-bg=dusk] body{background:linear-gradient(135deg,color-mix(in srgb,#7c4dff 32%,var(--bg)),color-mix(in srgb,#e040fb 14%,var(--bg)) 55%,var(--bg))}
+:root[data-bg=sunrise] body{background:linear-gradient(135deg,color-mix(in srgb,#ff9800 34%,var(--bg)),color-mix(in srgb,#f44336 16%,var(--bg)) 55%,var(--bg))}
+:root[data-bg=forest] body{background:linear-gradient(135deg,color-mix(in srgb,#2e7d32 36%,var(--bg)),color-mix(in srgb,#00acc1 14%,var(--bg)) 60%,var(--bg))}
+:root[data-bg=slate] body{background:linear-gradient(135deg,color-mix(in srgb,#607d8b 38%,var(--bg)),var(--bg) 65%)}
+[data-density=compact] .nav{padding:5px 14px}
+[data-density=compact] .mitem{padding:7px 14px}
+[data-density=compact] .card .info{padding:6px 10px}
+[data-density=compact] .card.folder{padding:7px 12px}
+[data-density=compact] .files{padding:10px 14px}
+[data-density=compact] .toolbar{padding:6px 16px}
+[data-density=compact] .cm{margin-top:2px;padding:2px 8px}
+[data-density=compact] .newbtn{padding:9px 18px;margin-bottom:6px}
+[data-radius=sharp] .card,[data-radius=sharp] .mbox,[data-radius=sharp] .auth,[data-radius=sharp] .menu,[data-radius=sharp] .uploads,[data-radius=sharp] .newbtn,[data-radius=sharp] section.content,[data-radius=sharp] .dpage,[data-radius=sharp] .toast{border-radius:3px}
+[data-radius=sharp] .btn,[data-radius=sharp] .search,[data-radius=sharp] .nav,[data-radius=sharp] .tab,[data-radius=sharp] .crumb,[data-radius=sharp] .seg button{border-radius:4px}
+[data-radius=round] .card{border-radius:20px}
+[data-radius=round] .mbox,[data-radius=round] .auth{border-radius:26px}
+[data-radius=round] .menu,[data-radius=round] .uploads{border-radius:16px}
+[data-radius=round] .newbtn{border-radius:26px}
+[data-radius=round] section.content{border-radius:30px 0 0 0}
+[data-radius=round] .btn,[data-radius=round] .nav{border-radius:26px}
+.hide-starred .nav[data-sec=starred],.hide-shared .nav[data-sec=shared],.hide-recent .nav[data-sec=recent],.hide-mail .nav[data-sec=mail],.hide-chat .nav[data-sec=chat]{display:none}
+.setbox{width:min(700px,96vw)}
+.setbody{overflow:auto;max-height:60vh;display:flex;flex-direction:column;gap:16px;padding:6px 2px}
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.setrow>label{font-size:14px;min-width:140px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:5px 12px;border:1px solid var(--line);border-radius:16px;font-size:13px}
+.seg button:hover{background:var(--hover)}
+.seg button.on{background:var(--accent);color:var(--on-accent,var(--bg));border-color:var(--accent)}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);padding:0;display:inline-grid;place-items:center;font-size:12px}
+.sw.on{outline:2px solid var(--text);outline-offset:2px}
+.swrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.swrow input[type=color]{width:34px;height:28px;border:0;background:none;padding:0;cursor:pointer}
+.setrow input[type=range]{width:200px}
+.setrow input[type=text]{padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:170px}
+.setrow input[type=checkbox]{width:20px;height:20px;cursor:pointer}
+.setrow .val{font-size:13px;color:var(--muted);min-width:44px;text-align:right}
+#avatar{cursor:pointer;background-size:cover;background-position:center}
+@media(max-width:760px){.dpage{padding:24px;min-height:80vh}}
 @media(max-width:760px){.chat.reading .mlist{display:none}.chat:not(.reading) .cconv{display:none}}
 @media(max-width:760px){.mlist{width:100%}.mread{display:none;padding:16px}.mail.reading .mlist{display:none}.mail.reading .mread{display:block}.mback{display:inline-block}aside{display:none}.logo{min-width:0}.userbox span{display:none}}
 </style>
@@ -156,7 +235,7 @@ section.content{flex:1;background:var(--panel);border-radius:16px 0 0 0;margin-r
 <!-- AUTH -->
 <div class="overlay" id="authOverlay">
   <div class="auth">
-    <h2>☁️ My Drive</h2>
+    <h2 id="authTitle">☁️ My Drive</h2>
     <div class="meta">Sign in to access your files</div>
     <input id="email" type="email" placeholder="Email" autocomplete="email">
     <input id="password" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
@@ -168,9 +247,9 @@ section.content{flex:1;background:var(--panel);border-radius:16px 0 0 0;margin-r
 </div>
 
 <header>
-  <div class="logo">☁️ Drive</div>
+  <div class="logo" id="logoText">☁️ Drive</div>
   <div class="search">🔍<input id="search" placeholder="Search in Drive"></div>
-  <div class="userbox"><span id="userEmail"></span><div class="avatar" id="avatar">?</div><button class="btn" id="signOut">Sign out</button></div>
+  <div class="userbox"><span id="userEmail"></span><button class="btn" id="settingsBtn" title="Settings">⚙️</button><div class="avatar" id="avatar">?</div><button class="btn" id="signOut">Sign out</button></div>
 </header>
 
 <div class="main">
@@ -178,6 +257,7 @@ section.content{flex:1;background:var(--panel);border-radius:16px 0 0 0;margin-r
     <button class="newbtn" id="newBtn">＋ New</button>
     <button class="nav active" data-sec="drive">📁 My Drive</button>
     <button class="nav" data-sec="starred">⭐ Starred</button>
+    <button class="nav" data-sec="shared">👥 Shared with me</button>
     <button class="nav" data-sec="recent">🕘 Recent</button>
     <button class="nav" data-sec="mail">✉️ Mail <span class="badge" id="navBadge"></span></button>
     <button class="nav" data-sec="chat">💬 Chat <span class="badge" id="chatBadge"></span></button>
@@ -243,6 +323,62 @@ section.content{flex:1;background:var(--panel);border-radius:16px 0 0 0;margin-r
     <div class="mf"><button class="btn primary" id="cSend">Send</button></div>
   </div>
 </div>
+<div class="docEd" id="docEd">
+  <div class="dtop">
+    <button class="btn" id="dBack" title="Back to Drive">←</button>
+    <span style="font-size:24px">📝</span>
+    <div class="dtitlewrap"><input id="dTitle" maxlength="200" placeholder="Untitled document"><div class="dstatus" id="dStatus"></div></div>
+    <button class="btn" id="dFile">File ▾</button>
+    <button class="btn primary" id="dShare">👥 Share</button>
+  </div>
+  <div class="dtool" id="dTool">
+    <button data-cmd="undo" title="Undo">↶</button><button data-cmd="redo" title="Redo">↷</button><i class="sepv"></i>
+    <select id="dBlock" title="Text style"><option value="P">Normal text</option><option value="H1">Heading 1</option><option value="H2">Heading 2</option><option value="H3">Heading 3</option><option value="BLOCKQUOTE">Quote</option></select>
+    <select id="dFont" title="Font"><option>Arial</option><option>Georgia</option><option>Times New Roman</option><option>Courier New</option><option>Verdana</option><option>Trebuchet MS</option></select>
+    <select id="dSize" title="Size"><option value="2">Small</option><option value="3" selected>Normal</option><option value="5">Large</option><option value="7">Huge</option></select><i class="sepv"></i>
+    <button data-cmd="bold" title="Bold (Ctrl+B)"><b>B</b></button><button data-cmd="italic" title="Italic (Ctrl+I)"><i>I</i></button><button data-cmd="underline" title="Underline (Ctrl+U)"><u>U</u></button><button data-cmd="strikeThrough" title="Strikethrough"><s>S</s></button>
+    <label class="colorbtn" title="Text color">A<input type="color" id="dColor" value="#d93025"></label>
+    <label class="colorbtn" title="Highlight color">🖍<input type="color" id="dHl" value="#ffeb3b"></label><i class="sepv"></i>
+    <button data-cmd="justifyLeft" title="Align left">⬅</button><button data-cmd="justifyCenter" title="Center">↔</button><button data-cmd="justifyRight" title="Align right">➡</button><button data-cmd="justifyFull" title="Justify">☰</button><i class="sepv"></i>
+    <button data-cmd="insertUnorderedList" title="Bulleted list">•≡</button><button data-cmd="insertOrderedList" title="Numbered list">1.</button><button data-cmd="outdent" title="Decrease indent">⇤</button><button data-cmd="indent" title="Increase indent">⇥</button><i class="sepv"></i>
+    <button id="dLink" title="Insert link">🔗</button><button id="dTable" title="Insert table">▦</button><button id="dHr" title="Horizontal line">―</button><button data-cmd="removeFormat" title="Clear formatting">Tx</button>
+  </div>
+  <div class="dscroll"><div class="dpage" id="dPage" contenteditable="false" spellcheck="true"></div></div>
+  <div class="dfoot"><span id="dWords"></span><span id="dEdited"></span></div>
+</div>
+<div class="modal" id="shareModal">
+  <div class="mbox">
+    <div class="mh"><b>Share document</b><button id="shClose">✕</button></div>
+    <div style="display:flex;gap:8px"><input id="shEmail" placeholder="Add people by email" style="flex:1"><select id="shRole" style="border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);padding:0 8px"><option value="edit">Editor</option><option value="view">Viewer</option></select><button class="btn primary" id="shAdd">Add</button></div>
+    <div class="err" id="shErr"></div>
+    <div id="shList"></div>
+  </div>
+</div>
+<div class="modal" id="profModal">
+  <div class="mbox" style="width:min(420px,94vw)">
+    <div class="mh"><b>Profile picture</b><button id="pClose">✕</button></div>
+    <div style="display:grid;place-items:center;gap:10px">
+      <canvas id="pCanvas" width="256" height="256" style="width:200px;height:200px;border-radius:50%;background:var(--hover);touch-action:none;cursor:grab"></canvas>
+      <input type="range" id="pZoom" min="100" max="300" value="100" style="width:200px" disabled title="Zoom">
+      <div class="meta">Choose a photo, then drag to reposition and use the slider to zoom</div>
+    </div>
+    <div class="err" id="pErr"></div>
+    <div class="mf" style="gap:8px;justify-content:space-between;flex-wrap:wrap">
+      <button class="btn" id="pRemove">Remove photo</button>
+      <span style="display:flex;gap:8px"><button class="btn" id="pChoose">Choose photo…</button><button class="btn primary" id="pSave" disabled>Save</button></span>
+    </div>
+    <div class="meta">Signed in as <span id="pEmail"></span>. People who chat, mail or share with you will see this picture.</div>
+  </div>
+</div>
+<input type="file" id="pFile" accept="image/*" hidden>
+<div class="modal" id="setModal">
+  <div class="mbox setbox">
+    <div class="mh"><b>⚙️ Settings</b><button id="setClose">✕</button></div>
+    <div class="tabs" id="setTabs"></div>
+    <div class="setbody" id="setBody"></div>
+  </div>
+</div>
+<input type="file" id="setFile" accept=".json,application/json" hidden>
 <div class="modal" id="chatModal">
   <div class="mbox">
     <div class="mh"><b id="nTitle">New chat</b><button id="nClose">✕</button></div>
@@ -284,6 +420,7 @@ function fmtSize(b){if(!b)return'0 B';const u=['B','KB','MB','GB','TB'];const i=
 function fmtDate(t){return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
 function iconFor(it){
   if(it.type==='folder')return'📁';
+  if(it.type==='doc')return'📝';
   const m=it.mime||'',n=(it.name||'').toLowerCase();
   if(m.startsWith('image/'))return'🖼️';
   if(m.startsWith('video/'))return'🎬';
@@ -312,23 +449,27 @@ auth.onAuthStateChanged(u => {
   if(dbListener){db.ref(base).off('value',dbListener);dbListener=null}
   stopMail();
   stopChat();
+  stopDocs();
   user = u;
   if(!u){$('#authOverlay').classList.remove('hidden');items={};return}
   $('#authOverlay').classList.add('hidden');
   $('#authErr').textContent='';
   $('#userEmail').textContent = u.email || u.displayName || '';
   $('#avatar').textContent = (u.email||u.displayName||'?')[0].toUpperCase();
+  paintHeaderAvatar();
   base = 'users/'+u.uid+'/items'; blobs = 'users/'+u.uid+'/blobs';
   cwd='root'; section='drive';
   if(u.email) db.ref('emailIndex/'+encEmail(u.email)).set(u.uid).catch(()=>{});
   startMail();
   startChat();
+  startDocs();
+  loadCloudSettings();
   dbListener = db.ref(base).on('value', snap => { items = snap.val() || {}; render(); }, err => toast('Database error: '+err.message));
 });
 
 /* ---------- render ---------- */
 function crumbsHTML(){
-  if(section!=='drive'||query) return `<span class="crumb">${query?'Search results':section==='starred'?'Starred':'Recent'}</span>`;
+  if(section!=='drive'||query) return `<span class="crumb">${query?'Search results':section==='starred'?'Starred':section==='shared'?'Shared with me':'Recent'}</span>`;
   const chain=[];let cur=cwd;
   while(cur&&cur!=='root'&&items[cur]){chain.unshift(cur);cur=items[cur].parent}
   let h=`<button class="crumb" data-drop="root" data-go="root">My Drive</button>`;
@@ -339,7 +480,7 @@ function card(it){
   const thumb = it.type==='file' && (it.mime||'').startsWith('image/') && urlCache[it.id] ? `<img src="${urlCache[it.id]}" alt="">` : iconFor(it);
   const star = it.starred?'⭐ ':'';
   if(it.type==='folder') return `<div class="card folder" draggable="true" data-id="${it.id}" data-drop="${it.id}"><div class="thumb">${iconFor(it)}</div><div class="info"><div class="name">${star}${esc(it.name)}</div></div><button class="dots" data-menu="${it.id}">⋮</button></div>`;
-  return `<div class="card" draggable="true" data-id="${it.id}"><div class="thumb">${thumb}</div><div class="info"><div class="name" title="${esc(it.name)}">${star}${esc(it.name)}</div><span class="meta right">${fmtSize(it.size)}</span><button class="dots" data-menu="${it.id}">⋮</button></div></div>`;
+  return `<div class="card" draggable="true" data-id="${it.id}"><div class="thumb">${thumb}</div><div class="info"><div class="name" title="${esc(it.name)}">${star}${esc(it.name)}</div><span class="meta right">${it.type==='doc'?(it.shared?esc(nameOf(it.ownerEmail)):'Doc'):fmtSize(it.size)}</span><button class="dots" data-menu="${it.id}">⋮</button></div></div>`;
 }
 function updateMeter(){
   const used=Object.values(items).reduce((s,i)=>s+(i.size||0),0);
@@ -358,11 +499,12 @@ function render(){
   let list = Object.entries(items).map(([id,v])=>({id,...v}));
   if(query){const q=query.toLowerCase();list=list.filter(i=>i.name.toLowerCase().includes(q))}
   else if(section==='starred') list=list.filter(i=>i.starred);
-  else if(section==='recent') list=list.filter(i=>i.type==='file').sort((a,b)=>b.created-a.created).slice(0,40);
+  else if(section==='recent') list=list.filter(i=>i.type!=='folder').sort((a,b)=>b.created-a.created).slice(0,40);
+  else if(section==='shared') list=Object.values(sharedItems);
   else list=list.filter(i=>i.parent===cwd);
-  const folders=list.filter(i=>i.type==='folder').sort((a,b)=>a.name.localeCompare(b.name));
-  const files=list.filter(i=>i.type==='file');
-  if(section!=='recent') files.sort((a,b)=>a.name.localeCompare(b.name));
+  const folders=list.filter(i=>i.type==='folder').sort(folderCmp());
+  const files=list.filter(i=>i.type!=='folder');
+  if(section!=='recent') files.sort(sortCmp());
   const box=$('#files');
   box.className='files '+(view==='list'?'list':'');
   if(!folders.length&&!files.length){
@@ -377,6 +519,7 @@ function render(){
   loadThumbs();
 }
 function loadThumbs(){
+  if(!settings.thumbs)return;
   document.querySelectorAll('.card[data-id]').forEach(c=>{
     const id=c.dataset.id,it=items[id];
     if(it&&it.type==='file'&&(it.mime||'').startsWith('image/')&&it.size<=1.5*1024*1024&&!urlCache[id]&&!thumbBusy[id]){
@@ -391,7 +534,7 @@ document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
   section=b.dataset.sec;query='';$('#search').value='';cwd='root';render();
 });
 $('#search').oninput=e=>{query=e.target.value.trim();render()};
-$('#viewToggle').onclick=()=>{view=view==='grid'?'list':'grid';render()};
+$('#viewToggle').onclick=()=>{view=view==='grid'?'list':'grid';settings.view=view;saveSettings();render()};
 $('#crumbs').onclick=e=>{const b=e.target.closest('[data-go]');if(b){cwd=b.dataset.go;render()}};
 
 $('#files').addEventListener('click',e=>{
@@ -405,7 +548,8 @@ $('#files').addEventListener('contextmenu',e=>{
   if(c){e.preventDefault();openMenu(c.dataset.id,e.clientX,e.clientY)}
 });
 function openItem(id){
-  const it=items[id];if(!it)return;
+  const it=items[id]||sharedItems[id];if(!it)return;
+  if(it.type==='doc'){openDoc(id);return}
   if(it.type==='folder'){
     if(section!=='drive'||query){section='drive';query='';$('#search').value='';document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.sec==='drive'))}
     cwd=id;render();
@@ -418,14 +562,15 @@ function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}}
 document.addEventListener('click',closeMenu);
 function openMenu(id,x,y,custom){
   closeMenu();
-  const it=items[id];
-  const opts=custom||[
+  const it=items[id]||sharedItems[id];
+  const opts=custom||(it&&it.shared?[['Open',()=>openItem(id)],['Remove from Shared with me',()=>leaveShared(id)]]:[
     ['Open',()=>openItem(id)],
-    ...(it.type==='file'?[['Download',()=>download(id)]]:[]),
+    ...(it.type==='doc'?[['Share',()=>openShare(id)]]:[]),
+    ...((it.type==='file'||it.type==='doc')?[['Download',()=>download(id)]]:[]),
     [it.starred?'Remove star':'Add star',()=>db.ref(base+'/'+id).update({starred:!it.starred})],
     ['Rename',()=>rename(id)],
     ['Delete',()=>remove(id),'danger']
-  ];
+  ]);
   menuEl=document.createElement('div');menuEl.className='menu';
   opts.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=ev=>{ev.stopPropagation();closeMenu();fn()};menuEl.appendChild(b)});
   document.body.appendChild(menuEl);
@@ -436,7 +581,7 @@ function openMenu(id,x,y,custom){
 $('#newBtn').onclick=e=>{
   e.stopPropagation();
   const r=e.currentTarget.getBoundingClientRect();
-  openMenu(null,r.left,r.bottom+4,[['📁  New folder',newFolder],['⬆️  Upload files',()=>$('#filePicker').click()],['✉️  New message',()=>openCompose()]]);
+  openMenu(null,r.left,r.bottom+4,[['📁  New folder',newFolder],['⬆️  Upload files',()=>$('#filePicker').click()],['✉️  New message',()=>openCompose()],['📝  New document',()=>newDoc()]]);
 };
 
 /* ---------- actions ---------- */
@@ -449,7 +594,10 @@ function newFolder(){
 }
 function rename(id){
   const it=items[id];const name=prompt('Rename',it.name);
-  if(name&&name.trim()&&name.trim()!==it.name) db.ref(base+'/'+id).update({name:name.trim()});
+  if(name&&name.trim()&&name.trim()!==it.name){
+    db.ref(base+'/'+id).update({name:name.trim()});
+    if(it.type==='doc')db.ref('docMeta/'+id).update({title:name.trim().slice(0,200)});
+  }
 }
 async function remove(id){
   const it=items[id];
@@ -461,6 +609,16 @@ async function remove(id){
     upd['items/'+i.id]=null;
     if(i.type==='file'){upd['blobs/'+i.id]=null;if(urlCache[i.id]){URL.revokeObjectURL(urlCache[i.id]);delete urlCache[i.id]}}
   });
+  const docIds=all.filter(i=>i.type==='doc').map(i=>i.id);
+  if(docIds.length){
+    const rootUpd={};
+    for(const d of docIds){
+      rootUpd['docMeta/'+d]=null;rootUpd['docBody/'+d]=null;
+      const ms=await db.ref('docMeta/'+d+'/members').once('value');
+      Object.keys(ms.val()||{}).forEach(u=>rootUpd['sharedDocs/'+u+'/'+d]=null);
+    }
+    await db.ref().update(rootUpd);
+  }
   await db.ref('users/'+user.uid).update(upd);
   toast('Deleted');
 }
@@ -480,7 +638,9 @@ async function getUrl(id){
   return urlCache[id]=URL.createObjectURL(new Blob(parts,{type:it.mime||'application/octet-stream'}));
 }
 async function download(id){
-  const it=items[id];toast('Preparing download…');
+  const it=items[id];
+  if(it.type==='doc')return exportDocById(id);
+  toast('Preparing download…');
   try{
     const url=await getUrl(id);
     const a=document.createElement('a');a.href=url;a.download=it.name;
@@ -578,7 +738,7 @@ async function preview(id){
 function closeViewer(){$('#viewer').classList.remove('on');$('#vBody').innerHTML='';viewing=null}
 $('#vClose').onclick=closeViewer;
 $('#vDownload').onclick=()=>viewing&&download(viewing);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeCompose();closeNewChat()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeCompose();closeNewChat();closeShare();closeSettings();closeProfile()}});
 
 /* ---------- mail ---------- */
 const encEmail=e=>e.trim().toLowerCase().replace(/[.$#\[\]\/]/g,c=>({'.':',','$':'%24','#':'%23','[':'%5B',']':'%5D','/':'%2F'}[c]));
@@ -589,7 +749,7 @@ function startMail(){
   const ib=db.ref('mail/'+user.uid+'/inbox'), sb=db.ref('mail/'+user.uid+'/sent');
   const l1=ib.on('value',snap=>{
     const next=snap.val()||{};
-    if(inboxLoaded) for(const [id,m] of Object.entries(next)) if(!inbox[id]&&!m.read) toast('✉️ New mail from '+m.from);
+    if(inboxLoaded) for(const [id,m] of Object.entries(next)) if(!inbox[id]&&!m.read) notify('✉️ New mail from '+m.from);
     inbox=next;inboxLoaded=true;updateBadge();
     if(section==='mail')renderMail();
   },err=>toast('Mail error: '+err.message));
@@ -610,12 +770,12 @@ function renderMail(){
   const src=mailBox==='inbox'?inbox:sent;
   let list=Object.entries(src).map(([id,m])=>({id,...m})).sort((a,b)=>b.ts-a.ts);
   if(query){const q=query.toLowerCase();list=list.filter(m=>((m.subject||'')+(m.body||'')+(m.from||'')+(m.to||'')).toLowerCase().includes(q))}
-  $('#mailItems').innerHTML=list.length?list.map(m=>`<div class="mitem ${m.id===openMsg?'sel':''} ${mailBox==='inbox'&&!m.read?'unread':''}" data-id="${m.id}"><div class="mfrom">${esc(mailBox==='inbox'?m.from:'To: '+m.to)}</div><div class="mdate">${fmtDate(m.ts)}</div><div class="msub">${esc(m.subject||'(no subject)')}</div><div class="mprev">${esc((m.body||'').trim().slice(0,80))}</div></div>`).join(''):`<div class="empty" style="margin-top:50px"><div class="big">📭</div><p>${query?'No results found':mailBox==='inbox'?'Your inbox is empty':'No sent messages'}</p></div>`;
+  $('#mailItems').innerHTML=list.length?list.map(m=>`<div class="mitem ${m.id===openMsg?'sel':''} ${mailBox==='inbox'&&!m.read?'unread':''}" data-id="${m.id}"><div class="chr">${avatar(mailBox==='inbox'?m.from:(m.to||'').split(',')[0],36)}<div class="chtxt"><div class="mfrom">${esc(mailBox==='inbox'?m.from:'To: '+m.to)}</div><div class="msub">${esc(m.subject||'(no subject)')}</div><div class="mprev">${esc((m.body||'').trim().slice(0,80))}</div></div></div><div class="mdate">${fmtDate(m.ts)}</div></div>`).join(''):`<div class="empty" style="margin-top:50px"><div class="big">📭</div><p>${query?'No results found':mailBox==='inbox'?'Your inbox is empty':'No sent messages'}</p></div>`;
   const m=openMsg&&src[openMsg];
   const r=$('#mailRead');
   $('#mailPanel').classList.toggle('reading',!!m);
   if(!m){openMsg=null;r.innerHTML='<div class="empty"><div class="big">✉️</div><p>Select a message to read</p></div>';return}
-  r.innerHTML=`<div class="racts"><button class="btn mback" data-act="back">← Back</button>${mailBox==='inbox'?'<button class="btn" data-act="reply">↩ Reply</button>':''}<button class="btn" data-act="del">🗑 Delete</button></div><h2>${esc(m.subject||'(no subject)')}</h2><div class="rmeta">From: ${esc(m.from)}<br>To: ${esc(m.to||user.email)}<br>${new Date(m.ts).toLocaleString()}</div><div class="rbody">${esc(m.body||'')}</div>`;
+  r.innerHTML=`<div class="racts"><button class="btn mback" data-act="back">← Back</button>${mailBox==='inbox'?'<button class="btn" data-act="reply">↩ Reply</button>':''}<button class="btn" data-act="del">🗑 Delete</button></div><h2>${esc(m.subject||'(no subject)')}</h2><div class="rmeta" style="display:flex;gap:12px;align-items:center">${avatar(m.from,44)}<div>From: ${esc(m.from)}<br>To: ${esc(m.to||user.email)}<br>${new Date(m.ts).toLocaleString()}</div></div><div class="rbody">${esc(m.body||'')}</div>`;
 }
 document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{mailBox=t.dataset.box;openMsg=null;renderMail()});
 $('#mailItems').onclick=e=>{
@@ -676,7 +836,11 @@ const REACTIONS=['👍','❤️','😂','😮','🎉','🙏'];
 let chats={}, userChats={}, chatRefs={}, activeChat=null, chatMsgs={}, msgQuery=null, msgListener=null, ucRef=null, ucListener=null, lastRendered=null, newChatType='dm';
 const nameOf=e=>(e||'').split('@')[0];
 const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
-const avatar=(email,size=36)=>`<div class="av" style="width:${size}px;height:${size}px;background:hsl(${hue(email)} 55% 42%)">${esc((email||'?')[0].toUpperCase())}</div>`;
+const avatar=(email,size=36)=>{
+  const p=photoFor(email),sz=`width:${size}px;height:${size}px;`;
+  if(p)return `<div class="av" style="${sz}background-image:url('${p}');background-size:cover;background-position:center"></div>`;
+  return `<div class="av" style="${sz}background:hsl(${hue(email)} 55% 42%)">${esc((email||'?')[0].toUpperCase())}</div>`;
+};
 const spaceAvatar=(size=36)=>`<div class="av sp" style="width:${size}px;height:${size}px;background:var(--accent-bg);color:var(--accent)">#</div>`;
 const linkify=t=>t.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
 const parseEmails=str=>[...new Set(str.split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))];
@@ -719,7 +883,7 @@ function startChat(){
         else{
           chats[id]=m;
           if(prev&&m.lastTs&&m.lastTs!==prev.lastTs&&m.lastFromUid!==user.uid&&!(section==='chat'&&activeChat===id))
-            toast('💬 '+nameOf(m.lastFrom)+(m.type==='space'?' in '+chatTitle(m):'')+': '+(m.lastText||'').slice(0,40));
+            notify('💬 '+nameOf(m.lastFrom)+(m.type==='space'?' in '+chatTitle(m):'')+': '+(m.lastText||'').slice(0,40));
         }
         updateChatBadge();
         if(section==='chat')renderChat();
@@ -790,6 +954,7 @@ function closeChat(){detachMsgs();activeChat=null;if(section==='chat')renderChat
 function renderMsgs(){
   if(!activeChat)return;
   const box=$('#chMsgs');
+  const prevTop=box.scrollTop;
   const atBottom=lastRendered!==activeChat||box.scrollHeight-box.scrollTop-box.clientHeight<100;
   let html='',prev=null,prevDay='';
   Object.entries(chatMsgs).forEach(([id,m])=>{
@@ -807,7 +972,7 @@ function renderMsgs(){
     prev={uid:m.uid,ts:m.ts};
   });
   box.innerHTML=html||'<div class="cempty">No messages yet. Say hi 👋</div>';
-  if(atBottom)box.scrollTop=box.scrollHeight;
+  if(atBottom)box.scrollTop=box.scrollHeight;else box.scrollTop=prevTop;
   lastRendered=activeChat;
 }
 function toggleRx(mid,em){
@@ -838,7 +1003,7 @@ async function sendChat(){
   }catch(e){toast('Send failed: '+e.message);ta.value=text}
 }
 $('#chSend').onclick=sendChat;
-$('#chInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+$('#chInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&(settings.enterSends?!e.shiftKey:(e.ctrlKey||e.metaKey))){e.preventDefault();sendChat()}});
 $('#chInput').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'});
 $('#chatItems').onclick=e=>{const r=e.target.closest('.chrow');if(r)openChat(r.dataset.id)};
 $('#chBack').onclick=closeChat;
@@ -911,6 +1076,602 @@ $('#chMenuBtn').onclick=e=>{
   ]);
 };
 
+/* ---------- documents (Google Docs style) ---------- */
+const SID=Math.random().toString(36).slice(2);
+let sharedItems={}, sharedRefs={}, sharedRoles={}, sRef=null, sListener=null, curDoc=null, savedRange=null, shareId=null, shareRef=null, shareL=null;
+const dPage=$('#dPage');
+
+/* sanitizer: whitelist tags/attributes so shared documents can't run scripts */
+const ALLOWED_TAGS=new Set(['P','DIV','BR','SPAN','B','STRONG','I','EM','U','S','STRIKE','DEL','H1','H2','H3','H4','H5','H6','UL','OL','LI','A','BLOCKQUOTE','HR','TABLE','THEAD','TBODY','TR','TD','TH','FONT','SUB','SUP','PRE','CODE','COLGROUP','COL']);
+const DROP_TAGS=/^(SCRIPT|STYLE|IFRAME|OBJECT|EMBED|LINK|META|FORM|INPUT|BUTTON|TEXTAREA|SELECT|SVG|MATH|BASE|IMG|VIDEO|AUDIO|NOSCRIPT|TEMPLATE|CANVAS)$/;
+function sanitize(html){
+  const doc=new DOMParser().parseFromString('<body>'+html+'</body>','text/html');
+  const clean=n=>{
+    [...n.childNodes].forEach(c=>{
+      if(c.nodeType===3)return;
+      if(c.nodeType!==1){c.remove();return}
+      const tag=c.tagName;
+      if(DROP_TAGS.test(tag)){c.remove();return}
+      clean(c);
+      if(!ALLOWED_TAGS.has(tag)){c.replaceWith(...c.childNodes);return}
+      [...c.attributes].forEach(a=>{
+        const nm=a.name.toLowerCase(),v=a.value;
+        if(nm==='style'){if(/url\s*\(|expression|@import|javascript:|position\s*:|behavior/i.test(v))c.removeAttribute(a.name)}
+        else if(nm==='href'&&tag==='A'){if(!/^(https?:|mailto:)/i.test(v.trim()))c.removeAttribute(a.name)}
+        else if(!['color','face','size','colspan','rowspan'].includes(nm))c.removeAttribute(a.name);
+      });
+      if(tag==='A'){c.setAttribute('target','_blank');c.setAttribute('rel','noopener noreferrer')}
+    });
+  };
+  clean(doc.body);
+  return doc.body.innerHTML;
+}
+
+/* caret helpers so remote updates don't jump your cursor */
+function getCaret(){
+  const sel=getSelection();if(!sel.rangeCount||!dPage.contains(sel.anchorNode))return null;
+  const r=sel.getRangeAt(0),pre=r.cloneRange();
+  pre.selectNodeContents(dPage);pre.setEnd(r.startContainer,r.startOffset);const s=pre.toString().length;
+  pre.setEnd(r.endContainer,r.endOffset);return {s,e:pre.toString().length};
+}
+function setCaret(start,end){
+  const w=document.createTreeWalker(dPage,NodeFilter.SHOW_TEXT);
+  let pos=0,sN=null,sO=0,eN=null,eO=0,n;
+  while((n=w.nextNode())){
+    const len=n.nodeValue.length;
+    if(!sN&&start<=pos+len){sN=n;sO=start-pos}
+    if(!eN&&end<=pos+len){eN=n;eO=end-pos;break}
+    pos+=len;
+  }
+  const r=document.createRange();
+  if(sN&&eN){r.setStart(sN,sO);r.setEnd(eN,eO)}else{r.selectNodeContents(dPage);r.collapse(false)}
+  const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+}
+
+/* create / open / close */
+async function newDoc(){
+  const parent=section==='drive'?cwd:'root',title='Untitled document';
+  const id=db.ref(base).push().key;
+  try{
+    await db.ref('docMeta/'+id).set({owner:user.uid,ownerEmail:user.email,title,created:TS});
+    await db.ref('docBody/'+id).set({html:'<p><br></p>',updated:TS,by:user.uid,byEmail:user.email,sid:SID});
+    await db.ref(base+'/'+id).set({name:title,type:'doc',parent,created:Date.now(),size:0});
+    openDoc(id);
+  }catch(e){toast('Could not create document: '+e.message)}
+}
+function openDoc(id){
+  if(curDoc)closeDoc(true);
+  const d=curDoc={id,meta:null,role:null,dirty:false,saveT:null,titleT:null,loaded:false};
+  $('#docEd').classList.add('on');
+  $('#dTitle').value='';$('#dStatus').textContent='Loading…';$('#dEdited').textContent='';$('#dWords').textContent='';
+  dPage.innerHTML='';dPage.contentEditable='false';
+  d.metaRef=db.ref('docMeta/'+id);
+  d.metaL=d.metaRef.on('value',s=>{
+    if(curDoc!==d)return;
+    const m=s.val();
+    if(!m){toast('This document no longer exists');closeDoc(true);return}
+    d.meta=m;
+    d.role=m.owner===user.uid?'owner':(((m.members||{})[user.uid]||{}).role||'view');
+    if(document.activeElement!==$('#dTitle'))$('#dTitle').value=m.title||'';
+    const canEdit=d.role!=='view';
+    dPage.contentEditable=d.loaded&&canEdit?'true':'false';
+    $('#dTool').classList.toggle('ro',!canEdit);
+    $('#dTitle').readOnly=d.role!=='owner';
+    $('#dShare').style.display=d.role==='owner'?'':'none';
+    if(!canEdit)$('#dStatus').textContent='View only';
+  },err=>{toast('Cannot open document: '+err.message);closeDoc(true)});
+  d.bodyRef=db.ref('docBody/'+id);
+  d.bodyL=d.bodyRef.on('value',s=>{
+    if(curDoc!==d)return;
+    const b=s.val()||{html:''};
+    if(!d.loaded){
+      d.loaded=true;
+      dPage.innerHTML=sanitize(b.html||'<p><br></p>');
+      dPage.contentEditable=d.role&&d.role!=='view'?'true':'false';
+      $('#dStatus').textContent=d.role==='view'?'View only':'All changes saved';
+      if(d.role!=='view')dPage.focus();
+    }else if(b.sid!==SID&&!d.dirty){
+      const c=document.activeElement===dPage?getCaret():null;
+      dPage.innerHTML=sanitize(b.html||'');
+      if(c)setCaret(c.s,c.e);
+    }
+    if(b.updated)$('#dEdited').textContent='Last edited '+new Date(b.updated).toLocaleString()+(b.byEmail&&b.sid!==SID?' by '+nameOf(b.byEmail):'');
+    updateWords();
+  },err=>{toast('Cannot load document: '+err.message);closeDoc(true)});
+}
+async function closeDoc(force){
+  const d=curDoc;if(!d)return;
+  if(!force)await saveNow();
+  clearTimeout(d.saveT);clearTimeout(d.titleT);
+  d.metaRef.off('value',d.metaL);d.bodyRef.off('value',d.bodyL);
+  if(curDoc===d)curDoc=null;
+  $('#docEd').classList.remove('on');
+}
+$('#dBack').onclick=()=>closeDoc();
+
+/* autosave */
+function updateWords(){
+  const t=dPage.innerText.trim();
+  $('#dWords').textContent=(t?t.split(/\s+/).length:0)+' words · '+t.length+' characters';
+}
+function scheduleSave(){
+  const d=curDoc;if(!d||!d.loaded||d.role==='view')return;
+  d.dirty=true;$('#dStatus').textContent='Saving…';
+  clearTimeout(d.saveT);d.saveT=setTimeout(saveNow,800);
+}
+async function saveNow(){
+  const d=curDoc;if(!d||!d.dirty)return;
+  clearTimeout(d.saveT);
+  const html=dPage.innerHTML||'<p><br></p>';
+  if(html.length>900000){$('#dStatus').textContent='Too large to save';toast('Document is too large to save (limit about 900 KB)');return}
+  try{
+    await d.bodyRef.set({html,updated:TS,by:user.uid,byEmail:user.email,sid:SID});
+    if(curDoc===d&&(dPage.innerHTML||'<p><br></p>')===html){d.dirty=false;$('#dStatus').textContent='All changes saved'}
+  }catch(e){$('#dStatus').textContent='Save failed';toast('Save failed: '+e.message)}
+}
+dPage.addEventListener('input',()=>{scheduleSave();updateWords()});
+dPage.addEventListener('paste',e=>{
+  e.preventDefault();
+  const html=e.clipboardData.getData('text/html'),txt=e.clipboardData.getData('text/plain');
+  if(html)document.execCommand('insertHTML',false,sanitize(html));else document.execCommand('insertText',false,txt);
+});
+document.addEventListener('keydown',e=>{
+  if(curDoc&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveNow()}
+});
+window.addEventListener('beforeunload',e=>{if(curDoc&&curDoc.dirty){e.preventDefault();e.returnValue=''}});
+$('#dTitle').addEventListener('input',()=>{
+  const d=curDoc;if(!d||d.role!=='owner')return;
+  clearTimeout(d.titleT);
+  d.titleT=setTimeout(()=>{
+    const t=$('#dTitle').value.trim().slice(0,200)||'Untitled document';
+    db.ref('docMeta/'+d.id).update({title:t});
+    db.ref(base+'/'+d.id).update({name:t});
+  },500);
+});
+
+/* toolbar */
+document.addEventListener('selectionchange',()=>{
+  const sel=getSelection();
+  if(sel.rangeCount&&dPage.contains(sel.anchorNode)){savedRange=sel.getRangeAt(0).cloneRange();updateToolbarState()}
+});
+function updateToolbarState(){
+  document.querySelectorAll('#dTool [data-cmd]').forEach(b=>{
+    let on=false;try{on=document.queryCommandState(b.dataset.cmd)}catch{}
+    b.classList.toggle('on',on&&!['undo','redo','removeFormat','indent','outdent'].includes(b.dataset.cmd));
+  });
+}
+function exec(cmd,val){
+  if(!curDoc||curDoc.role==='view')return;
+  dPage.focus();
+  if(savedRange){const sel=getSelection();sel.removeAllRanges();sel.addRange(savedRange)}
+  document.execCommand('styleWithCSS',false,cmd==='foreColor'||cmd==='hiliteColor');
+  document.execCommand(cmd,false,val);
+  scheduleSave();updateWords();
+}
+$('#dTool').addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault()});
+$('#dTool').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cmd)return exec(b.dataset.cmd);
+  if(b.id==='dLink'){
+    let u=prompt('Link URL','https://');if(!u)return;
+    if(!/^(https?:|mailto:)/i.test(u))u='https://'+u;
+    exec('createLink',u);
+  }
+  if(b.id==='dTable'){
+    const m=(prompt('Table size (rows x columns)','3x3')||'').match(/(\d+)\s*[x×,]\s*(\d+)/i);if(!m)return;
+    const r=Math.min(+m[1],30),c=Math.min(+m[2],10);
+    exec('insertHTML','<table><tbody>'+('<tr>'+'<td><br></td>'.repeat(c)+'</tr>').repeat(r)+'</tbody></table><p><br></p>');
+  }
+  if(b.id==='dHr')exec('insertHorizontalRule');
+});
+$('#dBlock').onchange=e=>exec('formatBlock','<'+e.target.value+'>');
+$('#dFont').onchange=e=>exec('fontName',e.target.value);
+$('#dSize').onchange=e=>exec('fontSize',e.target.value);
+$('#dColor').oninput=e=>exec('foreColor',e.target.value);
+$('#dHl').oninput=e=>exec('hiliteColor',e.target.value);
+
+/* export / print */
+const docHtmlWrapped=(title,html)=>'<!DOCTYPE html><html><head><meta charset="utf-8"><title>'+esc(title)+'</title><style>body{font:16px/1.55 Arial,sans-serif;max-width:816px;margin:40px auto;padding:0 24px;color:#202124}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:6px}blockquote{border-left:4px solid #ccc;margin-left:0;padding-left:14px;color:#555}</style></head><body>'+html+'</body></html>';
+function saveBlob(name,text,type){
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+const safeName=n=>(n||'document').replace(/[\\/:*?"<>|]/g,'_');
+async function exportDocById(id){
+  const it=items[id];
+  try{
+    const s=await db.ref('docBody/'+id).once('value');
+    saveBlob(safeName(it.name)+'.html',docHtmlWrapped(it.name,sanitize((s.val()||{}).html||'')),'text/html');
+  }catch(e){toast('Download failed: '+e.message)}
+}
+function printDoc(){
+  const f=document.createElement('iframe');
+  f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';
+  document.body.appendChild(f);
+  f.contentDocument.open();f.contentDocument.write(docHtmlWrapped($('#dTitle').value,dPage.innerHTML));f.contentDocument.close();
+  setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),3000)},300);
+}
+$('#dFile').onclick=e=>{
+  e.stopPropagation();
+  const d=curDoc;if(!d)return;
+  const r=e.currentTarget.getBoundingClientRect(),t=safeName($('#dTitle').value);
+  openMenu(null,r.left,r.bottom+4,[
+    ['Download as HTML (.html)',()=>saveBlob(t+'.html',docHtmlWrapped(t,dPage.innerHTML),'text/html')],
+    ['Download as text (.txt)',()=>saveBlob(t+'.txt',dPage.innerText,'text/plain')],
+    ['Print / Save as PDF',printDoc],
+    ...(d.role==='owner'?[['Rename',()=>{$('#dTitle').focus();$('#dTitle').select()}]]:[])
+  ]);
+};
+
+/* sharing */
+$('#dShare').onclick=()=>curDoc&&openShare(curDoc.id);
+function openShare(id){
+  closeShare();shareId=id;
+  $('#shEmail').value='';$('#shErr').textContent='';$('#shList').innerHTML='Loading…';
+  $('#shareModal').classList.add('on');
+  shareRef=db.ref('docMeta/'+id);
+  shareL=shareRef.on('value',s=>{
+    const m=s.val();if(!m){closeShare();return}
+    shareMeta=m;
+    const rows=[`<div class="shrow">${avatar(m.ownerEmail,30)}<div class="shn">${esc(m.ownerEmail)}</div><span class="meta">Owner</span></div>`];
+    Object.entries(m.members||{}).forEach(([uid,v])=>rows.push(`<div class="shrow">${avatar(v.email,30)}<div class="shn">${esc(v.email)}</div><select data-role="${uid}"><option value="edit" ${v.role==='edit'?'selected':''}>Editor</option><option value="view" ${v.role!=='edit'?'selected':''}>Viewer</option></select><button class="dots" data-rm="${uid}" title="Remove access">✕</button></div>`));
+    $('#shList').innerHTML=rows.join('');
+  },err=>{$('#shList').textContent='Cannot load sharing: '+err.message});
+}
+function closeShare(){
+  if(shareRef){shareRef.off('value',shareL);shareRef=null}
+  $('#shareModal').classList.remove('on');shareId=null;
+}
+$('#shClose').onclick=closeShare;
+$('#shareModal').addEventListener('mousedown',e=>{if(e.target.id==='shareModal')closeShare()});
+$('#shAdd').onclick=async()=>{
+  const err=$('#shErr');err.textContent='';
+  const email=$('#shEmail').value.trim().toLowerCase();if(!email||!shareId)return;
+  const id=shareId,role=$('#shRole').value;
+  try{
+    const found=await lookupUids([email]);
+    const uid=Object.keys(found)[0];
+    if(uid===user.uid)throw new Error('You already own this document.');
+    await db.ref('docMeta/'+id+'/members/'+uid).set({role,email});
+    await db.ref('sharedDocs/'+uid+'/'+id).set({ownerEmail:user.email});
+    $('#shEmail').value='';toast('Shared with '+email);
+  }catch(e){err.textContent=e.message}
+};
+$('#shEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#shAdd').click()});
+$('#shList').addEventListener('change',e=>{
+  const sel=e.target.closest('[data-role]');
+  if(sel&&shareId)db.ref('docMeta/'+shareId+'/members/'+sel.dataset.role+'/role').set(sel.value);
+});
+$('#shList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rm]');if(!b||!shareId)return;
+  const id=shareId,uid=b.dataset.rm;
+  try{
+    await db.ref('docMeta/'+id+'/members/'+uid).remove();
+    await db.ref('sharedDocs/'+uid+'/'+id).remove();
+  }catch(err){toast(err.message)}
+});
+
+/* documents shared with me */
+function startDocs(){
+  sRef=db.ref('sharedDocs/'+user.uid);
+  sListener=sRef.on('value',snap=>{
+    sharedRoles=snap.val()||{};
+    Object.keys(sharedRoles).forEach(id=>{
+      if(sharedRefs[id])return;
+      const r=db.ref('docMeta/'+id);
+      const l=r.on('value',s=>{
+        const m=s.val();
+        if(!m)delete sharedItems[id];
+        else sharedItems[id]={id,name:m.title||'Untitled document',type:'doc',shared:true,ownerEmail:m.ownerEmail,role:((m.members||{})[user.uid]||{}).role||'view',created:m.created||0};
+        if(section==='shared')render();
+      },()=>{delete sharedItems[id];if(section==='shared')render()});
+      sharedRefs[id]=[r,l];
+    });
+    Object.keys(sharedRefs).forEach(id=>{
+      if(sharedRoles[id])return;
+      sharedRefs[id][0].off('value',sharedRefs[id][1]);delete sharedRefs[id];delete sharedItems[id];
+    });
+    if(section==='shared')render();
+  },err=>toast('Shared documents error: '+err.message));
+}
+function stopDocs(){
+  closeDoc(true);closeShare();
+  Object.values(sharedRefs).forEach(([r,l])=>r.off('value',l));sharedRefs={};
+  if(sRef){sRef.off('value',sListener);sRef=null}
+  sharedItems={};sharedRoles={};
+}
+async function leaveShared(id){
+  if(!confirm('Remove this document from your Shared with me list?'))return;
+  try{
+    await db.ref('docMeta/'+id+'/members/'+user.uid).remove();
+    await db.ref('sharedDocs/'+user.uid+'/'+id).remove();
+  }catch(e){toast(e.message)}
+}
+
+
+/* ---------- settings & customization ---------- */
+const DEFAULTS={theme:'auto',accent:'default',bg:'none',font:'system',fontScale:100,radius:'medium',density:'comfortable',
+  view:'grid',cardSize:'medium',sort:'name',thumbs:true,showStarred:true,showShared:true,showRecent:true,showMail:true,showChat:true,appName:'Drive',appIcon:'☁️',
+  docFont:'Arial',docSize:16,docWidth:'standard',docPage:'white',enterSends:true,notify:true};
+const FONTS={system:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif',serif:'Georgia,"Times New Roman",serif',mono:'ui-monospace,SFMono-Regular,Menlo,Consolas,monospace',rounded:'ui-rounded,"SF Pro Rounded",Nunito,"Segoe UI",system-ui,sans-serif',humanist:'Optima,Candara,"Trebuchet MS",sans-serif'};
+const CARD_MIN={small:'140px',medium:'190px',large:'260px'};
+const DOC_W={narrow:'640px',standard:'816px',wide:'1100px'};
+const DOC_PAGE={white:['#ffffff','#202124'],cream:['#f6efdc','#3b2f1e'],dark:['#1e1f20','#e3e3e3']};
+const SECTION_FLAG={starred:'showStarred',shared:'showShared',recent:'showRecent',mail:'showMail',chat:'showChat'};
+const luminance=hex=>{const n=parseInt(hex.slice(1),16);const c=[n>>16&255,n>>8&255,n&255].map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+function cleanSettings(o){
+  const out={};
+  if(!o||typeof o!=='object')return out;
+  for(const k of Object.keys(DEFAULTS)) if(typeof o[k]===typeof DEFAULTS[k]) out[k]=o[k];
+  if('fontScale' in out)out.fontScale=Math.min(130,Math.max(85,out.fontScale));
+  if('docSize' in out)out.docSize=Math.min(24,Math.max(12,out.docSize));
+  if('appName' in out)out.appName=out.appName.slice(0,30)||DEFAULTS.appName;
+  if('appIcon' in out)out.appIcon=out.appIcon.slice(0,8);
+  return out;
+}
+let settings={...DEFAULTS};
+try{Object.assign(settings,cleanSettings(JSON.parse(localStorage.getItem('drive.settings')||'{}')))}catch{}
+let settingsT=null;
+function saveSettings(){
+  try{localStorage.setItem('drive.settings',JSON.stringify(settings))}catch{}
+  if(!user)return;
+  clearTimeout(settingsT);
+  settingsT=setTimeout(()=>db.ref('users/'+user.uid+'/settings').set(settings).catch(()=>{}),600);
+}
+async function loadCloudSettings(){
+  try{
+    const s=await db.ref('users/'+user.uid+'/settings').once('value');
+    if(s.exists()){
+      settings={...DEFAULTS,...cleanSettings(s.val())};
+      try{localStorage.setItem('drive.settings',JSON.stringify(settings))}catch{}
+      applySettings();render();
+    }else saveSettings();
+  }catch{}
+}
+function notify(msg){if(settings.notify)toast(msg)}
+function sortCmp(){
+  if(settings.sort==='modified')return (a,b)=>(b.created||0)-(a.created||0);
+  if(settings.sort==='size')return (a,b)=>(b.size||0)-(a.size||0)||a.name.localeCompare(b.name);
+  return (a,b)=>a.name.localeCompare(b.name);
+}
+const folderCmp=()=>settings.sort==='modified'?sortCmp():(a,b)=>a.name.localeCompare(b.name);
+
+function applySettings(){
+  const S=settings,r=document.documentElement,st=r.style;
+  r.dataset.theme=S.theme;r.dataset.density=S.density;r.dataset.radius=S.radius;r.dataset.bg=S.bg;
+  Object.entries(SECTION_FLAG).forEach(([sec,flag])=>r.classList.toggle('hide-'+sec,!S[flag]));
+  st.setProperty('--font',FONTS[S.font]||FONTS.system);
+  st.setProperty('--zoom',S.fontScale/100);
+  st.setProperty('--card-min',CARD_MIN[S.cardSize]||CARD_MIN.medium);
+  st.setProperty('--doc-font','"'+S.docFont+'",sans-serif');
+  st.setProperty('--doc-size',S.docSize+'px');
+  st.setProperty('--doc-w',DOC_W[S.docWidth]||DOC_W.standard);
+  const pg=DOC_PAGE[S.docPage]||DOC_PAGE.white;
+  st.setProperty('--pg-bg',pg[0]);st.setProperty('--pg-text',pg[1]);
+  if(/^#[0-9a-f]{6}$/i.test(S.accent)){
+    st.setProperty('--accent',S.accent);
+    st.setProperty('--accent-bg','color-mix(in srgb,'+S.accent+' 24%,var(--panel))');
+    st.setProperty('--on-accent',luminance(S.accent)>.35?'#111':'#fff');
+  }else['--accent','--accent-bg','--on-accent'].forEach(p=>st.removeProperty(p));
+  $('#logoText').textContent=S.appIcon+' '+S.appName;
+  $('#authTitle').textContent=S.appIcon+' '+S.appName;
+  document.title=S.appName;
+  $('#chInput').placeholder=S.enterSends?'Message (Enter to send, Shift+Enter for a new line)':'Message (Ctrl+Enter to send)';
+  view=S.view;
+  const flag=SECTION_FLAG[section];
+  if(flag&&!S[flag]){section='drive';document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.sec==='drive'))}
+  if(user)render();
+}
+
+const ACCENTS=['default','#0b57d0','#d93025','#188038','#e37400','#9334e6','#d01884','#00796b'];
+const DOC_FONTS=['Arial','Georgia','Times New Roman','Courier New','Verdana','Trebuchet MS'];
+const SCHEMA=[
+  {tab:'Appearance',items:[
+    {k:'theme',label:'Theme',type:'choice',opts:[['auto','Auto'],['light','Light'],['dark','Dark'],['midnight','Midnight'],['sepia','Sepia'],['ocean','Ocean'],['rose','Rose']]},
+    {k:'accent',label:'Accent color',type:'accent'},
+    {k:'bg',label:'Background',type:'choice',opts:[['none','Plain'],['glow','Accent glow'],['dusk','Dusk'],['sunrise','Sunrise'],['forest','Forest'],['slate','Slate']]},
+    {k:'font',label:'Font',type:'choice',opts:[['system','System'],['serif','Serif'],['mono','Mono'],['rounded','Rounded'],['humanist','Humanist']]},
+    {k:'fontScale',label:'Interface size',type:'range',min:85,max:130,step:5,unit:'%'},
+    {k:'radius',label:'Corners',type:'choice',opts:[['sharp','Sharp'],['medium','Default'],['round','Round']]},
+    {k:'density',label:'Density',type:'choice',opts:[['comfortable','Comfortable'],['compact','Compact']]}
+  ]},
+  {tab:'Layout',items:[
+    {k:'appName',label:'App name',type:'text'},
+    {k:'appIcon',label:'App icon (emoji)',type:'text'},
+    {k:'view',label:'Default view',type:'choice',opts:[['grid','Grid'],['list','List']]},
+    {k:'cardSize',label:'Card size',type:'choice',opts:[['small','Small'],['medium','Medium'],['large','Large']]},
+    {k:'sort',label:'Sort files by',type:'choice',opts:[['name','Name'],['modified','Newest first'],['size','Largest first']]},
+    {k:'thumbs',label:'Image thumbnails (uses more of your download quota)',type:'toggle'},
+    {k:'showStarred',label:'Show Starred in sidebar',type:'toggle'},
+    {k:'showShared',label:'Show Shared with me',type:'toggle'},
+    {k:'showRecent',label:'Show Recent',type:'toggle'},
+    {k:'showMail',label:'Show Mail',type:'toggle'},
+    {k:'showChat',label:'Show Chat',type:'toggle'}
+  ]},
+  {tab:'Docs & chat',items:[
+    {k:'docFont',label:'Document font',type:'choice',opts:DOC_FONTS.map(f=>[f,f])},
+    {k:'docSize',label:'Document text size',type:'range',min:12,max:24,step:1,unit:'px'},
+    {k:'docWidth',label:'Page width',type:'choice',opts:[['narrow','Narrow'],['standard','Standard'],['wide','Wide']]},
+    {k:'docPage',label:'Page color',type:'choice',opts:[['white','White'],['cream','Cream'],['dark','Dark']]},
+    {k:'enterSends',label:'Enter sends chat messages (otherwise Ctrl+Enter)',type:'toggle'},
+    {k:'notify',label:'Pop-up notifications for new mail and chats',type:'toggle'}
+  ]},
+  {tab:'Data',data:true}
+];
+let setTab=0;
+function openSettings(){$('#setModal').classList.add('on');renderSettings()}
+function closeSettings(){$('#setModal').classList.remove('on')}
+function renderSettings(){
+  $('#setTabs').innerHTML=SCHEMA.map((t,i)=>`<button class="tab ${i===setTab?'active':''}" data-t="${i}">${t.tab}</button>`).join('');
+  const t=SCHEMA[setTab],body=$('#setBody');
+  if(t.data){
+    body.innerHTML=`<div class="setrow"><label>Reset everything to defaults</label><button class="btn" id="setReset">Reset</button></div>
+      <div class="setrow"><label>Export your settings</label><button class="btn" id="setExport">Download .json</button></div>
+      <div class="setrow"><label>Import settings from a file</label><button class="btn" id="setImport">Choose file…</button></div>
+      <div class="meta">Settings are saved in this browser and synced to your account, so they follow you to other devices.</div>`;
+    return;
+  }
+  body.innerHTML=t.items.map(it=>{
+    const v=settings[it.k];let ctl='';
+    if(it.type==='choice')ctl=`<div class="seg">${it.opts.map(([val,lab])=>`<button data-k="${it.k}" data-v="${esc(val)}" class="${v===val?'on':''}">${esc(lab)}</button>`).join('')}</div>`;
+    else if(it.type==='accent')ctl=`<div class="swrow">${ACCENTS.map(a=>`<button class="sw ${v===a?'on':''}" data-k="accent" data-v="${a}" title="${a==='default'?'Theme default':a}" style="background:${a==='default'?'var(--hover)':a}">${a==='default'?'⟲':''}</button>`).join('')}<input type="color" data-k="accent" value="${/^#[0-9a-f]{6}$/i.test(v)?v:'#0b57d0'}" title="Custom color"></div>`;
+    else if(it.type==='range')ctl=`<div class="swrow"><input type="range" data-k="${it.k}" min="${it.min}" max="${it.max}" step="${it.step}" value="${v}"><span class="val">${v}${it.unit||''}</span></div>`;
+    else if(it.type==='toggle')ctl=`<input type="checkbox" data-k="${it.k}" ${v?'checked':''}>`;
+    else if(it.type==='text')ctl=`<input type="text" data-k="${it.k}" value="${esc(v)}" maxlength="${it.k==='appIcon'?8:30}">`;
+    return `<div class="setrow"><label>${esc(it.label)}</label>${ctl}</div>`;
+  }).join('');
+}
+function setSetting(k,v,rerender){
+  settings[k]=v;
+  settings={...DEFAULTS,...cleanSettings(settings)};
+  applySettings();saveSettings();
+  if(rerender)renderSettings();
+}
+$('#settingsBtn').onclick=openSettings;
+$('#setClose').onclick=closeSettings;
+$('#setModal').addEventListener('mousedown',e=>{if(e.target.id==='setModal')closeSettings()});
+$('#setTabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b){setTab=+b.dataset.t;renderSettings()}};
+$('#setBody').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k)return setSetting(b.dataset.k,b.dataset.v,true);
+  if(b.id==='setReset'){if(confirm('Reset all settings to their defaults?')){settings={...DEFAULTS};applySettings();saveSettings();renderSettings()}}
+  if(b.id==='setExport')saveBlob('drive-settings.json',JSON.stringify(settings,null,2),'application/json');
+  if(b.id==='setImport')$('#setFile').click();
+});
+$('#setBody').addEventListener('input',e=>{
+  const el=e.target;if(!el.dataset.k)return;
+  if(el.type==='range'){
+    setSetting(el.dataset.k,+el.value,false);
+    el.nextElementSibling.textContent=el.value+(el.dataset.k==='fontScale'?'%':'px');
+  }else if(el.type==='text')setSetting(el.dataset.k,el.value,false);
+  else if(el.type==='color')setSetting('accent',el.value,false);
+});
+$('#setBody').addEventListener('change',e=>{
+  const el=e.target;
+  if(el.type==='checkbox'&&el.dataset.k)setSetting(el.dataset.k,el.checked,false);
+  if(el.type==='color')renderSettings();
+});
+$('#setFile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    const o=cleanSettings(JSON.parse(await f.text()));
+    if(!Object.keys(o).length)throw new Error('No valid settings found in that file.');
+    settings={...DEFAULTS,...o};applySettings();saveSettings();renderSettings();toast('Settings imported');
+  }catch(err){toast('Import failed: '+err.message)}
+};
+applySettings();
+
+/* ---------- profile pictures ---------- */
+const validPhoto=s=>typeof s==='string'&&s.length<=70000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s);
+let photoCache={},photoPending=new Set(),photoRefreshT=null,shareMeta=null,pImg=null,pz=1,pox=0,poy=0,pDrag=null;
+try{
+  const o=JSON.parse(localStorage.getItem('drive.photos')||'{}'),now=Date.now();
+  for(const [k,v] of Object.entries(o)) if(v&&now-v.t<3600e3&&(v.v===''||validPhoto(v.v)))photoCache[k]=v;
+}catch{}
+function persistPhotos(){
+  try{
+    const keep=Object.entries(photoCache).sort((a,b)=>b[1].t-a[1].t).slice(0,60);
+    localStorage.setItem('drive.photos',JSON.stringify(Object.fromEntries(keep)));
+  }catch{}
+}
+function photoFor(email){
+  if(!email)return '';
+  const k=encEmail(email);
+  if(photoCache[k])return photoCache[k].v;
+  if(user&&!photoPending.has(k)){
+    photoPending.add(k);
+    db.ref('profiles/'+k).once('value').then(s=>{
+      const v=s.val();
+      photoCache[k]={v:v&&validPhoto(v.photo)?v.photo:'',t:Date.now()};
+      persistPhotos();photoPending.delete(k);
+      clearTimeout(photoRefreshT);photoRefreshT=setTimeout(refreshAvatars,120);
+    }).catch(()=>{photoCache[k]={v:'',t:Date.now()};photoPending.delete(k)});
+  }
+  return '';
+}
+function paintHeaderAvatar(){
+  const a=$('#avatar');if(!user)return;
+  const p=photoFor(user.email);
+  if(p){a.style.backgroundImage="url('"+p+"')";a.style.backgroundSize='cover';a.style.backgroundPosition='center';a.textContent=''}
+  else{a.style.backgroundImage='';a.textContent=(user.email||user.displayName||'?')[0].toUpperCase()}
+}
+function refreshAvatars(){
+  if(!user)return;
+  paintHeaderAvatar();
+  if(section==='chat'){renderChat();if(activeChat)renderMsgs()}
+  if(section==='mail')renderMail();
+  if(shareId&&shareMeta&&shareL)shareL({val:()=>shareMeta});
+}
+
+/* profile picture editor: pick a photo, drag to reposition, zoom, save */
+function openProfile(){
+  if(!user)return;
+  $('#pEmail').textContent=user.email||'';$('#pErr').textContent='';$('#pFile').value='';
+  pz=1;pox=0;poy=0;pImg=null;$('#pZoom').value=100;$('#pSave').disabled=true;
+  const cur=photoFor(user.email);
+  $('#pZoom').disabled=!cur;$('#pRemove').style.display=cur?'':'none';
+  if(cur){const im=new Image();im.onload=()=>{if(!pImg){pImg=im;drawProf()}};im.src=cur}
+  drawProf();
+  $('#profModal').classList.add('on');
+}
+function closeProfile(){$('#profModal').classList.remove('on')}
+function drawProf(){
+  const c=$('#pCanvas'),ctx=c.getContext('2d'),S=c.width;
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,S,S);
+  if(!pImg){
+    ctx.fillStyle='#9aa0a6';ctx.font='bold 110px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(((user&&user.email)||'?')[0].toUpperCase(),S/2,S/2+6);return;
+  }
+  const k=S/Math.min(pImg.width,pImg.height)*pz,w=pImg.width*k,h=pImg.height*k;
+  const mx=(w-S)/2,my=(h-S)/2;
+  pox=Math.max(-mx,Math.min(mx,pox));poy=Math.max(-my,Math.min(my,poy));
+  ctx.drawImage(pImg,(S-w)/2+pox,(S-h)/2+poy,w,h);
+}
+const pc=$('#pCanvas');
+pc.addEventListener('pointerdown',e=>{if(!pImg)return;pDrag={x:e.clientX,y:e.clientY,ox:pox,oy:poy};pc.setPointerCapture(e.pointerId);pc.style.cursor='grabbing'});
+pc.addEventListener('pointermove',e=>{
+  if(!pDrag)return;
+  const f=pc.width/pc.getBoundingClientRect().width;
+  pox=pDrag.ox+(e.clientX-pDrag.x)*f;poy=pDrag.oy+(e.clientY-pDrag.y)*f;
+  $('#pSave').disabled=false;drawProf();
+});
+pc.addEventListener('pointerup',()=>{pDrag=null;pc.style.cursor='grab'});
+$('#pZoom').oninput=e=>{pz=e.target.value/100;$('#pSave').disabled=false;drawProf()};
+$('#pChoose').onclick=()=>$('#pFile').click();
+$('#pFile').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const err=$('#pErr');err.textContent='';
+  if(!f.type.startsWith('image/'))return err.textContent='Please choose an image file.';
+  if(f.size>15*1024*1024)return err.textContent='That image is too large (max 15 MB).';
+  const url=URL.createObjectURL(f),im=new Image();
+  im.onload=()=>{URL.revokeObjectURL(url);pImg=im;pz=1;pox=0;poy=0;$('#pZoom').value=100;$('#pZoom').disabled=false;$('#pSave').disabled=false;drawProf()};
+  im.onerror=()=>{URL.revokeObjectURL(url);err.textContent='Could not read that image.'};
+  im.src=url;
+};
+$('#pSave').onclick=async()=>{
+  if(!pImg||!user)return;
+  const out=document.createElement('canvas');out.width=out.height=192;
+  out.getContext('2d').drawImage($('#pCanvas'),0,0,192,192);
+  let q=.85,data=out.toDataURL('image/jpeg',q);
+  while(data.length>60000&&q>.4){q-=.1;data=out.toDataURL('image/jpeg',q)}
+  try{
+    await db.ref('profiles/'+encEmail(user.email)).set({photo:data,updated:TS});
+    photoCache[encEmail(user.email)]={v:data,t:Date.now()};persistPhotos();
+    refreshAvatars();closeProfile();toast('Profile picture updated');
+  }catch(e){$('#pErr').textContent='Could not save: '+e.message+' (make sure the new "profiles" rules are published)'}
+};
+$('#pRemove').onclick=async()=>{
+  if(!user)return;
+  try{
+    await db.ref('profiles/'+encEmail(user.email)).remove();
+    photoCache[encEmail(user.email)]={v:'',t:Date.now()};persistPhotos();
+    refreshAvatars();closeProfile();toast('Profile picture removed');
+  }catch(e){$('#pErr').textContent='Could not remove: '+e.message}
+};
+$('#pClose').onclick=closeProfile;
+$('#profModal').addEventListener('mousedown',e=>{if(e.target.id==='profModal')closeProfile()});
+$('#avatar').onclick=openProfile;
+$('#avatar').title='Change profile picture';
 </script>
 </body>
 </html>
