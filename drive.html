@@ -348,7 +348,7 @@ header,.main{zoom:var(--zoom,1)}
 </div>
 <div class="modal" id="shareModal">
   <div class="mbox">
-    <div class="mh"><b>Share document</b><button id="shClose">✕</button></div>
+    <div class="mh"><b id="shHead">Share document</b><button id="shClose">✕</button></div>
     <div style="display:flex;gap:8px"><input id="shEmail" placeholder="Add people by email" style="flex:1"><select id="shRole" style="border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);padding:0 8px"><option value="edit">Editor</option><option value="view">Viewer</option></select><button class="btn primary" id="shAdd">Add</button></div>
     <div class="err" id="shErr"></div>
     <div id="shList"></div>
@@ -478,7 +478,7 @@ function crumbsHTML(){
 }
 function card(it){
   const thumb = it.type==='file' && (it.mime||'').startsWith('image/') && urlCache[it.id] ? `<img src="${urlCache[it.id]}" alt="">` : iconFor(it);
-  const star = it.starred?'⭐ ':'';
+  const star = (it.starred?'⭐ ':'')+(it.shared&&it.type==='file'&&!it.ownerEmail?'👥 ':'');
   if(it.type==='folder') return `<div class="card folder" draggable="true" data-id="${it.id}" data-drop="${it.id}"><div class="thumb">${iconFor(it)}</div><div class="info"><div class="name">${star}${esc(it.name)}</div></div><button class="dots" data-menu="${it.id}">⋮</button></div>`;
   return `<div class="card" draggable="true" data-id="${it.id}"><div class="thumb">${thumb}</div><div class="info"><div class="name" title="${esc(it.name)}">${star}${esc(it.name)}</div><span class="meta right">${it.type==='doc'?(it.shared?esc(nameOf(it.ownerEmail)):'Doc'):fmtSize(it.size)}</span><button class="dots" data-menu="${it.id}">⋮</button></div></div>`;
 }
@@ -563,9 +563,9 @@ document.addEventListener('click',closeMenu);
 function openMenu(id,x,y,custom){
   closeMenu();
   const it=items[id]||sharedItems[id];
-  const opts=custom||(it&&it.shared?[['Open',()=>openItem(id)],['Remove from Shared with me',()=>leaveShared(id)]]:[
+  const opts=custom||(it&&it.shared?[['Open',()=>openItem(id)],...(it.type==='file'?[['Download',()=>download(id)],['Save to my Drive',()=>saveSharedToDrive(id)]]:[]),['Remove from Shared with me',()=>leaveShared(id)]]:[
     ['Open',()=>openItem(id)],
-    ...(it.type==='doc'?[['Share',()=>openShare(id)]]:[]),
+    ...((it.type==='doc'||it.type==='file')?[['Share',()=>openShare(id)]]:[]),
     ...((it.type==='file'||it.type==='doc')?[['Download',()=>download(id)]]:[]),
     [it.starred?'Remove star':'Add star',()=>db.ref(base+'/'+id).update({starred:!it.starred})],
     ['Rename',()=>rename(id)],
@@ -597,6 +597,7 @@ function rename(id){
   if(name&&name.trim()&&name.trim()!==it.name){
     db.ref(base+'/'+id).update({name:name.trim()});
     if(it.type==='doc')db.ref('docMeta/'+id).update({title:name.trim().slice(0,200)});
+    if(it.type==='file'&&it.shared)db.ref('fileMeta/'+id).update({name:name.trim().slice(0,200)});
   }
 }
 async function remove(id){
@@ -619,14 +620,23 @@ async function remove(id){
     }
     await db.ref().update(rootUpd);
   }
+  const sharedFiles=all.filter(i=>i.type==='file'&&i.shared).map(i=>i.id);
+  if(sharedFiles.length){
+    const rootUpd={};
+    for(const f of sharedFiles){
+      rootUpd['fileMeta/'+f]=null;
+      try{const ms=await db.ref('fileMeta/'+f+'/members').once('value');Object.keys(ms.val()||{}).forEach(u=>rootUpd['sharedDocs/'+u+'/'+f]=null)}catch{}
+    }
+    await db.ref().update(rootUpd);
+  }
   await db.ref('users/'+user.uid).update(upd);
   toast('Deleted');
 }
 /* files are stored as base64 chunks in the Realtime Database (works on the free Spark plan) */
 async function getUrl(id){
   if(urlCache[id])return urlCache[id];
-  const it=items[id];
-  const snap=await db.ref(blobs+'/'+id).once('value');
+  const it=items[id]||sharedItems[id];
+  const snap=await db.ref('users/'+(it.ownerUid||user.uid)+'/blobs/'+id).once('value');
   const v=snap.val()||{};
   const parts=[];
   for(let i=0;i<(it.chunks||0);i++){
@@ -638,7 +648,7 @@ async function getUrl(id){
   return urlCache[id]=URL.createObjectURL(new Blob(parts,{type:it.mime||'application/octet-stream'}));
 }
 async function download(id){
-  const it=items[id];
+  const it=items[id]||sharedItems[id];
   if(it.type==='doc')return exportDocById(id);
   toast('Preparing download…');
   try{
@@ -716,7 +726,7 @@ function finishUp(){
 /* ---------- preview ---------- */
 let viewing=null;
 async function preview(id){
-  const it=items[id];viewing=id;
+  const it=items[id]||sharedItems[id];viewing=id;
   $('#vName').textContent=it.name;
   const body=$('#vBody');
   body.innerHTML='<div style="color:#fff">Loading…</div>';
@@ -1305,16 +1315,31 @@ $('#dFile').onclick=e=>{
 
 /* sharing */
 $('#dShare').onclick=()=>curDoc&&openShare(curDoc.id);
-function openShare(id){
-  closeShare();shareId=id;
+let shareKind='doc';
+const sharePath=id=>(shareKind==='file'?'fileMeta/':'docMeta/')+id;
+function ensureFileMeta(id){
+  const it=items[id];
+  return db.ref('fileMeta/'+id).update({owner:user.uid,ownerEmail:user.email,name:it.name,size:it.size||0,mime:it.mime||'',chunks:it.chunks||0,created:it.created||Date.now()})
+    .then(()=>db.ref(base+'/'+id).update({shared:true}));
+}
+async function openShare(id){
+  closeShare();
+  const it=items[id];if(!it)return;
+  shareKind=it.type==='file'?'file':'doc';shareId=id;
+  $('#shHead').textContent='Share "'+it.name+'"';
+  $('#shRole').style.display=shareKind==='file'?'none':'';
   $('#shEmail').value='';$('#shErr').textContent='';$('#shList').innerHTML='Loading…';
   $('#shareModal').classList.add('on');
-  shareRef=db.ref('docMeta/'+id);
+  if(shareKind==='file'){
+    try{await ensureFileMeta(id)}catch(e){$('#shList').textContent='Cannot start sharing: '+e.message+' (are the new fileMeta rules published?)';return}
+    if(shareId!==id)return;
+  }
+  shareRef=db.ref(sharePath(id));
   shareL=shareRef.on('value',s=>{
     const m=s.val();if(!m){closeShare();return}
     shareMeta=m;
     const rows=[`<div class="shrow">${avatar(m.ownerEmail,30)}<div class="shn">${esc(m.ownerEmail)}</div><span class="meta">Owner</span></div>`];
-    Object.entries(m.members||{}).forEach(([uid,v])=>rows.push(`<div class="shrow">${avatar(v.email,30)}<div class="shn">${esc(v.email)}</div><select data-role="${uid}"><option value="edit" ${v.role==='edit'?'selected':''}>Editor</option><option value="view" ${v.role!=='edit'?'selected':''}>Viewer</option></select><button class="dots" data-rm="${uid}" title="Remove access">✕</button></div>`));
+    Object.entries(m.members||{}).forEach(([uid,v])=>rows.push(`<div class="shrow">${avatar(v.email,30)}<div class="shn">${esc(v.email)}</div>${shareKind==='file'?'<span class="meta">Can view</span>':`<select data-role="${uid}"><option value="edit" ${v.role==='edit'?'selected':''}>Editor</option><option value="view" ${v.role!=='edit'?'selected':''}>Viewer</option></select>`}<button class="dots" data-rm="${uid}" title="Remove access">✕</button></div>`));
     $('#shList').innerHTML=rows.join('');
   },err=>{$('#shList').textContent='Cannot load sharing: '+err.message});
 }
@@ -1327,29 +1352,42 @@ $('#shareModal').addEventListener('mousedown',e=>{if(e.target.id==='shareModal')
 $('#shAdd').onclick=async()=>{
   const err=$('#shErr');err.textContent='';
   const email=$('#shEmail').value.trim().toLowerCase();if(!email||!shareId)return;
-  const id=shareId,role=$('#shRole').value;
+  const id=shareId,kind=shareKind,role=kind==='file'?'view':$('#shRole').value;
   try{
     const found=await lookupUids([email]);
     const uid=Object.keys(found)[0];
-    if(uid===user.uid)throw new Error('You already own this document.');
-    await db.ref('docMeta/'+id+'/members/'+uid).set({role,email});
-    await db.ref('sharedDocs/'+uid+'/'+id).set({ownerEmail:user.email});
+    if(uid===user.uid)throw new Error('You already own this '+(kind==='file'?'file':'document')+'.');
+    await db.ref(sharePath(id)+'/members/'+uid).set({role,email});
+    await db.ref('sharedDocs/'+uid+'/'+id).set({ownerEmail:user.email,kind});
     $('#shEmail').value='';toast('Shared with '+email);
   }catch(e){err.textContent=e.message}
 };
 $('#shEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#shAdd').click()});
 $('#shList').addEventListener('change',e=>{
   const sel=e.target.closest('[data-role]');
-  if(sel&&shareId)db.ref('docMeta/'+shareId+'/members/'+sel.dataset.role+'/role').set(sel.value);
+  if(sel&&shareId&&shareKind==='doc')db.ref('docMeta/'+shareId+'/members/'+sel.dataset.role+'/role').set(sel.value);
 });
 $('#shList').addEventListener('click',async e=>{
   const b=e.target.closest('[data-rm]');if(!b||!shareId)return;
   const id=shareId,uid=b.dataset.rm;
   try{
-    await db.ref('docMeta/'+id+'/members/'+uid).remove();
+    await db.ref(sharePath(id)+'/members/'+uid).remove();
     await db.ref('sharedDocs/'+uid+'/'+id).remove();
   }catch(err){toast(err.message)}
 });
+
+/* save a file someone shared with you into your own drive */
+async function saveSharedToDrive(id){
+  const it=sharedItems[id];if(!it)return;
+  try{
+    toast('Saving to your Drive…');
+    const snap=await db.ref('users/'+it.ownerUid+'/blobs/'+id).once('value');
+    const v=snap.val()||{},nid=db.ref(base).push().key;
+    for(let i=0;i<(it.chunks||0);i++)await db.ref(blobs+'/'+nid+'/'+i).set(v[i]||'');
+    await db.ref(base+'/'+nid).set({name:it.name,type:'file',parent:'root',size:it.size||0,mime:it.mime||'',chunks:it.chunks||0,created:Date.now()});
+    toast('Saved "'+it.name+'" to My Drive');
+  }catch(e){toast('Could not save: '+e.message)}
+}
 
 /* documents shared with me */
 function startDocs(){
@@ -1358,11 +1396,12 @@ function startDocs(){
     sharedRoles=snap.val()||{};
     Object.keys(sharedRoles).forEach(id=>{
       if(sharedRefs[id])return;
-      const r=db.ref('docMeta/'+id);
+      const isFile=(sharedRoles[id]||{}).kind==='file';
+      const r=db.ref((isFile?'fileMeta/':'docMeta/')+id);
       const l=r.on('value',s=>{
         const m=s.val();
         if(!m)delete sharedItems[id];
-        else sharedItems[id]={id,name:m.title||'Untitled document',type:'doc',shared:true,ownerEmail:m.ownerEmail,role:((m.members||{})[user.uid]||{}).role||'view',created:m.created||0};
+        else sharedItems[id]=isFile?{id,name:m.name||'File',type:'file',shared:true,ownerEmail:m.ownerEmail,ownerUid:m.owner,size:m.size||0,mime:m.mime||'',chunks:m.chunks||0,role:'view',created:m.created||0}:{id,name:m.title||'Untitled document',type:'doc',shared:true,ownerEmail:m.ownerEmail,role:((m.members||{})[user.uid]||{}).role||'view',created:m.created||0};
         if(section==='shared')render();
       },()=>{delete sharedItems[id];if(section==='shared')render()});
       sharedRefs[id]=[r,l];
@@ -1383,7 +1422,7 @@ function stopDocs(){
 async function leaveShared(id){
   if(!confirm('Remove this document from your Shared with me list?'))return;
   try{
-    await db.ref('docMeta/'+id+'/members/'+user.uid).remove();
+    await db.ref((sharedItems[id]&&sharedItems[id].type==='file'?'fileMeta/':'docMeta/')+id+'/members/'+user.uid).remove();
     await db.ref('sharedDocs/'+user.uid+'/'+id).remove();
   }catch(e){toast(e.message)}
 }
