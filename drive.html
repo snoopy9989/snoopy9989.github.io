@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Drive</title>
+<style>
+:root{--bg:#f8fafd;--panel:#fff;--text:#1f1f1f;--muted:#5f6368;--line:#dadce0;--accent:#0b57d0;--accent-bg:#d3e3fd;--hover:#edf0f6;--danger:#d93025;--shadow:0 2px 10px rgba(0,0,0,.18)}
+@media(prefers-color-scheme:dark){:root{--bg:#131314;--panel:#1e1f20;--text:#e3e3e3;--muted:#9aa0a6;--line:#3c4043;--accent:#a8c7fa;--accent-bg:#0842a0;--hover:#2a2b2d;--danger:#f28b82;--shadow:0 2px 12px rgba(0,0,0,.6)}}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);display:flex;flex-direction:column;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:16px;padding:10px 16px}
+.logo{font-size:20px;font-weight:600;display:flex;align-items:center;gap:8px;min-width:210px}
+.search{flex:1;max-width:680px;background:var(--hover);border-radius:24px;padding:0 18px;display:flex;align-items:center;gap:10px;height:46px}
+.search input{flex:1;background:none;border:0;outline:0}
+.userbox{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent);color:var(--bg);display:grid;place-items:center;font-weight:600}
+.btn{padding:8px 16px;border-radius:20px;border:1px solid var(--line)}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+.main{flex:1;display:flex;min-height:0}
+aside{width:240px;padding:8px 12px;display:flex;flex-direction:column;gap:4px;flex-shrink:0}
+.newbtn{display:flex;align-items:center;gap:10px;background:var(--panel);box-shadow:var(--shadow);border-radius:16px;padding:14px 22px;font-weight:500;margin-bottom:12px;width:max-content;position:relative}
+.nav{display:flex;align-items:center;gap:12px;padding:9px 16px;border-radius:20px;text-align:left;width:100%}
+.nav:hover{background:var(--hover)}
+.nav.active{background:var(--accent-bg);font-weight:600}
+.meter{margin-top:auto;padding:12px 16px;font-size:12px;color:var(--muted)}
+.bar{height:4px;background:var(--line);border-radius:3px;margin-bottom:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+section.content{flex:1;background:var(--panel);border-radius:16px 0 0 0;margin-right:0;display:flex;flex-direction:column;min-width:0;position:relative}
+.toolbar{display:flex;align-items:center;padding:12px 20px;gap:8px;border-bottom:1px solid var(--line)}
+.crumbs{display:flex;align-items:center;gap:2px;flex:1;flex-wrap:wrap;font-size:18px}
+.crumb{padding:4px 10px;border-radius:16px}
+.crumb:hover,.crumb.dragover{background:var(--hover)}
+.sep{color:var(--muted)}
+.files{flex:1;overflow:auto;padding:16px 20px}
+.files h4{margin:14px 0 10px;font-size:13px;color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;position:relative;overflow:hidden;user-select:none}
+.card:hover{background:var(--hover)}
+.card.dragover{outline:2px solid var(--accent);background:var(--accent-bg)}
+.card .thumb{height:110px;display:grid;place-items:center;font-size:44px;background:var(--hover);overflow:hidden}
+.card .thumb img{width:100%;height:100%;object-fit:cover}
+.card.folder{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.card.folder .thumb{height:auto;background:none;font-size:22px}
+.card .info{padding:10px 12px;display:flex;align-items:center;gap:8px}
+.card.folder .info{padding:0;flex:1;min-width:0}
+.name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px;font-weight:500}
+.meta{font-size:12px;color:var(--muted)}
+.dots{width:30px;height:30px;border-radius:50%;flex-shrink:0}
+.dots:hover{background:var(--line)}
+.list .grid{display:block}
+.list .card{display:flex;align-items:center;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:4px 8px}
+.list .card .thumb{height:auto;width:40px;font-size:22px;background:none}
+.list .card .thumb img{display:none}
+.list .card .info{flex:1;padding:6px 8px}
+.list .card .meta.right{width:110px;text-align:right}
+.empty{text-align:center;color:var(--muted);margin-top:90px}
+.empty .big{font-size:64px}
+.menu{position:fixed;background:var(--panel);border-radius:8px;box-shadow:var(--shadow);padding:6px 0;min-width:180px;z-index:50;border:1px solid var(--line)}
+.menu button{display:block;width:100%;text-align:left;padding:9px 18px;font-size:14px}
+.menu button:hover{background:var(--hover)}
+.menu .danger{color:var(--danger)}
+.dropzone{position:absolute;inset:0;background:rgba(11,87,208,.12);border:3px dashed var(--accent);border-radius:16px;display:none;place-items:center;font-size:22px;font-weight:600;z-index:20;pointer-events:none}
+.dropzone.on{display:grid}
+.uploads{position:fixed;right:20px;bottom:20px;width:320px;background:var(--panel);border-radius:10px;box-shadow:var(--shadow);z-index:60;display:none;border:1px solid var(--line)}
+.uploads.on{display:block}
+.uploads .hd{padding:12px 16px;font-weight:600;display:flex;justify-content:space-between;border-bottom:1px solid var(--line)}
+.uploads .row{padding:8px 16px;font-size:13px}
+.uploads .row .bar{margin:6px 0 0}
+.overlay{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:100}
+.overlay.hidden{display:none}
+.auth{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:32px;width:min(380px,92vw);display:flex;flex-direction:column;gap:12px}
+.auth h2{margin:0 0 4px}
+.auth input{padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.auth .err{color:var(--danger);font-size:13px;min-height:16px}
+.viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:90;display:none;flex-direction:column}
+.viewer.on{display:flex}
+.viewer .vh{display:flex;align-items:center;gap:12px;padding:12px 20px;color:#fff}
+.viewer .vh b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viewer .vh button{color:#fff;padding:6px 14px;border:1px solid #888;border-radius:18px}
+.viewer .vb{flex:1;display:grid;place-items:center;min-height:0;padding:0 20px 20px}
+.viewer img,.viewer video,.viewer iframe{max-width:100%;max-height:100%;border:0}
+.viewer iframe{width:100%;height:100%;background:#fff}
+.viewer pre{background:#fff;color:#111;padding:16px;overflow:auto;max-width:100%;max-height:100%;width:100%;margin:0;border-radius:8px;white-space:pre-wrap}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#323232;color:#fff;padding:12px 20px;border-radius:6px;z-index:120;display:none}
+.badge{background:var(--danger);color:#fff;border-radius:10px;font-size:11px;padding:1px 7px;margin-left:auto;display:none}
+.mail{flex:1;display:none;min-height:0}
+.mlist{width:360px;border-right:1px solid var(--line);display:flex;flex-direction:column;flex-shrink:0;min-height:0}
+.mtop{padding:12px 16px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:6px}
+.tab{padding:6px 14px;border-radius:16px;font-size:14px}
+.tab:hover{background:var(--hover)}
+.tab.active{background:var(--accent-bg);font-weight:600}
+#mailItems{flex:1;overflow:auto}
+.mitem{padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.mitem:hover,.mitem.sel{background:var(--hover)}
+.mitem .mfrom,.mitem .msub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.mitem .mprev{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mitem .mdate{position:absolute;right:14px;top:12px;font-size:11px;color:var(--muted)}
+.mitem.unread .mfrom,.mitem.unread .msub{font-weight:700}
+.mitem.unread::before{content:"";position:absolute;left:5px;top:50%;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-top:-3px}
+.mread{flex:1;overflow:auto;padding:24px 32px;min-width:0}
+.mread h2{margin:0 0 12px;font-weight:500;word-break:break-word}
+.mread .rmeta{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.6}
+.mread .rbody{white-space:pre-wrap;word-break:break-word;line-height:1.55;font-size:15px}
+.mread .racts{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.mback{display:none}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:95;display:none;place-items:center}
+.modal.on{display:grid}
+.mbox{background:var(--panel);border-radius:14px;width:min(620px,94vw);padding:18px 20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow)}
+.mbox .mh{display:flex;justify-content:space-between;align-items:center}
+.mbox input,.mbox textarea{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);resize:vertical;font:inherit}
+.mbox .err{color:var(--danger);font-size:13px;min-height:16px}
+.mbox .mf{display:flex;justify-content:flex-end}
+.chat{flex:1;display:none;min-height:0}
+.cconv{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.cempty{flex:1;display:grid;place-items:center;color:var(--muted);text-align:center;padding:20px}
+.cwrap{flex:1;display:none;flex-direction:column;min-height:0}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 20px;border-bottom:1px solid var(--line)}
+.chead .ctitle{font-weight:600;font-size:16px;white-space:nowrap}
+.chead .csub{font-size:12px;color:var(--muted);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmsgs{flex:1;overflow:auto;padding:12px 20px;display:flex;flex-direction:column}
+.cmsgs>.cempty{margin:auto}
+.cm{display:flex;gap:12px;padding:4px 8px;border-radius:8px;position:relative;margin-top:6px}
+.cm.grp{margin-top:0;padding-top:1px}
+.cm:hover{background:var(--hover)}
+.avsp{width:36px;flex-shrink:0}
+.av{border-radius:50%;color:#fff;display:grid;place-items:center;font-weight:600;flex-shrink:0;font-size:14px}
+.av.sp{border-radius:10px}
+.cb{min-width:0;flex:1}
+.chh{font-size:13px}.chh b{margin-right:8px}.chh span{color:var(--muted);font-size:11px}
+.cb .ct{white-space:pre-wrap;word-break:break-word;font-size:14.5px;line-height:1.45}
+.cb a{color:var(--accent)}
+.rx{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.rx button{border:1px solid var(--line);border-radius:12px;padding:1px 8px;font-size:13px}
+.rx button.me{background:var(--accent-bg);border-color:var(--accent)}
+.macts{position:absolute;right:10px;top:-14px;background:var(--panel);border:1px solid var(--line);border-radius:8px;display:none}
+.cm:hover .macts{display:flex}
+.macts button{padding:3px 8px}
+.dayd{text-align:center;color:var(--muted);font-size:12px;margin:14px 0 6px}
+.ccomposer{display:flex;gap:10px;padding:12px 20px;border-top:1px solid var(--line);align-items:flex-end}
+.ccomposer textarea{flex:1;resize:none;padding:10px 14px;border:1px solid var(--line);border-radius:20px;background:var(--bg);max-height:120px;font:inherit;outline:0}
+.chgrp{padding:10px 16px 4px;font-size:12px;color:var(--muted);font-weight:600}
+.chr{display:flex;align-items:center;gap:12px;padding-left:6px}
+.chtxt{min-width:0;flex:1}
+@media(max-width:760px){.chat.reading .mlist{display:none}.chat:not(.reading) .cconv{display:none}}
+@media(max-width:760px){.mlist{width:100%}.mread{display:none;padding:16px}.mail.reading .mlist{display:none}.mail.reading .mread{display:block}.mback{display:inline-block}aside{display:none}.logo{min-width:0}.userbox span{display:none}}
+</style>
+</head>
+<body>
+
+<!-- AUTH -->
+<div class="overlay" id="authOverlay">
+  <div class="auth">
+    <h2>☁️ My Drive</h2>
+    <div class="meta">Sign in to access your files</div>
+    <input id="email" type="email" placeholder="Email" autocomplete="email">
+    <input id="password" type="password" placeholder="Password (6+ characters)" autocomplete="current-password">
+    <div class="err" id="authErr"></div>
+    <button class="btn primary" id="signIn">Sign in</button>
+    <button class="btn" id="signUp">Create account</button>
+    <button class="btn" id="google">Continue with Google</button>
+  </div>
+</div>
+
+<header>
+  <div class="logo">☁️ Drive</div>
+  <div class="search">🔍<input id="search" placeholder="Search in Drive"></div>
+  <div class="userbox"><span id="userEmail"></span><div class="avatar" id="avatar">?</div><button class="btn" id="signOut">Sign out</button></div>
+</header>
+
+<div class="main">
+  <aside>
+    <button class="newbtn" id="newBtn">＋ New</button>
+    <button class="nav active" data-sec="drive">📁 My Drive</button>
+    <button class="nav" data-sec="starred">⭐ Starred</button>
+    <button class="nav" data-sec="recent">🕘 Recent</button>
+    <button class="nav" data-sec="mail">✉️ Mail <span class="badge" id="navBadge"></span></button>
+    <button class="nav" data-sec="chat">💬 Chat <span class="badge" id="chatBadge"></span></button>
+    <div class="meter"><div class="bar"><i id="usedBar"></i></div><span id="usedText">0 B used</span></div>
+  </aside>
+
+  <section class="content" id="content">
+    <div class="dropzone" id="dropzone">Drop files to upload</div>
+    <div class="toolbar" id="toolbar">
+      <div class="crumbs" id="crumbs"></div>
+      <button class="btn" id="viewToggle" title="Switch view">☰ List</button>
+    </div>
+    <div class="files" id="files"></div>
+    <div class="mail" id="mailPanel">
+      <div class="mlist">
+        <div class="mtop">
+          <button class="btn primary" id="composeBtn">✏️ Compose</button>
+          <div class="tabs"><button class="tab active" data-box="inbox">Inbox <span id="unreadTab"></span></button><button class="tab" data-box="sent">Sent</button></div>
+        </div>
+        <div id="mailItems"></div>
+      </div>
+      <div class="mread" id="mailRead"></div>
+    </div>
+    <div class="chat" id="chatPanel">
+      <div class="mlist">
+        <div class="mtop"><button class="btn primary" id="newChatBtn">＋ New chat</button></div>
+        <div id="chatItems"></div>
+      </div>
+      <div class="cconv">
+        <div class="cempty" id="chEmpty"><div><div style="font-size:64px">💬</div><p>Select a chat, or start a new one</p></div></div>
+        <div class="cwrap" id="chWrap">
+          <div class="chead">
+            <button class="btn mback" id="chBack">←</button>
+            <div class="ctitle" id="chTitle"></div>
+            <div class="csub" id="chSub"></div>
+            <button class="dots" id="chMenuBtn" title="Space options">⋮</button>
+          </div>
+          <div class="cmsgs" id="chMsgs"></div>
+          <div class="ccomposer">
+            <textarea id="chInput" rows="1" maxlength="4000" placeholder="Message (Enter to send, Shift+Enter for a new line)"></textarea>
+            <button class="btn primary" id="chSend">Send</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="uploads" id="uploads"><div class="hd"><span id="upTitle">Uploading</span><button id="upClose">✕</button></div><div id="upList"></div></div>
+
+<div class="viewer" id="viewer">
+  <div class="vh"><b id="vName"></b><button id="vDownload">Download</button><button id="vClose">Close</button></div>
+  <div class="vb" id="vBody"></div>
+</div>
+
+<div class="modal" id="composeModal">
+  <div class="mbox">
+    <div class="mh"><b>New message</b><button id="cClose">✕</button></div>
+    <input id="cTo" placeholder="To (one or more emails, separated by commas)">
+    <input id="cSubject" placeholder="Subject" maxlength="200">
+    <textarea id="cBody" rows="10" placeholder="Write your message…" maxlength="10000"></textarea>
+    <div class="err" id="cErr"></div>
+    <div class="mf"><button class="btn primary" id="cSend">Send</button></div>
+  </div>
+</div>
+<div class="modal" id="chatModal">
+  <div class="mbox">
+    <div class="mh"><b id="nTitle">New chat</b><button id="nClose">✕</button></div>
+    <input id="nName" placeholder="Space name" maxlength="60">
+    <input id="nMembers" placeholder="Email(s), separated by commas">
+    <div class="err" id="nErr"></div>
+    <div class="mf"><button class="btn primary" id="nCreate">Create</button></div>
+  </div>
+</div>
+<input type="file" id="filePicker" multiple hidden>
+<div class="toast" id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBueueEDpgmxUOiAyJAqb2-nwzb9F3s7HA",
+  authDomain: "server2-a1f78.firebaseapp.com",
+  databaseURL: "https://server2-a1f78-default-rtdb.firebaseio.com",
+  projectId: "server2-a1f78",
+  storageBucket: "server2-a1f78.firebasestorage.app",
+  messagingSenderId: "917615892202",
+  appId: "1:917615892202:web:a568c37888161d99002993",
+  measurementId: "G-TYTT5RD5M8"
+};
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth(), db = firebase.database();
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+let user = null, base = null, blobs = null, urlCache = {}, thumbBusy = {}, items = {}, cwd = 'root', section = 'drive', view = 'grid', query = '', dbListener = null;
+
+/* ---------- helpers ---------- */
+function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3000)}
+function fmtSize(b){if(!b)return'0 B';const u=['B','KB','MB','GB','TB'];const i=Math.min(Math.floor(Math.log(b)/Math.log(1024)),4);return (b/Math.pow(1024,i)).toFixed(i?1:0)+' '+u[i]}
+function fmtDate(t){return new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})}
+function iconFor(it){
+  if(it.type==='folder')return'📁';
+  const m=it.mime||'',n=(it.name||'').toLowerCase();
+  if(m.startsWith('image/'))return'🖼️';
+  if(m.startsWith('video/'))return'🎬';
+  if(m.startsWith('audio/'))return'🎵';
+  if(m==='application/pdf')return'📕';
+  if(/\.(zip|rar|7z|tar|gz)$/.test(n))return'🗜️';
+  if(/\.(doc|docx|odt)$/.test(n))return'📘';
+  if(/\.(xls|xlsx|csv|ods)$/.test(n))return'📗';
+  if(/\.(ppt|pptx)$/.test(n))return'📙';
+  if(m.startsWith('text/')||/\.(js|json|html|css|md|txt|py)$/.test(n))return'📄';
+  return'📎';
+}
+function childrenOf(id){return Object.entries(items).map(([k,v])=>({id:k,...v})).filter(i=>i.parent===id)}
+function descendants(id){let out=[];for(const c of childrenOf(id)){out.push(c);if(c.type==='folder')out=out.concat(descendants(c.id))}return out}
+function isInside(id,ancestor){let cur=id;while(cur&&cur!=='root'){if(cur===ancestor)return true;cur=items[cur]?.parent}return false}
+
+/* ---------- auth ---------- */
+const authErr = e => $('#authErr').textContent = e.message.replace('Firebase: ','');
+$('#signIn').onclick = () => auth.signInWithEmailAndPassword($('#email').value.trim(), $('#password').value).catch(authErr);
+$('#signUp').onclick = () => auth.createUserWithEmailAndPassword($('#email').value.trim(), $('#password').value).catch(authErr);
+$('#google').onclick = () => auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(authErr);
+$('#password').addEventListener('keydown', e => { if(e.key==='Enter') $('#signIn').click(); });
+$('#signOut').onclick = () => auth.signOut();
+
+auth.onAuthStateChanged(u => {
+  if(dbListener){db.ref(base).off('value',dbListener);dbListener=null}
+  stopMail();
+  stopChat();
+  user = u;
+  if(!u){$('#authOverlay').classList.remove('hidden');items={};return}
+  $('#authOverlay').classList.add('hidden');
+  $('#authErr').textContent='';
+  $('#userEmail').textContent = u.email || u.displayName || '';
+  $('#avatar').textContent = (u.email||u.displayName||'?')[0].toUpperCase();
+  base = 'users/'+u.uid+'/items'; blobs = 'users/'+u.uid+'/blobs';
+  cwd='root'; section='drive';
+  if(u.email) db.ref('emailIndex/'+encEmail(u.email)).set(u.uid).catch(()=>{});
+  startMail();
+  startChat();
+  dbListener = db.ref(base).on('value', snap => { items = snap.val() || {}; render(); }, err => toast('Database error: '+err.message));
+});
+
+/* ---------- render ---------- */
+function crumbsHTML(){
+  if(section!=='drive'||query) return `<span class="crumb">${query?'Search results':section==='starred'?'Starred':'Recent'}</span>`;
+  const chain=[];let cur=cwd;
+  while(cur&&cur!=='root'&&items[cur]){chain.unshift(cur);cur=items[cur].parent}
+  let h=`<button class="crumb" data-drop="root" data-go="root">My Drive</button>`;
+  chain.forEach(id=>{h+=`<span class="sep">›</span><button class="crumb" data-drop="${id}" data-go="${id}">${esc(items[id].name)}</button>`});
+  return h;
+}
+function card(it){
+  const thumb = it.type==='file' && (it.mime||'').startsWith('image/') && urlCache[it.id] ? `<img src="${urlCache[it.id]}" alt="">` : iconFor(it);
+  const star = it.starred?'⭐ ':'';
+  if(it.type==='folder') return `<div class="card folder" draggable="true" data-id="${it.id}" data-drop="${it.id}"><div class="thumb">${iconFor(it)}</div><div class="info"><div class="name">${star}${esc(it.name)}</div></div><button class="dots" data-menu="${it.id}">⋮</button></div>`;
+  return `<div class="card" draggable="true" data-id="${it.id}"><div class="thumb">${thumb}</div><div class="info"><div class="name" title="${esc(it.name)}">${star}${esc(it.name)}</div><span class="meta right">${fmtSize(it.size)}</span><button class="dots" data-menu="${it.id}">⋮</button></div></div>`;
+}
+function updateMeter(){
+  const used=Object.values(items).reduce((s,i)=>s+(i.size||0),0);
+  $('#usedText').textContent=fmtSize(used)+' of 1 GB used';
+  $('#usedBar').style.width=Math.min(100,used/(1024**3)*100)+'%';
+}
+function render(){
+  const isMail=section==='mail',isChat=section==='chat';
+  $('#mailPanel').style.display=isMail?'flex':'none';
+  $('#chatPanel').style.display=isChat?'flex':'none';
+  $('#toolbar').style.display=(isMail||isChat)?'none':'flex';
+  $('#files').style.display=(isMail||isChat)?'none':'block';
+  if(isMail){renderMail();updateMeter();return}
+  if(isChat){renderChat();updateMeter();return}
+  $('#crumbs').innerHTML = crumbsHTML();
+  let list = Object.entries(items).map(([id,v])=>({id,...v}));
+  if(query){const q=query.toLowerCase();list=list.filter(i=>i.name.toLowerCase().includes(q))}
+  else if(section==='starred') list=list.filter(i=>i.starred);
+  else if(section==='recent') list=list.filter(i=>i.type==='file').sort((a,b)=>b.created-a.created).slice(0,40);
+  else list=list.filter(i=>i.parent===cwd);
+  const folders=list.filter(i=>i.type==='folder').sort((a,b)=>a.name.localeCompare(b.name));
+  const files=list.filter(i=>i.type==='file');
+  if(section!=='recent') files.sort((a,b)=>a.name.localeCompare(b.name));
+  const box=$('#files');
+  box.className='files '+(view==='list'?'list':'');
+  if(!folders.length&&!files.length){
+    box.innerHTML=`<div class="empty"><div class="big">📂</div><p>${query?'No results found':section==='drive'?'Drop files here or use the New button':'Nothing here yet'}</p></div>`;
+  } else {
+    box.innerHTML=(folders.length?`<h4>Folders</h4><div class="grid">${folders.map(card).join('')}</div>`:'')+(files.length?`<h4>Files</h4><div class="grid">${files.map(card).join('')}</div>`:'');
+  }
+  const used=Object.values(items).reduce((s,i)=>s+(i.size||0),0);
+  $('#usedText').textContent=fmtSize(used)+' of 1 GB used';
+  $('#usedBar').style.width=Math.min(100,used/(1024**3)*100)+'%';
+  $('#viewToggle').textContent=view==='grid'?'☰ List':'▦ Grid';
+  loadThumbs();
+}
+function loadThumbs(){
+  document.querySelectorAll('.card[data-id]').forEach(c=>{
+    const id=c.dataset.id,it=items[id];
+    if(it&&it.type==='file'&&(it.mime||'').startsWith('image/')&&it.size<=1.5*1024*1024&&!urlCache[id]&&!thumbBusy[id]){
+      thumbBusy[id]=1;getUrl(id).then(()=>render()).catch(()=>{});
+    }
+  });
+}
+
+/* ---------- navigation / interaction ---------- */
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));b.classList.add('active');
+  section=b.dataset.sec;query='';$('#search').value='';cwd='root';render();
+});
+$('#search').oninput=e=>{query=e.target.value.trim();render()};
+$('#viewToggle').onclick=()=>{view=view==='grid'?'list':'grid';render()};
+$('#crumbs').onclick=e=>{const b=e.target.closest('[data-go]');if(b){cwd=b.dataset.go;render()}};
+
+$('#files').addEventListener('click',e=>{
+  const dots=e.target.closest('[data-menu]');
+  if(dots){e.stopPropagation();openMenu(dots.dataset.menu,dots.getBoundingClientRect().left,dots.getBoundingClientRect().bottom);return}
+  const c=e.target.closest('.card');if(!c)return;
+  openItem(c.dataset.id);
+});
+$('#files').addEventListener('contextmenu',e=>{
+  const c=e.target.closest('.card');
+  if(c){e.preventDefault();openMenu(c.dataset.id,e.clientX,e.clientY)}
+});
+function openItem(id){
+  const it=items[id];if(!it)return;
+  if(it.type==='folder'){
+    if(section!=='drive'||query){section='drive';query='';$('#search').value='';document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.sec==='drive'))}
+    cwd=id;render();
+  } else preview(id);
+}
+
+/* menu */
+let menuEl=null;
+function closeMenu(){if(menuEl){menuEl.remove();menuEl=null}}
+document.addEventListener('click',closeMenu);
+function openMenu(id,x,y,custom){
+  closeMenu();
+  const it=items[id];
+  const opts=custom||[
+    ['Open',()=>openItem(id)],
+    ...(it.type==='file'?[['Download',()=>download(id)]]:[]),
+    [it.starred?'Remove star':'Add star',()=>db.ref(base+'/'+id).update({starred:!it.starred})],
+    ['Rename',()=>rename(id)],
+    ['Delete',()=>remove(id),'danger']
+  ];
+  menuEl=document.createElement('div');menuEl.className='menu';
+  opts.forEach(([label,fn,cls])=>{const b=document.createElement('button');b.textContent=label;if(cls)b.className=cls;b.onclick=ev=>{ev.stopPropagation();closeMenu();fn()};menuEl.appendChild(b)});
+  document.body.appendChild(menuEl);
+  const r=menuEl.getBoundingClientRect();
+  menuEl.style.left=Math.min(x,innerWidth-r.width-8)+'px';
+  menuEl.style.top=Math.min(y,innerHeight-r.height-8)+'px';
+}
+$('#newBtn').onclick=e=>{
+  e.stopPropagation();
+  const r=e.currentTarget.getBoundingClientRect();
+  openMenu(null,r.left,r.bottom+4,[['📁  New folder',newFolder],['⬆️  Upload files',()=>$('#filePicker').click()],['✉️  New message',()=>openCompose()]]);
+};
+
+/* ---------- actions ---------- */
+function newFolder(){
+  const name=prompt('Folder name','Untitled folder');
+  if(!name||!name.trim())return;
+  const parent=section==='drive'?cwd:'root';
+  const id=db.ref(base).push().key;
+  db.ref(base+'/'+id).set({name:name.trim(),type:'folder',parent,created:Date.now()});
+}
+function rename(id){
+  const it=items[id];const name=prompt('Rename',it.name);
+  if(name&&name.trim()&&name.trim()!==it.name) db.ref(base+'/'+id).update({name:name.trim()});
+}
+async function remove(id){
+  const it=items[id];
+  const all=[{id,...it},...(it.type==='folder'?descendants(id):[])];
+  const nFiles=all.filter(i=>i.type==='file').length;
+  if(!confirm(`Delete "${it.name}"${it.type==='folder'?` and everything in it (${nFiles} file${nFiles===1?'':'s'})`:''}? This cannot be undone.`))return;
+  const upd={};
+  all.forEach(i=>{
+    upd['items/'+i.id]=null;
+    if(i.type==='file'){upd['blobs/'+i.id]=null;if(urlCache[i.id]){URL.revokeObjectURL(urlCache[i.id]);delete urlCache[i.id]}}
+  });
+  await db.ref('users/'+user.uid).update(upd);
+  toast('Deleted');
+}
+/* files are stored as base64 chunks in the Realtime Database (works on the free Spark plan) */
+async function getUrl(id){
+  if(urlCache[id])return urlCache[id];
+  const it=items[id];
+  const snap=await db.ref(blobs+'/'+id).once('value');
+  const v=snap.val()||{};
+  const parts=[];
+  for(let i=0;i<(it.chunks||0);i++){
+    const bin=atob(v[i]||'');
+    const u=new Uint8Array(bin.length);
+    for(let j=0;j<bin.length;j++)u[j]=bin.charCodeAt(j);
+    parts.push(u);
+  }
+  return urlCache[id]=URL.createObjectURL(new Blob(parts,{type:it.mime||'application/octet-stream'}));
+}
+async function download(id){
+  const it=items[id];toast('Preparing download…');
+  try{
+    const url=await getUrl(id);
+    const a=document.createElement('a');a.href=url;a.download=it.name;
+    document.body.appendChild(a);a.click();a.remove();
+  }catch(e){toast('Download failed: '+e.message)}
+}
+function move(id,target){
+  const it=items[id];
+  if(!it||it.parent===target||id===target)return;
+  if(it.type==='folder'&&(target==='root'?false:isInside(target,id)))return toast("Can't move a folder into itself");
+  db.ref(base+'/'+id).update({parent:target});
+  toast('Moved to '+(target==='root'?'My Drive':items[target].name));
+}
+
+/* ---------- drag & drop ---------- */
+let dragId=null;
+document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('.card[data-id]');if(c){dragId=c.dataset.id;e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move'}});
+document.addEventListener('dragend',()=>{dragId=null;document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'))});
+let dragDepth=0;
+const content=$('#content');
+const hasFiles=e=>section!=='mail'&&section!=='chat'&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files');
+content.addEventListener('dragenter',e=>{if(hasFiles(e)){dragDepth++;$('#dropzone').classList.add('on')}});
+content.addEventListener('dragleave',e=>{if(hasFiles(e)){dragDepth--;if(dragDepth<=0){dragDepth=0;$('#dropzone').classList.remove('on')}}});
+content.addEventListener('dragover',e=>{
+  e.preventDefault();
+  document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'));
+  if(dragId){const t=e.target.closest('[data-drop]');if(t)t.classList.add('dragover')}
+});
+content.addEventListener('drop',e=>{
+  e.preventDefault();dragDepth=0;$('#dropzone').classList.remove('on');
+  document.querySelectorAll('.dragover').forEach(x=>x.classList.remove('dragover'));
+  if(dragId){const t=e.target.closest('[data-drop]');if(t)move(dragId,t.dataset.drop);dragId=null;return}
+  if(hasFiles(e)) uploadFiles([...e.dataTransfer.files]);
+});
+
+/* ---------- uploads ---------- */
+const CHUNK=192*1024, MAX_SIZE=25*1024*1024; // 25 MB per file keeps you well inside Spark limits
+const toB64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result.split(',')[1]);r.onerror=rej;r.readAsDataURL(blob)});
+$('#filePicker').onchange=e=>{uploadFiles([...e.target.files]);e.target.value=''};
+$('#upClose').onclick=()=>$('#uploads').classList.remove('on');
+let activeUploads=0;
+function uploadFiles(files){
+  if(!files.length)return;
+  const parent=section==='drive'?cwd:'root';
+  $('#uploads').classList.add('on');
+  files.forEach(async file=>{
+    const row=document.createElement('div');row.className='row';
+    row.innerHTML=`<div class="name">${esc(file.name)}</div><div class="bar"><i></i></div>`;
+    $('#upList').prepend(row);
+    const label=row.querySelector('.name');
+    if(file.size>MAX_SIZE){label.textContent=file.name+' — too big (max '+fmtSize(MAX_SIZE)+')';label.style.color='var(--danger)';return}
+    activeUploads++;finishUp();
+    const id=db.ref(base).push().key;
+    const n=Math.ceil(file.size/CHUNK);
+    try{
+      for(let i=0;i<n;i++){
+        await db.ref(blobs+'/'+id+'/'+i).set(await toB64(file.slice(i*CHUNK,(i+1)*CHUNK)));
+        row.querySelector('i').style.width=((i+1)/n*100)+'%';
+      }
+      await db.ref(base+'/'+id).set({name:file.name,type:'file',parent,size:file.size,mime:file.type||'',chunks:n,created:Date.now()});
+      label.textContent='✓ '+file.name;row.querySelector('i').style.width='100%';
+    }catch(err){
+      db.ref(blobs+'/'+id).remove().catch(()=>{});
+      label.textContent=file.name+' — failed: '+err.message;label.style.color='var(--danger)';
+    }
+    activeUploads--;finishUp();
+  });
+}
+function finishUp(){
+  $('#upTitle').textContent=activeUploads?`Uploading ${activeUploads} item${activeUploads===1?'':'s'}`:'Uploads complete';
+}
+
+/* ---------- preview ---------- */
+let viewing=null;
+async function preview(id){
+  const it=items[id];viewing=id;
+  $('#vName').textContent=it.name;
+  const body=$('#vBody');
+  body.innerHTML='<div style="color:#fff">Loading…</div>';
+  $('#viewer').classList.add('on');
+  let url;
+  try{url=await getUrl(id)}catch(e){body.innerHTML='<div style="color:#fff">Failed to load file: '+esc(e.message)+'</div>';return}
+  if(viewing!==id)return;
+  body.innerHTML='';
+  const m=it.mime||'',n=it.name.toLowerCase();
+  if(m.startsWith('image/')){const i=document.createElement('img');i.src=url;body.appendChild(i)}
+  else if(m.startsWith('video/')){const v=document.createElement('video');v.src=url;v.controls=true;v.autoplay=true;body.appendChild(v)}
+  else if(m.startsWith('audio/')){const a=document.createElement('audio');a.src=url;a.controls=true;a.autoplay=true;body.appendChild(a)}
+  else if(m==='application/pdf'){const f=document.createElement('iframe');f.src=url;body.appendChild(f)}
+  else if(m.startsWith('text/')||/\.(txt|md|json|js|css|html|csv|py|log)$/.test(n)){
+    const pre=document.createElement('pre');body.appendChild(pre);
+    pre.textContent=(await (await fetch(url)).text()).slice(0,200000);
+  } else body.innerHTML=`<div style="color:#fff;text-align:center"><div style="font-size:80px">${iconFor(it)}</div><p>No preview available for this file type.</p></div>`;
+}
+function closeViewer(){$('#viewer').classList.remove('on');$('#vBody').innerHTML='';viewing=null}
+$('#vClose').onclick=closeViewer;
+$('#vDownload').onclick=()=>viewing&&download(viewing);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeViewer();closeCompose();closeNewChat()}});
+
+/* ---------- mail ---------- */
+const encEmail=e=>e.trim().toLowerCase().replace(/[.$#\[\]\/]/g,c=>({'.':',','$':'%24','#':'%23','[':'%5B',']':'%5D','/':'%2F'}[c]));
+let inbox={}, sent={}, mailBox='inbox', openMsg=null, mailRefs=[], inboxLoaded=false;
+
+function startMail(){
+  inboxLoaded=false;
+  const ib=db.ref('mail/'+user.uid+'/inbox'), sb=db.ref('mail/'+user.uid+'/sent');
+  const l1=ib.on('value',snap=>{
+    const next=snap.val()||{};
+    if(inboxLoaded) for(const [id,m] of Object.entries(next)) if(!inbox[id]&&!m.read) toast('✉️ New mail from '+m.from);
+    inbox=next;inboxLoaded=true;updateBadge();
+    if(section==='mail')renderMail();
+  },err=>toast('Mail error: '+err.message));
+  const l2=sb.on('value',snap=>{sent=snap.val()||{};if(section==='mail')renderMail()});
+  mailRefs=[[ib,l1],[sb,l2]];
+}
+function stopMail(){
+  mailRefs.forEach(([r,l])=>r.off('value',l));
+  mailRefs=[];inbox={};sent={};openMsg=null;updateBadge();
+}
+function updateBadge(){
+  const n=Object.values(inbox).filter(m=>!m.read).length;
+  const b=$('#navBadge');b.textContent=n;b.style.display=n?'inline-block':'none';
+  $('#unreadTab').textContent=n?'('+n+')':'';
+}
+function renderMail(){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.box===mailBox));
+  const src=mailBox==='inbox'?inbox:sent;
+  let list=Object.entries(src).map(([id,m])=>({id,...m})).sort((a,b)=>b.ts-a.ts);
+  if(query){const q=query.toLowerCase();list=list.filter(m=>((m.subject||'')+(m.body||'')+(m.from||'')+(m.to||'')).toLowerCase().includes(q))}
+  $('#mailItems').innerHTML=list.length?list.map(m=>`<div class="mitem ${m.id===openMsg?'sel':''} ${mailBox==='inbox'&&!m.read?'unread':''}" data-id="${m.id}"><div class="mfrom">${esc(mailBox==='inbox'?m.from:'To: '+m.to)}</div><div class="mdate">${fmtDate(m.ts)}</div><div class="msub">${esc(m.subject||'(no subject)')}</div><div class="mprev">${esc((m.body||'').trim().slice(0,80))}</div></div>`).join(''):`<div class="empty" style="margin-top:50px"><div class="big">📭</div><p>${query?'No results found':mailBox==='inbox'?'Your inbox is empty':'No sent messages'}</p></div>`;
+  const m=openMsg&&src[openMsg];
+  const r=$('#mailRead');
+  $('#mailPanel').classList.toggle('reading',!!m);
+  if(!m){openMsg=null;r.innerHTML='<div class="empty"><div class="big">✉️</div><p>Select a message to read</p></div>';return}
+  r.innerHTML=`<div class="racts"><button class="btn mback" data-act="back">← Back</button>${mailBox==='inbox'?'<button class="btn" data-act="reply">↩ Reply</button>':''}<button class="btn" data-act="del">🗑 Delete</button></div><h2>${esc(m.subject||'(no subject)')}</h2><div class="rmeta">From: ${esc(m.from)}<br>To: ${esc(m.to||user.email)}<br>${new Date(m.ts).toLocaleString()}</div><div class="rbody">${esc(m.body||'')}</div>`;
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{mailBox=t.dataset.box;openMsg=null;renderMail()});
+$('#mailItems').onclick=e=>{
+  const it=e.target.closest('.mitem');if(!it)return;
+  openMsg=it.dataset.id;
+  if(mailBox==='inbox'&&inbox[openMsg]&&!inbox[openMsg].read) db.ref('mail/'+user.uid+'/inbox/'+openMsg).update({read:true});
+  renderMail();
+};
+$('#mailRead').onclick=e=>{
+  const b=e.target.closest('[data-act]');if(!b||!openMsg)return;
+  const src=mailBox==='inbox'?inbox:sent,m=src[openMsg];
+  if(b.dataset.act==='back'){openMsg=null;renderMail()}
+  if(b.dataset.act==='del'){
+    if(!confirm('Delete this message?'))return;
+    db.ref('mail/'+user.uid+'/'+mailBox+'/'+openMsg).remove();openMsg=null;
+  }
+  if(b.dataset.act==='reply'){
+    const quoted='\n\n— '+m.from+' wrote:\n'+(m.body||'').split('\n').map(l=>'> '+l).join('\n');
+    openCompose(m.from,/^re:/i.test(m.subject||'')?m.subject:'Re: '+(m.subject||''),quoted);
+  }
+};
+$('#composeBtn').onclick=()=>openCompose();
+function openCompose(to='',subject='',body=''){
+  $('#cTo').value=to;$('#cSubject').value=subject;$('#cBody').value=body;$('#cErr').textContent='';
+  $('#composeModal').classList.add('on');
+  (to?$('#cBody'):$('#cTo')).focus();
+  if(to)$('#cBody').setSelectionRange(0,0);
+}
+function closeCompose(){$('#composeModal').classList.remove('on')}
+$('#cClose').onclick=closeCompose;
+$('#composeModal').addEventListener('mousedown',e=>{if(e.target.id==='composeModal')closeCompose()});
+$('#cSend').onclick=async()=>{
+  const err=$('#cErr');err.textContent='';
+  const toList=[...new Set($('#cTo').value.split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))];
+  const subject=$('#cSubject').value.trim().slice(0,200),body=$('#cBody').value.slice(0,10000);
+  if(!toList.length)return err.textContent='Enter at least one recipient.';
+  if(!subject&&!body.trim())return err.textContent='Write a subject or a message.';
+  const btn=$('#cSend');btn.disabled=true;btn.textContent='Sending…';
+  try{
+    const uids={};
+    for(const e of toList){
+      if(!/^\S+@\S+\.\S+$/.test(e)) throw new Error('"'+e+'" is not a valid email address.');
+      const s=await db.ref('emailIndex/'+encEmail(e)).once('value');
+      if(!s.exists()) throw new Error('No user found with the email '+e+' (they need to sign in to this drive once first).');
+      uids[e]=s.val();
+    }
+    const msg={from:user.email,fromUid:user.uid,to:toList.join(', '),subject:subject||'(no subject)',body:body||' ',ts:Date.now()};
+    for(const e of toList) await db.ref('mail/'+uids[e]+'/inbox').push({...msg,read:false});
+    await db.ref('mail/'+user.uid+'/sent').push(msg);
+    closeCompose();toast('Message sent');
+  }catch(e){err.textContent=e.message}
+  btn.disabled=false;btn.textContent='Send';
+};
+
+/* ---------- chat (Google Chat style): direct messages + spaces ---------- */
+const TS=firebase.database.ServerValue.TIMESTAMP;
+const REACTIONS=['👍','❤️','😂','😮','🎉','🙏'];
+let chats={}, userChats={}, chatRefs={}, activeChat=null, chatMsgs={}, msgQuery=null, msgListener=null, ucRef=null, ucListener=null, lastRendered=null, newChatType='dm';
+const nameOf=e=>(e||'').split('@')[0];
+const hue=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
+const avatar=(email,size=36)=>`<div class="av" style="width:${size}px;height:${size}px;background:hsl(${hue(email)} 55% 42%)">${esc((email||'?')[0].toUpperCase())}</div>`;
+const spaceAvatar=(size=36)=>`<div class="av sp" style="width:${size}px;height:${size}px;background:var(--accent-bg);color:var(--accent)">#</div>`;
+const linkify=t=>t.replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+const parseEmails=str=>[...new Set(str.split(/[,;\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean))];
+
+function otherEmail(m){const o=Object.entries(m.members||{}).find(([u])=>u!==user.uid);return o?o[1]:user.email}
+function chatTitle(m){
+  if(m.type==='space')return m.name||'Untitled space';
+  const o=Object.entries(m.members||{}).find(([u])=>u!==user.uid);
+  return o?nameOf(o[1]):'You';
+}
+function isUnread(id){
+  const m=chats[id];
+  return !!(m&&m.lastTs&&m.lastFromUid!==user.uid&&m.lastTs>((userChats[id]||{}).lastRead||0));
+}
+function updateChatBadge(){
+  const n=Object.keys(chats).filter(isUnread).length;
+  const b=$('#chatBadge');b.textContent=n;b.style.display=n?'inline-block':'none';
+}
+async function lookupUids(emails){
+  const out={};
+  for(const e of emails){
+    if(!/^\S+@\S+\.\S+$/.test(e)) throw new Error('"'+e+'" is not a valid email address.');
+    const s=await db.ref('emailIndex/'+encEmail(e)).once('value');
+    if(!s.exists()) throw new Error('No user found with the email '+e+' (they need to sign in to this drive once first).');
+    out[s.val()]=e;
+  }
+  return out;
+}
+
+function startChat(){
+  ucRef=db.ref('userChats/'+user.uid);
+  ucListener=ucRef.on('value',snap=>{
+    userChats=snap.val()||{};
+    Object.keys(userChats).forEach(id=>{
+      if(chatRefs[id])return;
+      const r=db.ref('chatMeta/'+id);
+      const l=r.on('value',s=>{
+        const m=s.val(),prev=chats[id];
+        if(!m){delete chats[id];if(activeChat===id)closeChat()}
+        else{
+          chats[id]=m;
+          if(prev&&m.lastTs&&m.lastTs!==prev.lastTs&&m.lastFromUid!==user.uid&&!(section==='chat'&&activeChat===id))
+            toast('💬 '+nameOf(m.lastFrom)+(m.type==='space'?' in '+chatTitle(m):'')+': '+(m.lastText||'').slice(0,40));
+        }
+        updateChatBadge();
+        if(section==='chat')renderChat();
+      },()=>{delete chats[id];updateChatBadge();if(section==='chat')renderChat()});
+      chatRefs[id]=[r,l];
+    });
+    Object.keys(chatRefs).forEach(id=>{
+      if(userChats[id])return;
+      chatRefs[id][0].off('value',chatRefs[id][1]);delete chatRefs[id];delete chats[id];
+      if(activeChat===id)closeChat();
+    });
+    updateChatBadge();
+    if(section==='chat')renderChat();
+  },err=>toast('Chat error: '+err.message));
+}
+function detachMsgs(){if(msgQuery){msgQuery.off('value',msgListener);msgQuery=null}chatMsgs={}}
+function stopChat(){
+  Object.values(chatRefs).forEach(([r,l])=>r.off('value',l));chatRefs={};
+  if(ucRef){ucRef.off('value',ucListener);ucRef=null}
+  detachMsgs();chats={};userChats={};activeChat=null;
+  updateChatBadge();
+}
+
+function renderChat(){
+  const q=(query||'').toLowerCase();
+  const arr=Object.entries(chats).filter(([id,m])=>!q||chatTitle(m).toLowerCase().includes(q))
+    .sort((a,b)=>(b[1].lastTs||b[1].created||0)-(a[1].lastTs||a[1].created||0));
+  const row=([id,m])=>{
+    const prev=m.lastText?((m.lastFromUid===user.uid?'You':nameOf(m.lastFrom))+': '+m.lastText):'No messages yet';
+    return `<div class="mitem chrow ${id===activeChat?'sel':''} ${isUnread(id)?'unread':''}" data-id="${id}"><div class="chr">${m.type==='space'?spaceAvatar():avatar(otherEmail(m))}<div class="chtxt"><div class="mfrom">${esc(chatTitle(m))}</div><div class="mprev">${esc(prev)}</div></div></div>${m.lastTs?`<div class="mdate">${fmtDate(m.lastTs)}</div>`:''}</div>`;
+  };
+  const spaces=arr.filter(([,m])=>m.type==='space'),dms=arr.filter(([,m])=>m.type!=='space');
+  $('#chatItems').innerHTML=arr.length
+    ?(spaces.length?'<div class="chgrp">Spaces</div>'+spaces.map(row).join(''):'')+(dms.length?'<div class="chgrp">Direct messages</div>'+dms.map(row).join(''):'')
+    :`<div class="empty" style="margin-top:50px"><div class="big">💬</div><p>${q?'No chats found':'No chats yet. Start one!'}</p></div>`;
+  renderChatHead();
+  if(activeChat&&isUnread(activeChat))
+    db.ref('userChats/'+user.uid+'/'+activeChat+'/lastRead').set(chats[activeChat].lastTs);
+}
+function renderChatHead(){
+  const m=activeChat&&chats[activeChat];
+  $('#chatPanel').classList.toggle('reading',!!activeChat);
+  $('#chEmpty').style.display=activeChat?'none':'grid';
+  $('#chWrap').style.display=activeChat?'flex':'none';
+  if(!activeChat)return;
+  if(!m){$('#chTitle').textContent='Loading…';$('#chSub').textContent='';return}
+  $('#chTitle').textContent=(m.type==='space'?'# ':'')+chatTitle(m);
+  const mem=Object.values(m.members||{});
+  $('#chSub').textContent=m.type==='space'?mem.length+' member'+(mem.length===1?'':'s')+': '+mem.map(nameOf).join(', '):otherEmail(m);
+  $('#chMenuBtn').style.display=m.type==='space'?'':'none';
+}
+function openChat(id){
+  if(section!=='chat'){
+    section='chat';query='';$('#search').value='';
+    document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.sec==='chat'));
+  }
+  detachMsgs();activeChat=id;lastRendered=null;
+  $('#chMsgs').innerHTML='';
+  msgQuery=db.ref('chatMsgs/'+id).orderByKey().limitToLast(150);
+  msgListener=msgQuery.on('value',snap=>{chatMsgs=snap.val()||{};renderMsgs()},err=>{
+    $('#chMsgs').innerHTML='<div class="cempty">Cannot load messages: '+esc(err.message)+'</div>';
+  });
+  render();
+  $('#chInput').focus();
+}
+function closeChat(){detachMsgs();activeChat=null;if(section==='chat')renderChat()}
+
+function renderMsgs(){
+  if(!activeChat)return;
+  const box=$('#chMsgs');
+  const atBottom=lastRendered!==activeChat||box.scrollHeight-box.scrollTop-box.clientHeight<100;
+  let html='',prev=null,prevDay='';
+  Object.entries(chatMsgs).forEach(([id,m])=>{
+    const d=new Date(m.ts||Date.now()),day=d.toDateString();
+    if(day!==prevDay){
+      html+=`<div class="dayd">${day===new Date().toDateString()?'Today':d.toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}</div>`;
+      prevDay=day;prev=null;
+    }
+    const grp=prev&&prev.uid===m.uid&&(d.getTime()-(prev.ts||0))<5*60000;
+    const rx=Object.entries(m.reactions||{}).map(([e,u])=>{
+      const n=Object.keys(u).length;
+      return n?`<button class="${u[user.uid]?'me':''}" data-rx="${esc(e)}" data-mid="${id}">${esc(e)} ${n}</button>`:'';
+    }).join('');
+    html+=`<div class="cm ${grp?'grp':''}">${grp?'<div class="avsp"></div>':avatar(m.from)}<div class="cb">${grp?'':`<div class="chh"><b>${esc(nameOf(m.from))}</b><span>${d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</span></div>`}<div class="ct">${linkify(esc(m.text))}</div>${rx?`<div class="rx">${rx}</div>`:''}</div><div class="macts"><button data-act="react" data-mid="${id}" title="Add reaction">😀</button>${m.uid===user.uid?`<button data-act="del" data-mid="${id}" title="Delete">🗑</button>`:''}</div></div>`;
+    prev={uid:m.uid,ts:m.ts};
+  });
+  box.innerHTML=html||'<div class="cempty">No messages yet. Say hi 👋</div>';
+  if(atBottom)box.scrollTop=box.scrollHeight;
+  lastRendered=activeChat;
+}
+function toggleRx(mid,em){
+  const has=chatMsgs[mid]&&chatMsgs[mid].reactions&&chatMsgs[mid].reactions[em]&&chatMsgs[mid].reactions[em][user.uid];
+  const r=db.ref('chatMsgs/'+activeChat+'/'+mid+'/reactions/'+em+'/'+user.uid);
+  has?r.remove():r.set(true);
+}
+$('#chMsgs').onclick=e=>{
+  const rx=e.target.closest('[data-rx]');
+  if(rx)return toggleRx(rx.dataset.mid,rx.dataset.rx);
+  const b=e.target.closest('[data-act]');if(!b)return;
+  if(b.dataset.act==='del')db.ref('chatMsgs/'+activeChat+'/'+b.dataset.mid).remove();
+  if(b.dataset.act==='react'){
+    e.stopPropagation();
+    const r=b.getBoundingClientRect();
+    openMenu(null,Math.max(8,r.left-80),r.bottom,REACTIONS.map(em=>[em,()=>toggleRx(b.dataset.mid,em)]));
+  }
+};
+async function sendChat(){
+  const ta=$('#chInput'),text=ta.value.trim().slice(0,4000);
+  if(!text||!activeChat)return;
+  const id=activeChat;
+  ta.value='';ta.style.height='auto';
+  try{
+    const mid=db.ref('chatMsgs/'+id).push().key;
+    await db.ref('chatMsgs/'+id+'/'+mid).set({uid:user.uid,from:user.email,text,ts:TS});
+    await db.ref('chatMeta/'+id).update({lastTs:TS,lastText:text.slice(0,100),lastFrom:user.email,lastFromUid:user.uid});
+  }catch(e){toast('Send failed: '+e.message);ta.value=text}
+}
+$('#chSend').onclick=sendChat;
+$('#chInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat()}});
+$('#chInput').addEventListener('input',e=>{const t=e.target;t.style.height='auto';t.style.height=Math.min(120,t.scrollHeight)+'px'});
+$('#chatItems').onclick=e=>{const r=e.target.closest('.chrow');if(r)openChat(r.dataset.id)};
+$('#chBack').onclick=closeChat;
+
+/* new chat / space */
+$('#newChatBtn').onclick=e=>{
+  e.stopPropagation();
+  const r=e.currentTarget.getBoundingClientRect();
+  openMenu(null,r.left,r.bottom+4,[['💬  New direct message',()=>openNewChat('dm')],['👥  New space',()=>openNewChat('space')]]);
+};
+function openNewChat(type){
+  newChatType=type;
+  $('#nTitle').textContent=type==='dm'?'New direct message':'New space';
+  $('#nName').style.display=type==='dm'?'none':'';
+  $('#nMembers').placeholder=type==='dm'?'Their email':'People to add: emails separated by commas';
+  $('#nName').value='';$('#nMembers').value='';$('#nErr').textContent='';
+  $('#chatModal').classList.add('on');
+  (type==='dm'?$('#nMembers'):$('#nName')).focus();
+}
+function closeNewChat(){$('#chatModal').classList.remove('on')}
+$('#nClose').onclick=closeNewChat;
+$('#chatModal').addEventListener('mousedown',e=>{if(e.target.id==='chatModal')closeNewChat()});
+$('#nCreate').onclick=async()=>{
+  const err=$('#nErr');err.textContent='';
+  const emails=parseEmails($('#nMembers').value),name=$('#nName').value.trim();
+  if(newChatType==='dm'&&emails.length!==1)return err.textContent='Enter exactly one email.';
+  if(newChatType==='space'&&!name)return err.textContent='Give the space a name.';
+  const btn=$('#nCreate');btn.disabled=true;
+  try{
+    const others=await lookupUids(emails);
+    const members={[user.uid]:user.email,...others};
+    let id;
+    if(newChatType==='dm'){
+      const other=Object.keys(others)[0];
+      id='dm_'+[user.uid,other].sort().join('_');
+    } else id=db.ref('chatMeta').push().key;
+    if(!userChats[id]){
+      await db.ref('chatMeta/'+id).update({type:newChatType,name:newChatType==='space'?name:null,members,created:TS,createdBy:user.uid});
+      await Promise.all(Object.keys(members).map(u=>db.ref('userChats/'+u+'/'+id).update({lastRead:0})));
+    }
+    closeNewChat();openChat(id);
+  }catch(e){err.textContent=e.message}
+  btn.disabled=false;
+};
+
+/* space options */
+$('#chMenuBtn').onclick=e=>{
+  e.stopPropagation();
+  const id=activeChat,m=chats[id];if(!m)return;
+  const r=e.currentTarget.getBoundingClientRect();
+  openMenu(null,r.left-120,r.bottom,[
+    ['Add people',async()=>{
+      const raw=prompt('Emails to add (comma-separated)');if(!raw)return;
+      try{
+        const found=await lookupUids(parseEmails(raw)),upd={},fresh=[];
+        Object.entries(found).forEach(([u,em])=>{upd['members/'+u]=em;if(!(m.members||{})[u])fresh.push(u)});
+        await db.ref('chatMeta/'+id).update(upd);
+        await Promise.all(fresh.map(u=>db.ref('userChats/'+u+'/'+id).update({lastRead:0})));
+        toast('People added');
+      }catch(err){toast(err.message)}
+    }],
+    ['Rename space',()=>{const n=prompt('Space name',m.name||'');if(n&&n.trim())db.ref('chatMeta/'+id).update({name:n.trim().slice(0,60)})}],
+    ['Leave space',async()=>{
+      if(!confirm('Leave "'+chatTitle(m)+'"?'))return;
+      try{
+        await db.ref('chatMeta/'+id+'/members/'+user.uid).remove();
+        await db.ref('userChats/'+user.uid+'/'+id).remove();
+      }catch(err){toast(err.message)}
+    },'danger']
+  ]);
+};
+
+</script>
+</body>
+</html>
