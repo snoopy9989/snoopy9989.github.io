@@ -317,6 +317,20 @@ header,.main{zoom:var(--zoom,1)}
 .commentsPanel button:disabled,.commentsPanel textarea:disabled{opacity:.5;cursor:not-allowed}
 @media(max-width:760px){.commentsPanel{width:min(100vw,380px)}}
 @media(max-width:760px){.mlist{width:100%}.mread{display:none;padding:16px}.mail.reading .mlist{display:none}.mail.reading .mread{display:block}.mback{display:inline-block}aside{display:none}.logo{min-width:0}.userbox span{display:none}}
+
+/* Dark-mode text contrast: keep interface text light across all dark palettes. */
+:root[data-theme="dark"],:root[data-theme="midnight"],:root[data-theme="ocean"]{color-scheme:dark}
+:root[data-theme="dark"] body,:root[data-theme="midnight"] body,:root[data-theme="ocean"] body{color:var(--text)}
+:root[data-theme="dark"] :is(.meta,.userbox,.meter,.files h4,.empty,.dstatus,.dfoot,.chh span,.dayd,.chgrp,.mread .rmeta,.mitem .mprev,.mitem .mdate,.setrow .val),
+:root[data-theme="midnight"] :is(.meta,.userbox,.meter,.files h4,.empty,.dstatus,.dfoot,.chh span,.dayd,.chgrp,.mread .rmeta,.mitem .mprev,.mitem .mdate,.setrow .val),
+:root[data-theme="ocean"] :is(.meta,.userbox,.meter,.files h4,.empty,.dstatus,.dfoot,.chh span,.dayd,.chgrp,.mread .rmeta,.mitem .mprev,.mitem .mdate,.setrow .val){color:var(--muted)}
+:root[data-theme="dark"] :is(input,textarea,select)::placeholder,:root[data-theme="midnight"] :is(input,textarea,select)::placeholder,:root[data-theme="ocean"] :is(input,textarea,select)::placeholder{color:var(--muted);opacity:1}
+:root[data-theme="dark"] .dpage blockquote,:root[data-theme="midnight"] .dpage blockquote,:root[data-theme="ocean"] .dpage blockquote{color:var(--pg-text,#202124)}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-theme="rose"]):not([data-theme="dark"]):not([data-theme="midnight"]):not([data-theme="ocean"]) {color-scheme:dark}
+  :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-theme="rose"]):not([data-theme="dark"]):not([data-theme="midnight"]):not([data-theme="ocean"]) .dpage blockquote{color:var(--pg-text,#202124)}
+  :root:not([data-theme="light"]):not([data-theme="sepia"]):not([data-theme="rose"]):not([data-theme="dark"]):not([data-theme="midnight"]):not([data-theme="ocean"]) :is(input,textarea,select)::placeholder{color:var(--muted);opacity:1}
+}
 </style>
 </head>
 <body>
@@ -1629,7 +1643,7 @@ $('#commentList').addEventListener('click',async e=>{
       await commentRef.child(id+'/replies/'+rid).set({text:body,authorUid:user.uid,authorEmail:user.email,created:Date.now()});
     }else if(b.dataset.action==='resolve'){
       if(!(commentCtx.role==='owner'||commentCtx.role==='edit'||c.authorUid===user.uid))return;
-      await commentRef.child(id).update({resolved:!c.resolved});
+      await commentRef.child(id+'/resolved').set(!c.resolved);
     }else if(b.dataset.action==='delete'){
       if(!(commentCtx.role==='owner'||c.authorUid===user.uid))return;
       if(confirm('Delete this comment thread?'))await commentRef.child(id).remove();
