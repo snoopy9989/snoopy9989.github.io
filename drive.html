@@ -290,6 +290,32 @@ header,.main{zoom:var(--zoom,1)}
 #avatar{cursor:pointer;background-size:cover;background-position:center}
 @media(max-width:760px){.dpage{padding:24px;min-height:80vh}}
 @media(max-width:760px){.chat.reading .mlist{display:none}.chat:not(.reading) .cconv{display:none}}
+/* commenter role and threaded comments */
+.commentsPanel{position:fixed;right:0;top:0;bottom:0;width:min(360px,94vw);padding:0;gap:0;flex-shrink:0;background:var(--panel);color:var(--text);border-left:1px solid var(--line);box-shadow:var(--shadow);z-index:88;display:none;flex-direction:column;min-height:0}
+.commentsPanel.on{display:flex}
+.commentsHd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 14px 12px;border-bottom:1px solid var(--line)}
+.commentsHdActions{display:flex;align-items:center;gap:6px}
+.commentsHdActions select{border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text);padding:5px 7px}
+.commentsTarget{padding:10px 14px;background:var(--hover);font-size:13px;overflow-wrap:anywhere}
+.commentComposer{padding:12px 14px;border-bottom:1px solid var(--line)}
+.commentComposer textarea,.commentReplyInput{width:100%;resize:vertical;min-height:72px;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:13px;outline:0}
+.commentComposeFoot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+.commentList{flex:1;overflow:auto;padding:8px 12px 20px}
+.commentThread{border:1px solid var(--line);border-radius:10px;padding:11px;margin:7px 0;background:var(--panel)}
+.commentAnchor{font-size:12px;color:var(--accent);border-left:3px solid var(--accent);padding-left:7px;margin-bottom:7px;overflow-wrap:anywhere}
+.commentBy{display:flex;justify-content:space-between;gap:8px;font-size:12px;margin-bottom:6px}
+.commentBy span{color:var(--muted);font-size:11px;white-space:nowrap}
+.commentBody{font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.commentActions{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.commentActions button{font-size:12px;color:var(--accent);padding:3px 0}
+.commentActions button.danger{color:var(--danger)}
+.commentReply{margin:8px 0 0 12px;padding-left:10px;border-left:2px solid var(--line)}
+.commentReply .commentBy{margin-bottom:4px}
+.commentReplyInput{min-height:54px;margin-top:8px}
+.commentReplySend{margin-top:5px}
+.commentResolved{font-size:11px;color:var(--muted);background:var(--hover);padding:2px 7px;border-radius:10px}
+.commentsPanel button:disabled,.commentsPanel textarea:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:760px){.commentsPanel{width:min(100vw,380px)}}
 @media(max-width:760px){.mlist{width:100%}.mread{display:none;padding:16px}.mail.reading .mlist{display:none}.mail.reading .mread{display:block}.mback{display:inline-block}aside{display:none}.logo{min-width:0}.userbox span{display:none}}
 </style>
 </head>
@@ -392,6 +418,7 @@ header,.main{zoom:var(--zoom,1)}
     <span class="ms fill dhead-ic k-doc" aria-hidden="true">description</span>
     <div class="dtitlewrap"><input id="dTitle" maxlength="200" placeholder="Untitled document"><div class="dstatus" id="dStatus"></div></div>
     <button class="btn" id="dFile">File <span class="ms" aria-hidden="true">arrow_drop_down</span></button>
+    <button class="btn" id="dComments"><span class="ms" aria-hidden="true">comment</span> Comments</button>
     <button class="btn primary" id="dShare"><span class="ms" aria-hidden="true">person_add</span> Share</button>
   </div>
   <div class="dtool" id="dTool">
@@ -412,17 +439,30 @@ header,.main{zoom:var(--zoom,1)}
 <div class="modal" id="shareModal">
   <div class="mbox">
     <div class="mh"><b id="shHead">Share document</b><button id="shClose" title="Close"><span class="ms" aria-hidden="true">close</span></button></div>
-    <div style="display:flex;gap:8px"><input id="shEmail" placeholder="Add people by email" style="flex:1"><select id="shRole" style="border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);padding:0 8px"><option value="edit">Editor</option><option value="view">Viewer</option></select><button class="btn primary" id="shAdd">Add</button></div>
+    <div style="display:flex;gap:8px"><input id="shEmail" placeholder="Add people by email" style="flex:1"><select id="shRole" style="border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);padding:0 8px"><option value="edit">Editor</option><option value="comment">Commenter</option><option value="view">Viewer</option></select><button class="btn primary" id="shAdd">Add</button></div>
     <div class="err" id="shErr"></div>
     <div id="shList"></div>
   </div>
 </div>
+<aside class="commentsPanel" id="commentsPanel" aria-label="Comments">
+  <div class="commentsHd">
+    <div><b>Comments</b><div class="meta" id="commentsSub">Discussion on this file</div></div>
+    <div class="commentsHdActions"><select id="commentFilter" aria-label="Filter comments"><option value="open">Open</option><option value="all">All</option><option value="resolved">Resolved</option></select><button class="dots" id="commentsClose" title="Close comments"><span class="ms" aria-hidden="true">close</span></button></div>
+  </div>
+  <div class="commentsTarget" id="commentsTarget"></div>
+  <div class="commentComposer" id="commentComposer">
+    <textarea id="commentText" rows="3" maxlength="4000" placeholder="Add a comment…"></textarea>
+    <div class="commentComposeFoot"><span class="meta" id="commentPermission"></span><button class="btn primary" id="commentPost">Comment</button></div>
+  </div>
+  <div class="commentList" id="commentList"><div class="empty">Loading comments…</div></div>
+</aside>
 <div class="docEd" id="xEd">
   <div class="dtop">
     <button class="btn" id="xBack" title="Back to Drive"><span class="ms" aria-hidden="true">arrow_back</span></button>
     <span class="ms fill dhead-ic k-sheet" aria-hidden="true">table_chart</span>
     <div class="dtitlewrap"><input id="xTitle" maxlength="200" placeholder="Untitled spreadsheet"><div class="dstatus" id="xStatus"></div></div>
     <button class="btn" id="xFile">File <span class="ms" aria-hidden="true">arrow_drop_down</span></button>
+    <button class="btn" id="xComments"><span class="ms" aria-hidden="true">comment</span> Comments</button>
     <button class="btn primary" id="xShare"><span class="ms" aria-hidden="true">person_add</span> Share</button>
   </div>
   <div class="dtool" id="xTool">
@@ -448,6 +488,7 @@ header,.main{zoom:var(--zoom,1)}
     <div class="dtitlewrap"><input id="lTitle" maxlength="200" placeholder="Untitled presentation"><div class="dstatus" id="lStatus"></div></div>
     <button class="btn" id="lPresent"><span class="ms fill" aria-hidden="true">play_arrow</span><span class="lbl"> Present</span></button>
     <button class="btn" id="lFile">File <span class="ms" aria-hidden="true">arrow_drop_down</span></button>
+    <button class="btn" id="lComments"><span class="ms" aria-hidden="true">comment</span> Comments</button>
     <button class="btn primary" id="lShare"><span class="ms" aria-hidden="true">person_add</span> Share</button>
   </div>
   <div class="dtool" id="lTool">
@@ -532,6 +573,8 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 let user = null, base = null, blobs = null, urlCache = {}, thumbBusy = {}, items = {}, cwd = 'root', section = 'drive', view = 'grid', query = '', dbListener = null;
+const canEditRole = role => role === 'owner' || role === 'edit';
+const roleStatus = role => role === 'comment' ? 'Comment only' : role === 'view' ? 'View only' : 'All changes saved';
 
 /* ---------- helpers ---------- */
 function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3000)}
@@ -1284,13 +1327,14 @@ function openDoc(id){
     if(!m){toast('This document no longer exists');closeDoc(true);return}
     d.meta=m;
     d.role=m.owner===user.uid?'owner':(((m.members||{})[user.uid]||{}).role||'view');
+    if(commentCtx&&commentCtx.id===d.id){commentCtx.role=d.role;renderComments()}
     if(document.activeElement!==$('#dTitle'))$('#dTitle').value=m.title||'';
-    const canEdit=d.role!=='view';
+    const canEdit=canEditRole(d.role);
     dPage.contentEditable=d.loaded&&canEdit?'true':'false';
     $('#dTool').classList.toggle('ro',!canEdit);
     $('#dTitle').readOnly=d.role!=='owner';
     $('#dShare').style.display=d.role==='owner'?'':'none';
-    if(!canEdit)$('#dStatus').textContent='View only';
+    if(!canEdit)$('#dStatus').textContent=roleStatus(d.role);
   },err=>{toast('Cannot open document: '+err.message);closeDoc(true)});
   d.bodyRef=db.ref('docBody/'+id);
   d.bodyL=d.bodyRef.on('value',s=>{
@@ -1299,9 +1343,9 @@ function openDoc(id){
     if(!d.loaded){
       d.loaded=true;
       dPage.innerHTML=sanitize(b.html||'<p><br></p>');
-      dPage.contentEditable=d.role&&d.role!=='view'?'true':'false';
-      $('#dStatus').textContent=d.role==='view'?'View only':'All changes saved';
-      if(d.role!=='view')dPage.focus();
+      dPage.contentEditable=canEditRole(d.role)?'true':'false';
+      $('#dStatus').textContent=roleStatus(d.role);
+      if(canEditRole(d.role))dPage.focus();
     }else if(b.sid!==SID&&!d.dirty){
       const c=document.activeElement===dPage?getCaret():null;
       dPage.innerHTML=sanitize(b.html||'');
@@ -1313,6 +1357,7 @@ function openDoc(id){
 }
 async function closeDoc(force){
   const d=curDoc;if(!d)return;
+  if(commentCtx&&commentCtx.id===d.id)closeComments();
   if(!force)await saveNow();
   clearTimeout(d.saveT);clearTimeout(d.titleT);
   d.metaRef.off('value',d.metaL);d.bodyRef.off('value',d.bodyL);
@@ -1327,12 +1372,12 @@ function updateWords(){
   $('#dWords').textContent=(t?t.split(/\s+/).length:0)+' words · '+t.length+' characters';
 }
 function scheduleSave(){
-  const d=curDoc;if(!d||!d.loaded||d.role==='view')return;
+  const d=curDoc;if(!d||!d.loaded||!canEditRole(d.role))return;
   d.dirty=true;$('#dStatus').textContent='Saving…';
   clearTimeout(d.saveT);d.saveT=setTimeout(saveNow,800);
 }
 async function saveNow(){
-  const d=curDoc;if(!d||!d.dirty)return;
+  const d=curDoc;if(!d||!d.dirty||!canEditRole(d.role))return;
   clearTimeout(d.saveT);
   const html=dPage.innerHTML||'<p><br></p>';
   if(html.length>900000){$('#dStatus').textContent='Too large to save';toast('Document is too large to save (limit about 900 KB)');return}
@@ -1343,6 +1388,7 @@ async function saveNow(){
 }
 dPage.addEventListener('input',()=>{scheduleSave();updateWords()});
 dPage.addEventListener('paste',e=>{
+  if(!curDoc||!canEditRole(curDoc.role))return;
   e.preventDefault();
   const html=e.clipboardData.getData('text/html'),txt=e.clipboardData.getData('text/plain');
   if(html)document.execCommand('insertHTML',false,sanitize(html));else document.execCommand('insertText',false,txt);
@@ -1373,7 +1419,7 @@ function updateToolbarState(){
   });
 }
 function exec(cmd,val){
-  if(!curDoc||curDoc.role==='view')return;
+  if(!curDoc||!canEditRole(curDoc.role))return;
   dPage.focus();
   if(savedRange){const sel=getSelection();sel.removeAllRanges();sel.addRange(savedRange)}
   document.execCommand('styleWithCSS',false,cmd==='foreColor'||cmd==='hiliteColor');
@@ -1440,6 +1486,7 @@ $('#dFile').onclick=e=>{
 
 /* sharing */
 $('#dShare').onclick=()=>curDoc&&openShare(curDoc.id);
+$('#dComments').onclick=()=>{const c=commentContext();if(c)openComments(c)};
 let shareKind='doc';
 const sharePath=id=>(shareKind==='file'?'fileMeta/':'docMeta/')+id;
 function ensureFileMeta(id){
@@ -1464,7 +1511,7 @@ async function openShare(id){
     const m=s.val();if(!m){closeShare();return}
     shareMeta=m;
     const rows=[`<div class="shrow">${avatar(m.ownerEmail,30)}<div class="shn">${esc(m.ownerEmail)}</div><span class="meta">Owner</span></div>`];
-    Object.entries(m.members||{}).forEach(([uid,v])=>rows.push(`<div class="shrow">${avatar(v.email,30)}<div class="shn">${esc(v.email)}</div>${shareKind==='file'?'<span class="meta">Can view</span>':`<select data-role="${uid}"><option value="edit" ${v.role==='edit'?'selected':''}>Editor</option><option value="view" ${v.role!=='edit'?'selected':''}>Viewer</option></select>`}<button class="dots" data-rm="${uid}" title="Remove access">${ic('close')}</button></div>`));
+    Object.entries(m.members||{}).forEach(([uid,v])=>rows.push(`<div class="shrow">${avatar(v.email,30)}<div class="shn">${esc(v.email)}</div>${shareKind==='file'?'<span class="meta">Can view</span>':`<select data-role="${uid}"><option value="edit" ${v.role==='edit'?'selected':''}>Editor</option><option value="comment" ${v.role==='comment'?'selected':''}>Commenter</option><option value="view" ${v.role==='view'||!v.role?'selected':''}>Viewer</option></select>`}<button class="dots" data-rm="${uid}" title="Remove access">${ic('close')}</button></div>`));
     $('#shList').innerHTML=rows.join('');
   },err=>{$('#shList').textContent='Cannot load sharing: '+err.message});
 }
@@ -1499,6 +1546,97 @@ $('#shList').addEventListener('click',async e=>{
     await db.ref(sharePath(id)+'/members/'+uid).remove();
     await db.ref('sharedDocs/'+uid+'/'+id).remove();
   }catch(err){toast(err.message)}
+});
+
+/* ---------- threaded comments for Docs, Sheets and Slides ---------- */
+let commentCtx=null,commentRef=null,commentListener=null,commentData={};
+function commentContext(){
+  if(curDoc){
+    let anchor='Document';
+    try{const sel=getSelection();if(sel&&dPage.contains(sel.anchorNode)&&sel.toString().trim())anchor='“'+sel.toString().trim().slice(0,180)+'”'}catch{}
+    return{id:curDoc.id,kind:'doc',role:curDoc.role,anchor};
+  }
+  if(cs&&cs.kind==='sheet'){
+    const ss=sh(),R=selRect();
+    const a=addrOf(XS.cur.r,XS.cur.c),b=addrOf(R.r2,R.c2);
+    return{id:cs.id,kind:'sheet',role:cs.role,anchor:`${ss.name||'Sheet'}!${a===b?a:a+':'+b}`};
+  }
+  if(cs&&cs.kind==='slide'){
+    let anchor='Slide '+(SL.i+1);
+    const el=selEl();
+    if(el&&el.t==='text'){
+      const tmp=document.createElement('div');tmp.innerHTML=sanitize(el.html||'');
+      const label=tmp.textContent.trim();if(label)anchor+=' · '+label.slice(0,120);
+    }
+    return{id:cs.id,kind:'slide',role:cs.role,anchor};
+  }
+  return null;
+}
+function closeComments(){
+  if(commentRef&&commentListener)commentRef.off('value',commentListener);
+  commentRef=null;commentListener=null;commentCtx=null;commentData={};
+  $('#commentsPanel').classList.remove('on');
+}
+function openComments(ctx){
+  closeComments();commentCtx=ctx;commentData={};
+  $('#commentsTarget').textContent='On: '+ctx.anchor;
+  $('#commentsSub').textContent=ctx.kind==='doc'?'Document discussion':ctx.kind==='sheet'?'Spreadsheet discussion':'Presentation discussion';
+  $('#commentsPanel').classList.add('on');
+  renderComments();
+  commentRef=db.ref('docComments/'+ctx.id);
+  commentListener=commentRef.on('value',snap=>{commentData=snap.val()||{};renderComments()},err=>{
+    $('#commentList').innerHTML='<div class="empty">Comments are unavailable. Check your Firebase database rules for docComments. '+esc(err.message)+'</div>';
+  });
+}
+function commentCanWrite(){return !!commentCtx&&['owner','edit','comment'].includes(commentCtx.role)}
+function renderComments(){
+  if(!commentCtx)return;
+  const canWrite=commentCanWrite();
+  $('#commentText').disabled=!canWrite;
+  $('#commentPost').disabled=!canWrite;
+  $('#commentPermission').textContent=canWrite?'':(commentCtx.role==='view'?'Viewers cannot add comments':'');
+  const filter=$('#commentFilter').value;
+  const list=Object.entries(commentData||{}).map(([id,c])=>({id,...c})).sort((a,b)=>(b.created||0)-(a.created||0));
+  const shown=list.filter(c=>filter==='all'||(filter==='resolved'?!!c.resolved:!c.resolved));
+  if(!shown.length){$('#commentList').innerHTML='<div class="empty">'+(filter==='open'?'No open comments.':'No comments yet.')+'</div>';return}
+  $('#commentList').innerHTML=shown.map(c=>{
+    const canResolve=commentCtx.role==='owner'||commentCtx.role==='edit'||c.authorUid===user.uid;
+    const canDelete=commentCtx.role==='owner'||c.authorUid===user.uid;
+    const replies=Object.entries(c.replies||{}).sort((a,b)=>(a[1].created||0)-(b[1].created||0)).map(([rid,r])=>`<div class="commentReply"><div class="commentBy"><b>${esc(r.authorEmail||'Someone')}</b><span>${r.created?new Date(r.created).toLocaleString():''}</span></div><div class="commentBody">${esc(r.text||'')}</div></div>`).join('');
+    return `<article class="commentThread" data-thread="${esc(c.id)}"><div class="commentAnchor">${esc(c.anchor||'Comment')}</div><div class="commentBy"><b>${esc(c.authorEmail||'Someone')}</b><span>${c.created?new Date(c.created).toLocaleString():''}</span></div><div class="commentBody">${esc(c.text||'')}</div>${replies}${c.resolved?'<div class="commentActions"><span class="commentResolved">Resolved</span></div>':''}<div class="commentActions">${canWrite?'<button data-action="reply">Reply</button>':''}${canResolve?`<button data-action="resolve">${c.resolved?'Reopen':'Resolve'}</button>`:''}${canDelete?'<button class="danger" data-action="delete">Delete</button>':''}</div>${canWrite?'<textarea class="commentReplyInput" maxlength="2000" placeholder="Reply…"></textarea><div class="commentActions commentReplySend"><button data-action="send-reply">Send reply</button></div>':''}</article>`;
+  }).join('');
+}
+$('#commentFilter').onchange=renderComments;
+$('#commentsClose').onclick=closeComments;
+$('#commentPost').onclick=async()=>{
+  const textBody=$('#commentText').value.trim();
+  if(!textBody||!commentCtx||!commentCanWrite())return;
+  try{
+    const id=commentRef.push().key;
+    await commentRef.child(id).set({anchor:commentCtx.anchor,kind:commentCtx.kind,text:textBody,authorUid:user.uid,authorEmail:user.email,created:Date.now(),resolved:false});
+    $('#commentText').value='';
+  }catch(e){toast('Could not add comment: '+e.message)}
+};
+$('#commentList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-action]');if(!b||!commentCtx||!commentRef)return;
+  const thread=b.closest('[data-thread]');if(!thread)return;
+  const id=thread.dataset.thread,c=commentData[id];if(!c)return;
+  try{
+    if(b.dataset.action==='send-reply'){
+      if(!commentCanWrite())return;
+      const ta=thread.querySelector('.commentReplyInput'),body=(ta&&ta.value||'').trim();if(!body)return;
+      const rid=commentRef.child(id+'/replies').push().key;
+      await commentRef.child(id+'/replies/'+rid).set({text:body,authorUid:user.uid,authorEmail:user.email,created:Date.now()});
+    }else if(b.dataset.action==='resolve'){
+      if(!(commentCtx.role==='owner'||commentCtx.role==='edit'||c.authorUid===user.uid))return;
+      await commentRef.child(id).update({resolved:!c.resolved});
+    }else if(b.dataset.action==='delete'){
+      if(!(commentCtx.role==='owner'||c.authorUid===user.uid))return;
+      if(confirm('Delete this comment thread?'))await commentRef.child(id).remove();
+    }else if(b.dataset.action==='reply'){
+      const ta=thread.querySelector('.commentReplyInput');if(ta)ta.focus();
+    }
+  }catch(err){toast('Comment action failed: '+err.message)}
 });
 
 /* save a file someone shared with you into your own drive */
@@ -1853,11 +1991,12 @@ function csOpen(id,kind,ed){
     if(!m){toast('This file no longer exists');csClose(true);return}
     d.meta=m;
     d.role=m.owner===user.uid?'owner':(((m.members||{})[user.uid]||{}).role||'view');
+    if(commentCtx&&commentCtx.id===d.id){commentCtx.role=d.role;renderComments()}
     if(document.activeElement!==ed.title)ed.title.value=m.title||'';
     ed.title.readOnly=d.role!=='owner';
     ed.share.style.display=d.role==='owner'?'':'none';
-    ed.root.classList.toggle('ro',d.role==='view');
-    if(d.role==='view')ed.status.textContent='View only';
+    ed.root.classList.toggle('ro',!canEditRole(d.role));
+    if(!canEditRole(d.role))ed.status.textContent=roleStatus(d.role);
     ed.onRole(d.role);
   },err=>{toast('Cannot open file: '+err.message);csClose(true)});
   d.bodyRef=db.ref('docBody/'+id);
@@ -1865,18 +2004,18 @@ function csOpen(id,kind,ed){
     if(cs!==d)return;
     const b=s.val()||{html:''};
     let data=null;try{data=b.html?JSON.parse(b.html):null}catch{}
-    if(!d.loaded){d.loaded=true;ed.load(data,false);ed.status.textContent=d.role==='view'?'View only':'All changes saved'}
+    if(!d.loaded){d.loaded=true;ed.load(data,false);ed.status.textContent=roleStatus(d.role)}
     else if(b.sid!==SID&&!d.dirty&&!ed.busy()){ed.load(data,true)}
     if(b.updated)ed.edited.textContent='Last edited '+new Date(b.updated).toLocaleString()+(b.byEmail&&b.sid!==SID?' by '+nameOf(b.byEmail):'');
   },err=>{toast('Cannot load file: '+err.message);csClose(true)});
 }
 function csDirty(){
-  const d=cs;if(!d||!d.loaded||d.role==='view')return;
+  const d=cs;if(!d||!d.loaded||!canEditRole(d.role))return;
   d.dirty=true;d.ed.status.textContent='Saving…';
   clearTimeout(d.saveT);d.saveT=setTimeout(csSave,800);
 }
 async function csSave(){
-  const d=cs;if(!d||!d.dirty)return;
+  const d=cs;if(!d||!d.dirty||!canEditRole(d.role))return;
   clearTimeout(d.saveT);
   const json=JSON.stringify(d.ed.serialize());
   if(json.length>900000){d.ed.status.textContent='Too large to save';toast('This file is too large to save (limit about 900 KB). Remove images or data.');return}
@@ -1887,6 +2026,7 @@ async function csSave(){
 }
 async function csClose(force){
   const d=cs;if(!d)return;
+  if(commentCtx&&commentCtx.id===d.id)closeComments();
   if(!force)await csSave();
   clearTimeout(d.saveT);clearTimeout(d.titleT);
   d.metaRef.off('value',d.metaL);d.bodyRef.off('value',d.bodyL);
@@ -2163,11 +2303,12 @@ const XED={root:$('#xEd'),title:$('#xTitle'),status:$('#xStatus'),edited:$('#xEd
     XS.editing=null;renderTabs();renderGrid();
   },
   serialize(){XS.data.active=XS.si;return XS.data},
-  onRole(role){XS.ro=role==='view'},
+  onRole(role){XS.ro=!canEditRole(role)},
   busy:()=>!!XS.editing,
   onClose(){XS.editing=null}
 };
 function openSheet(id){csOpen(id,'sheet',XED)}
+$('#xComments').onclick=()=>{const c=commentContext();if(c)openComments(c)};
 const xg=$('#xGrid');
 const valueAt=(r,c)=>cellValue(XS.ctx,XS.si,r,c);
 function cellHTML(r,c){
@@ -2242,6 +2383,7 @@ function parseInput(val){
   return{v:val};
 }
 function setCellInput(r,c,val){
+  if(XS.ro)return false;
   const s=sh(),a=addrOf(r,c),cell=s.cells[a],old=cell&&cell.v!==undefined?String(cell.v):'';
   const p=val.startsWith('=')?{v:val}:parseInput(val);
   if(p.v===old&&!p.f)return false;
@@ -2608,11 +2750,12 @@ const LED={root:$('#lEd'),title:$('#lTitle'),status:$('#lStatus'),edited:$('#lEd
     renderSlides();
   },
   serialize(){return SL.data},
-  onRole(role){SL.ro=role==='view'},
+  onRole(role){SL.ro=!canEditRole(role)},
   busy:()=>!!SL.editing||!!SL.drag,
   onClose(){SL.editing=null;SL.drag=null}
 };
 function openSlides(id){csOpen(id,'slide',LED)}
+$('#lComments').onclick=()=>{const c=commentContext();if(c)openComments(c)};
 const curSlide=()=>SL.data.slides[SL.i];
 const findEl=id=>curSlide().els.find(e=>e.id===id);
 const selEl=()=>SL.sel?findEl(SL.sel):null;
@@ -2916,6 +3059,7 @@ document.addEventListener('keydown',e=>{
 
 /* presenter */
 function present(from){
+  closeComments();
   if(SL.editing)endEdit();
   SL.pres={i:from};
   const p=$('#present');p.classList.add('on');showPres();
