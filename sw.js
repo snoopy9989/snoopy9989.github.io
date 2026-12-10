@@ -1,48 +1,42 @@
-// Store service worker (scope: whole site).
-// Bump VERSION whenever you change store files so installed copies refresh.
-const VERSION = 'v4';
-const CACHE = 'store-' + VERSION;
-const SHELL = ['./', './index.html', './style.css', './app.js', './apps.json', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+// Bump this when you ship changes so old caches get cleaned up.
+const CACHE = 'gooblet-v2';
+const SHELL = ['game.html', 'manifest.webmanifest', 'favicon.png', 'icon-192.png', 'icon-512.png', 'Forest_Ambience.mp3'];
 
-self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
+self.addEventListener('install', event => {
+  event.waitUntil(
+    caches.open(CACHE).then(cache =>
+      // Add files one by one so a single missing file doesn't break the install.
+      Promise.all(SHELL.map(url => cache.add(url).catch(() => {})))
+    )
+  );
   self.skipWaiting();
 });
 
-self.addEventListener('activate', e => {
-  e.waitUntil(
+self.addEventListener('activate', event => {
+  event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('store-') && k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
 
-// Stale-while-revalidate for same-origin GET requests
-self.addEventListener('fetch', e => {
-  const req = e.request;
-  const u = new URL(req.url);
-  // Same-origin files, plus three.js from cdnjs so the game can run offline.
-  if (req.method !== 'GET' || req.headers.has('range')) return;
-  if (u.origin !== location.origin && u.hostname !== 'cdnjs.cloudflare.com') return;
-  e.respondWith(caches.open(CACHE).then(async cache => {
-    const hit = await cache.match(req, { ignoreSearch: true });
-    const net = fetch(req).then(res => { if (res.status === 200 || res.type === 'opaque') cache.put(req, res.clone()); return res; }).catch(() => hit || Response.error());
-    return hit || net;
-  }));
-});
+// Network first so updates show up straight away; fall back to the cache when offline.
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return; // skip audio/video range requests
 
-// "Save offline" button: cache every file of one app
-self.addEventListener('message', e => {
-  const d = e.data || {};
-  if (d.type !== 'cache-app') return;
-  e.waitUntil((async () => {
-    let ok = true;
-    try {
-      const cache = await caches.open(CACHE);
-      const urls = d.files.map(f => new URL(f, self.registration.scope).href);
-      await Promise.all(urls.map(async u => { const r = await fetch(u); if (!r.ok) throw new Error(u); await cache.put(u, r); }));
-    } catch (err) { ok = false; }
-    const clients = await self.clients.matchAll();
-    clients.forEach(c => c.postMessage({ type: 'cached', id: d.id, ok }));
-  })());
+  event.respondWith(
+    fetch(req)
+      .then(res => {
+        // Keep good same-origin responses, plus opaque cross-origin ones (e.g. a script from a CDN).
+        if (res.status === 200 || res.type === 'opaque') {
+          const copy = res.clone();
+          caches.open(CACHE).then(cache => cache.put(req, copy));
+        }
+        return res;
+      })
+      .catch(() =>
+        caches.match(req).then(hit => hit || (req.mode === 'navigate' ? caches.match('game.html') : undefined))
+      )
+  );
 });
