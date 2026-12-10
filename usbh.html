@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USB Cloud Host</title>
+<style>
+:root{--bg:#e8ecef;--panel:#fff;--ink:#16222c;--mut:#5d6b77;--line:#cfd7dd;--acc:#0b7a75;--accd:#095f5b;--bad:#b3261e;--fold:#c98a1b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--panel);padding:7px 13px;border-radius:6px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+button.pri:hover{background:var(--accd)}
+button.del:hover{border-color:var(--bad);color:var(--bad)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+header{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var(--ink);color:#fff;flex-wrap:wrap}
+header h1{font-size:19px;margin:0;font-weight:600}
+.led{width:10px;height:10px;border-radius:50%;background:#6b7a86;display:inline-block;margin-right:7px}
+.led.on{background:#34d3a4;box-shadow:0 0 8px #34d3a4}
+#status{font-size:13px;color:#c9d3da;margin-right:auto}
+header button{background:transparent;border-color:#475662;color:#fff}
+main{max-width:980px;margin:0 auto;padding:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px}
+#landing{padding:34px;margin-top:30px}
+#landing h2{margin:0 0 8px;font-size:24px}
+#landing p{color:var(--mut);max-width:60ch;margin:6px 0}
+#landing ol{color:var(--mut);padding-left:20px;max-width:62ch}
+#landing textarea{max-width:560px}
+#landing input{max-width:280px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.warn{background:#fdf1e0;border:1px solid #ecc88a;padding:10px 14px;border-radius:8px;margin-top:14px;max-width:62ch}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input[type=search]{flex:1;min-width:140px;padding:7px 11px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+#crumbs{margin-bottom:10px;color:var(--mut)}
+#crumbs button{border:0;background:none;padding:2px 4px;color:var(--acc);font-weight:600}
+#crumbs span{padding:2px 4px}
+.list{overflow:hidden}
+.item{display:grid;grid-template-columns:1fr 90px 130px auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line)}
+.item:last-child{border-bottom:0}
+.item.head{background:#f3f6f8;color:var(--mut);font-size:13px;font-weight:600}
+.item.head button{border:0;background:none;padding:0;text-align:left;font-weight:600;color:var(--mut)}
+.nm{border:0;background:none;padding:0;text-align:left;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nm:hover{color:var(--acc)}
+.nm.d{color:var(--fold)}
+.sm{color:var(--mut);font-size:13px}
+.acts{display:flex;gap:6px}
+.acts button{padding:4px 10px;font-size:13px}
+.empty{padding:40px;text-align:center;color:var(--mut)}
+.drop #list{outline:3px dashed var(--acc);outline-offset:-6px}
+dialog{border:1px solid var(--line);border-radius:12px;padding:24px;max-width:560px;width:calc(100% - 32px)}
+dialog::backdrop{background:rgba(22,34,44,.55)}
+dialog h3{margin:0 0 6px}
+textarea{width:100%;height:84px;font:12px monospace;border:1px solid var(--line);border-radius:6px;padding:8px;margin:6px 0;resize:vertical}
+input{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;margin:6px 0}
+.pin{font:700 26px monospace;letter-spacing:5px;background:#f3f6f8;border-radius:8px;padding:8px 14px;display:inline-block;margin:6px 0}
+#pb img,#pb video{max-width:100%;max-height:60vh}
+#pb pre{max-height:60vh;overflow:auto;background:#f3f6f8;padding:12px;border-radius:8px;white-space:pre-wrap}
+#pb iframe{width:100%;height:60vh;border:0}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90%}
+#toast.show{opacity:1}
+@media(max-width:620px){.item{grid-template-columns:1fr auto}.item .sm{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+label{display:block;margin-top:10px;font-size:13px;color:var(--mut)}
+select{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;margin:6px 0;background:var(--panel)}
+input[type=checkbox]{width:auto;margin:0 8px 0 0}
+label.chk{display:flex;align-items:center;font-size:14px;color:var(--ink)}
+.acct{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
+dialog h4{margin:18px 0 0}
+dialog{max-height:90vh;overflow:auto}
+.tabs{margin:14px 0 8px}
+details{margin:10px 0;color:var(--mut)}
+summary{cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>USB Cloud Host</h1>
+  <span id="status"><span class="led" id="led"></span><span id="stxt">No drive connected</span></span>
+  <button id="shareBtn" hidden>Share drive</button>
+</header>
+<main>
+  <section id="landing" class="card">
+    <h2>Host your USB drive</h2>
+    <p>Run this page on the PC the USB drive is plugged into. Other devices open the viewer file to reach the drive.</p>
+    <ol>
+      <li>Create an empty folder on the USB drive, for example <b>CloudDrive</b>.</li>
+      <li>Choose that folder below and allow read and write access.</li>
+      <li>Click <b>Share drive</b>. Add accounts yourself (username, PIN and the folder each is limited to), or turn on sign-ups so people can make their own.</li>
+      <li>On the other device, open the viewer file and enter that username and PIN.</li>
+    </ol>
+    <div class="warn" id="nosupport" hidden>This browser can't open folders. Use Chrome, Edge or Opera on a desktop PC.</div>
+    <div class="row">
+      <button class="pri" id="pick">Choose USB folder</button>
+      <button id="reconnect" hidden>Reconnect last drive</button>
+    </div>
+  </section>
+  <section id="app" hidden>
+    <div class="bar">
+      <button class="pri" id="upBtn">Upload files</button>
+      <button id="mkBtn">New folder</button>
+      <input type="search" id="q" placeholder="Search this folder" aria-label="Search this folder">
+      <input type="file" id="file" multiple hidden>
+    </div>
+    <div id="crumbs"></div>
+    <div class="card list" id="list"></div>
+  </section>
+</main>
+<dialog id="share">
+  <h3>Share this drive</h3>
+  <p class="sm">Each account has its own username, PIN and folder. A person using it can only see that folder and what's inside it. This page must stay open while you share. Accounts and settings are saved on the USB drive itself, with PINs stored as hashes.</p>
+  <div id="accts"></div>
+  <h4>Add an account</h4>
+  <label>Username<input id="user" maxlength="30" placeholder="for example sams-photos" autocomplete="off"></label>
+  <label>PIN<input id="pinin" maxlength="16" autocomplete="off"></label>
+  <label>Folder they can access<select id="fold"></select></label>
+  <label>Storage limit in MB (0 means no limit)<input id="qin" type="number" min="0" value="100"></label>
+  <label class="chk"><input type="checkbox" id="ro">Read only (they can download but not change anything)</label>
+  <div class="row"><button id="addBtn">Add account</button></div>
+  <h4>Let people sign themselves up</h4>
+  <p class="sm">They enter your host name and sign-up code in the viewer, pick a username and PIN, and get their own folder under <b>Users</b> on your drive.</p>
+  <label class="chk"><input type="checkbox" id="sgOn">Allow sign-ups</label>
+  <label>Host name<input id="sgHost" maxlength="30" placeholder="for example sams-drive" autocomplete="off"></label>
+  <label>Sign-up code<input id="sgCode" maxlength="16" autocomplete="off"></label>
+  <label>Storage limit for each new account in MB (0 means no limit)<input id="sgQuota" type="number" min="0" value="100"></label>
+  <div class="row"><button id="inviteBtn">Download sign-up file</button></div>
+  <p class="sm">Send this file to people instead of the host name and code. They upload it in the viewer. Anyone with the file can sign up, so share it only with people you trust.</p>
+  <div class="row"><button class="pri" id="goBtn">Start sharing</button><button id="stopBtn" hidden>Stop sharing</button><button onclick="share.close()">Close</button></div>
+  <p class="sm" id="shst"></p>
+</dialog>
+<dialog id="prev"><h3 id="pt"></h3><div id="pb"></div><div class="row"><button id="pc">Close</button></div></dialog>
+<div id="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+/* Shared by host and viewer: helpers, remote link, file manager UI */
+const $=s=>document.querySelector(s), CH=16384;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+let toastT;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)};
+const setStatus=(on,t)=>{$('#led').className='led'+(on?' on':'');$('#stxt').textContent=t};
+
+
+/* PeerJS connection -> channel-like object used by Remote and serve() */
+function wrap(conn){
+  const a={binaryType:'arraybuffer',
+    get readyState(){return conn.open?'open':'closed'},
+    get bufferedAmount(){return conn.dataChannel?conn.dataChannel.bufferedAmount:0},
+    set bufferedAmountLowThreshold(v){if(conn.dataChannel)conn.dataChannel.bufferedAmountLowThreshold=v},
+    set onbufferedamountlow(f){if(conn.dataChannel)conn.dataChannel.onbufferedamountlow=f},
+    send:d=>conn.send(d),close:()=>conn.close()};
+  conn.on('data',d=>a.onmessage&&a.onmessage({data:d}));
+  conn.on('close',()=>a.onclose&&a.onclose());
+  return a}
+const clean=s=>String(s).toLowerCase().replace(/[^a-z0-9-]/g,'');
+const NOLIB='Couldn\'t load the connection library. Check your internet connection and reload.';
+
+/* binary framing: 4-byte request id + file bytes */
+async function frame(id,blob){const b=await blob.arrayBuffer(),o=new Uint8Array(4+b.byteLength);new DataView(o.buffer).setUint32(0,id);o.set(new Uint8Array(b),4);return o}
+async function drain(ch){while(ch.readyState==='open'&&ch.bufferedAmount>4194304){ch.bufferedAmountLowThreshold=1048576;await new Promise(r=>{ch.onbufferedamountlow=r;setTimeout(r,1000)})}}
+
+/* viewer's side of the link: same interface as the host's Local drive */
+class Remote{
+  constructor(ch){this.ch=ch;this.n=0;this.p=new Map();ch.binaryType='arraybuffer';ch.onmessage=e=>this.onmsg(e.data)}
+  onmsg(d){
+    if(typeof d!=='string'){const p=this.p.get(new DataView(d).getUint32(0));if(p&&p.chunks)p.chunks.push(d.slice(4));return}
+    const m=JSON.parse(d),p=this.p.get(m.id);if(!p)return;
+    if(m.type==='file'){p.chunks=[];p.meta=m}
+    else if(m.type==='end'){this.p.delete(m.id);p.res(new File(p.chunks,p.meta.name,{type:p.meta.mime}))}
+    else{this.p.delete(m.id);m.ok?p.res(m.data):p.rej(new Error(m.err||'Request failed'))}}
+  call(op,a={}){return new Promise((res,rej)=>{const id=++this.n;this.p.set(id,{res,rej});this.ch.send(JSON.stringify({id,op,...a}))})}
+  list(path){return this.call('list',{path})}
+  info(){return this.call('info')}
+  read(path,name){return this.call('get',{path,name})}
+  mkdir(path,name){return this.call('mkdir',{path,name})}
+  remove(path,name){return this.call('rm',{path,name})}
+  async write(path,name,blob){
+    const id=++this.n;let failed=null;
+    const done=new Promise((res,rej)=>this.p.set(id,{res,rej}));done.catch(e=>failed=e);
+    this.ch.send(JSON.stringify({id,op:'put',path,name,size:blob.size}));
+    for(let o=0;o<blob.size&&!failed;o+=CH){await drain(this.ch);this.ch.send(await frame(id,blob.slice(o,o+CH)))}
+    if(failed)throw failed;
+    this.ch.send(JSON.stringify({id,op:'putend',path,name}));return done}
+}
+
+/* file manager UI. Set `be` (a Local or Remote drive) then call refresh() */
+let be=null,path=[],items=[],sort='name';
+function fail(e){
+  if(e&&(e.name==='NotFoundError'||e.name==='NotAllowedError'))toast('Can\'t reach the drive. Check the USB is plugged in.');
+  else toast(e&&e.message?e.message:'Something went wrong')}
+const showInfo=i=>{const e=$('#quota');if(e)e.textContent=i&&i.quota?'Using '+fmt(i.used)+' of '+fmt(i.quota):''};
+async function refresh(){try{items=await be.list(path);render();if(be.info)be.info().then(showInfo).catch(()=>{})}catch(e){fail(e)}}
+function render(){
+  const q=$('#q').value.toLowerCase();
+  const rows=items.filter(i=>i.name.toLowerCase().includes(q));
+  rows.sort((a,b)=>b.dir-a.dir||(sort==='size'?b.size-a.size:sort==='date'?b.mtime-a.mtime:a.name.localeCompare(b.name)));
+  $('#crumbs').innerHTML='<button data-c="-1">Drive</button>'+path.map((p,i)=>' / '+(i===path.length-1?'<span>'+esc(p)+'</span>':'<button data-c="'+i+'">'+esc(p)+'</button>')).join('');
+  const head='<div class="item head"><button data-s="name">Name</button><button data-s="size">Size</button><button data-s="date">Modified</button><span></span></div>';
+  $('#list').innerHTML=head+(rows.length?rows.map(i=>'<div class="item"><button class="nm'+(i.dir?' d':'')+'" data-n="'+esc(i.name)+'" data-d="'+i.dir+'">'+(i.dir?'Folder: ':'')+esc(i.name)+'</button><span class="sm">'+(i.dir?'':fmt(i.size))+'</span><span class="sm">'+(i.mtime?new Date(i.mtime).toLocaleDateString():'')+'</span><span class="acts">'+(i.dir?'':'<button data-a="dl" data-n="'+esc(i.name)+'">Download</button>')+'<button class="del" data-a="rm" data-n="'+esc(i.name)+'">Delete</button></span></div>').join(''):'<div class="empty">'+(q?'No files match your search.':'This folder is empty. Upload files or drop them here.')+'</div>')}
+function download(f,n){const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+function preview(f,n){
+  const t=f.type||'',u=URL.createObjectURL(f),pb=$('#pb');$('#pt').textContent=n;
+  if(t.startsWith('image/'))pb.innerHTML='<img src="'+u+'" alt="">';
+  else if(t.startsWith('video/'))pb.innerHTML='<video src="'+u+'" controls></video>';
+  else if(t.startsWith('audio/'))pb.innerHTML='<audio src="'+u+'" controls></audio>';
+  else if(t==='application/pdf')pb.innerHTML='<iframe src="'+u+'"></iframe>';
+  else if(t.startsWith('text/')||/\.(txt|md|json|csv|js|css|html|log)$/i.test(n)){const pre=document.createElement('pre');pb.replaceChildren(pre);f.text().then(x=>pre.textContent=x.slice(0,200000))}
+  else{URL.revokeObjectURL(u);download(f,n);return}
+  $('#prev').showModal();$('#prev').onclose=()=>URL.revokeObjectURL(u)}
+async function upload(files){
+  let i=0;for(const f of files){i++;toast('Uploading '+i+' of '+files.length+': '+f.name);
+    try{await be.write(path,f.name,f)}catch(e){fail(e);return}}
+  toast('Uploaded '+files.length+' file'+(files.length>1?'s':''));refresh()}
+function initManager(){
+  $('#list').onclick=async e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.s){sort=b.dataset.s;render();return}
+    const n=b.dataset.n;
+    try{
+      if(b.dataset.a==='dl')download(await be.read(path,n),n);
+      else if(b.dataset.a==='rm'){if(confirm('Delete "'+n+'" from the drive? This can\'t be undone.')){await be.remove(path,n);toast('Deleted');refresh()}}
+      else if(n&&b.dataset.d==='true'){path.push(n);$('#q').value='';refresh()}
+      else if(n)preview(await be.read(path,n),n)
+    }catch(err){fail(err)}};
+  $('#crumbs').onclick=e=>{const b=e.target.closest('button');if(!b)return;path=path.slice(0,+b.dataset.c+1);refresh()};
+  $('#q').oninput=render;
+  $('#pc').onclick=()=>$('#prev').close();
+  $('#upBtn').onclick=()=>$('#file').click();
+  $('#file').onchange=e=>{upload([...e.target.files]);e.target.value=''};
+  $('#mkBtn').onclick=async()=>{const n=prompt('Folder name');if(!n)return;
+    if(/[\\/:*?"<>|]/.test(n)){toast('Folder names can\'t contain \\ / : * ? " < > |');return}
+    try{await be.mkdir(path,n);refresh()}catch(e){fail(e)}};
+  addEventListener('dragover',e=>{if(be){e.preventDefault();document.body.classList.add('drop')}});
+  addEventListener('dragleave',e=>{if(!e.relatedTarget)document.body.classList.remove('drop')});
+  addEventListener('drop',e=>{e.preventDefault();document.body.classList.remove('drop');if(be)upload([...e.dataTransfer.files].filter(f=>f.type||f.size%4096))})}
+
+/* Host: owns the USB folder and answers requests from connected viewers */
+class Local{
+  constructor(root){this.root=root}
+  async dir(path,create){let d=this.root;for(const p of path)d=await d.getDirectoryHandle(p,{create});return d}
+  async list(path){const d=await this.dir(path),out=[];
+    for await(const [n,h] of d.entries()){
+      if(n===META&&!path.length)continue;
+      if(h.kind==='file'){const f=await h.getFile();out.push({name:n,dir:false,size:f.size,mtime:f.lastModified})}
+      else out.push({name:n,dir:true,size:0,mtime:0})}
+    return out}
+  async read(path,name){return (await (await this.dir(path)).getFileHandle(name)).getFile()}
+  async write(path,name,blob){const fh=await (await this.dir(path,true)).getFileHandle(name,{create:true});const w=await fh.createWritable();await w.write(blob);await w.close()}
+  async mkdir(path,name){await this.dir([...path,name],true)}
+  async remove(path,name){await (await this.dir(path)).removeEntry(name,{recursive:true})}
+}
+
+/* Limits one account to a folder (and optionally to read-only). Every request from a viewer goes through this. */
+const META='.usbcloud';
+const badName=s=>typeof s!=='string'||!s||s==='.'||s==='..'||s===META||/[\\/\0]/.test(s);
+const DEFAULT_MB=100;
+async function folderSize(b,path){let t=0;for(const i of await b.list(path))t+=i.dir?await folderSize(b,[...path,i.name]):i.size;return t}
+class Scoped{
+  constructor(b,base,ro,quotaMB){this.b=b;this.base=base;this.ro=ro;this.quota=(quotaMB||0)*1048576;this.used=null;this.at=0;this.lock=Promise.resolve()}
+  p(path){if(!Array.isArray(path)||path.some(badName))throw new Error('Invalid path');return [...this.base,...path]}
+  n(name){if(badName(name))throw new Error('Invalid name');return name}
+  w(){if(this.ro)throw new Error('This account is read only')}
+  async usage(){if(this.used===null||Date.now()-this.at>20000){this.used=await folderSize(this.b,this.base);this.at=Date.now()}return this.used}
+  async existing(path,name){try{return (await this.b.read(this.p(path),name)).size}catch(e){return 0}}
+  /* throws if putting a file of `size` bytes here would go over the storage limit */
+  async space(path,name,size){
+    this.w();this.n(name);this.p(path);
+    if(!this.quota)return;
+    if(!Number.isFinite(size)||size<0)throw new Error('Invalid file size');
+    const used=await this.usage(),old=await this.existing(path,name);
+    if(used-old+size>this.quota)throw new Error('Not enough space. You have '+fmt(Math.max(0,this.quota-used+old))+' left of '+fmt(this.quota)+'.')}
+  async info(){return{used:await this.usage(),quota:this.quota}}
+  list(path){return this.b.list(this.p(path))}
+  read(path,name){return this.b.read(this.p(path),this.n(name))}
+  write(path,name,blob){
+    const run=async()=>{await this.space(path,name,blob.size);const old=await this.existing(path,name);
+      await this.b.write(this.p(path),this.n(name),blob);if(this.used!==null)this.used+=blob.size-old};
+    return this.lock=this.lock.catch(()=>{}).then(run)}
+  async mkdir(path,name){this.w();return this.b.mkdir(this.p(path),this.n(name))}
+  async remove(path,name){this.w();await this.b.remove(this.p(path),this.n(name));this.used=null}
+}
+const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('usbcloud',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+async function saveHandle(h){try{(await idb()).transaction('h','readwrite').objectStore('h').put(h,'root')}catch(e){}}
+async function loadHandle(){try{const d=await idb();return await new Promise(r=>{const q=d.transaction('h').objectStore('h').get('root');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+function serve(ch,backend,check,onAuth){
+  let authed=false;const up=new Map();ch.binaryType='arraybuffer';
+  const reply=(id,ok,data,err)=>ch.readyState==='open'&&ch.send(JSON.stringify({id,ok,data,err}));
+  ch.onmessage=async e=>{
+    const d=e.data;
+    if(typeof d!=='string'){const id=new DataView(d).getUint32(0),u=up.get(id);if(u&&authed){u.got+=d.byteLength-4;if(u.got>u.size)up.delete(id);else u.parts.push(d.slice(4))}return}
+    const m=JSON.parse(d);
+    if(m.op==='hello'){authed=await check(m.pin);reply(m.id,authed,null,'Wrong PIN, or too many tries. Wait a minute and try again.');onAuth(authed);if(!authed)setTimeout(()=>ch.close(),300);return}
+    if(!authed)return;
+    try{
+      if(m.op==='list')reply(m.id,true,await backend.list(m.path));
+      else if(m.op==='get'){const f=await backend.read(m.path,m.name);
+        ch.send(JSON.stringify({id:m.id,type:'file',name:f.name,mime:f.type}));
+        for(let o=0;o<f.size;o+=CH){await drain(ch);ch.send(await frame(m.id,f.slice(o,o+CH)))}
+        ch.send(JSON.stringify({id:m.id,type:'end'}))}
+      else if(m.op==='put'){if(backend.space)await backend.space(m.path,m.name,m.size);up.set(m.id,{parts:[],got:0,size:Number(m.size)||0})}
+      else if(m.op==='info')reply(m.id,true,backend.info?await backend.info():null);
+      else if(m.op==='putend'){const u=up.get(m.id);up.delete(m.id);if(!u)return;await backend.write(m.path,m.name,new Blob(u.parts));reply(m.id,true)}
+      else if(m.op==='mkdir'){await backend.mkdir(m.path,m.name);reply(m.id,true)}
+      else if(m.op==='rm'){await backend.remove(m.path,m.name);reply(m.id,true)}
+    }catch(err){reply(m.id,false,null,err.message)}
+  }
+}
+let local=null,live=0,sharing=false,peers=[],accts=[];
+initManager();
+function updStatus(){setStatus(true,'USB folder: '+local.root.name+(sharing?' | sharing '+accts.length+' account'+(accts.length>1?'s':''):' | not sharing')+(live?' | '+live+' device'+(live>1?'s':'')+' connected':''))}
+async function useLocal(h){local=new Local(h);be=local;path=[];$('#landing').hidden=true;$('#app').hidden=false;$('#shareBtn').hidden=false;await loadConfig();updStatus();refresh()}
+if(!window.showDirectoryPicker){$('#nosupport').hidden=false;$('#pick').disabled=true}
+$('#pick').onclick=async()=>{try{const h=await showDirectoryPicker({id:'usbcloud',mode:'readwrite'});await saveHandle(h);useLocal(h)}catch(e){if(e.name!=='AbortError')fail(e)}};
+let saved=null;
+loadHandle().then(h=>{if(h){saved=h;$('#reconnect').hidden=false;$('#reconnect').textContent='Reconnect "'+h.name+'"'}});
+$('#reconnect').onclick=async()=>{try{if(await saved.requestPermission({mode:'readwrite'})==='granted'){await saved.entries().next();useLocal(saved)}else toast('Access was not granted')}catch(e){fail(e)}};
+/* Everything except the folder shortcut lives on the USB, in .usbcloud/config.json.
+   Accounts keep a salted hash of the PIN, not the PIN itself. Viewers can never see or open this folder. */
+let sg={on:false,host:'',code:'',quotaMB:DEFAULT_MB};
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPin(pin,saltHex){
+  const salt=saltHex?Uint8Array.from(saltHex.match(/../g).map(x=>parseInt(x,16))):crypto.getRandomValues(new Uint8Array(16));
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:100000,hash:'SHA-256'},key,256);
+  return{salt:hex(salt),hash:hex(bits)}}
+let saving=Promise.resolve();
+function saveConfig(){
+  saving=saving.then(()=>local.write([META],'config.json',new Blob([JSON.stringify({v:1,accounts:accts,signup:sg},null,2)],{type:'application/json'})))
+    .catch(()=>toast('Couldn\'t save settings to the USB. Check it is plugged in.'));
+  return saving}
+async function loadConfig(){
+  accts=[];sg={on:false,host:'',code:'',quotaMB:DEFAULT_MB};
+  try{const c=JSON.parse(await (await local.read([META],'config.json')).text());accts=c.accounts||[];sg=Object.assign(sg,c.signup||{})}
+  catch(e){
+    if(e.name==='NotFoundError'){
+      /* first time on this drive: move over accounts an earlier version kept in this browser */
+      let old=[];try{old=JSON.parse(localStorage.getItem('uc-accts')||'[]')}catch(x){}
+      if(old.length){
+        for(const a of old){const p=await hashPin(a.pin);accts.push({name:a.name,salt:p.salt,hash:p.hash,folder:a.folder,ro:a.ro})}
+        try{sg=Object.assign(sg,JSON.parse(localStorage.getItem('uc-signup')||'{}'))}catch(x){}
+        await saveConfig();toast('Moved your accounts onto the USB drive')}}
+    else toast('Couldn\'t read the settings on the USB drive')}
+  try{['uc-accts','uc-signup','uc-user','uc-pin'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+  $('#sgOn').checked=sg.on;$('#sgHost').value=sg.host;$('#sgCode').value=sg.code;$('#sgQuota').value=sg.quotaMB;drawAccts()}
+
+/* sharing: each account has a username, a PIN and a folder it is limited to.
+   PeerJS's public server only introduces the two devices; files go directly between them. */
+const mbOf=a=>a.quotaMB===undefined?DEFAULT_MB:a.quotaMB;
+const qtext=a=>mbOf(a)?mbOf(a)+' MB limit':'no storage limit';
+const readMB=(el,def)=>{const v=parseFloat(el.value);return Number.isFinite(v)&&v>=0?v:def};
+const randPin=()=>String(crypto.getRandomValues(new Uint32Array(1))[0]%900000+100000);
+$('#pinin').value=randPin();
+function drawAccts(){
+  $('#accts').innerHTML=accts.length?accts.map((a,i)=>'<div class="acct"><span><b>'+esc(a.name)+'</b><br><span class="sm">'+(a.folder?'Folder: '+esc(a.folder):'Whole drive')+(a.ro?', read only':'')+', '+qtext(a)+'</span></span><button data-i="'+i+'"'+(sharing?' disabled':'')+'>Remove</button></div>').join(''):'<p class="sm">No accounts yet. Add one below.</p>';
+  $('#goBtn').disabled=false;$('#addBtn').disabled=sharing}
+async function dirPaths(){
+  const out=[];
+  async function walk(p){if(p.length>=3)return;const d=await local.dir(p);
+    for await(const [n,x] of d.entries())if(x.kind==='directory'&&!(n===META&&!p.length)){const q=[...p,n];out.push(q);await walk(q)}}
+  await walk([]);return out}
+async function fillFolders(){
+  const sel=$('#fold');sel.innerHTML='<option value="">Whole drive</option>';
+  try{for(const p of await dirPaths()){const o=document.createElement('option');o.value=p.join('/');o.textContent=p.join(' / ');sel.append(o)}}catch(e){}}
+$('#shareBtn').onclick=()=>{$('#share').showModal();drawAccts();fillFolders()};
+$('#accts').onclick=async e=>{const b=e.target.closest('button');if(!b||sharing)return;accts.splice(+b.dataset.i,1);drawAccts();await saveConfig()};
+$('#addBtn').onclick=async()=>{
+  const name=clean($('#user').value),pin=$('#pinin').value.trim();
+  if(name.length<3){toast('Username needs at least 3 letters or numbers');return}
+  if(pin.length<4){toast('PIN needs at least 4 characters');return}
+  if(name.startsWith('signup-')){toast('Usernames can\'t start with "signup-"');return}
+  if(accts.some(a=>a.name===name)){toast('You already added that username');return}
+  const p=await hashPin(pin);
+  accts.push({name,salt:p.salt,hash:p.hash,folder:$('#fold').value,ro:$('#ro').checked,quotaMB:readMB($('#qin'),DEFAULT_MB)});
+  $('#user').value='';$('#pinin').value=randPin();$('#ro').checked=false;$('#qin').value=DEFAULT_MB;drawAccts();await saveConfig()};
+function setSharing(on){sharing=on;['sgOn','sgHost','sgCode','sgQuota'].forEach(id=>$('#'+id).disabled=on);if(!on)live=0;$('#goBtn').hidden=on;$('#stopBtn').hidden=!on;drawAccts();
+  $('#shst').textContent=on?'Online. Viewers connect with an account\'s username and PIN, and only see its folder.':'';if(local)updStatus()}
+function stopSharing(){peers.forEach(p=>p.destroy());peers=[];setSharing(false)}
+$('#stopBtn').onclick=stopSharing;
+function makeCheck(a){let tries=0,lock=0;
+  return async p=>{
+    if(Date.now()<lock)return false;
+    if(++tries>5){tries=0;lock=Date.now()+60000;return false}
+    const ok=(await hashPin(String(p||''),a.salt)).hash===a.hash;
+    if(ok)tries=0;return ok}}
+function listen(a,p){
+  const scope=new Scoped(local,a.folder?a.folder.split('/'):[],a.ro,mbOf(a)),chk=makeCheck(a);
+  p.on('connection',conn=>conn.on('open',()=>{
+    const ch=wrap(conn);let ok=false;
+    serve(ch,scope,chk,x=>{if(x&&!ok){ok=true;live++;updStatus();toast(a.name+' connected')}});
+    ch.onclose=()=>{if(ok){ok=false;live--;updStatus()}}}))}
+
+/* sign-ups: a viewer sends a username + PIN + sign-up code; the host makes Users/<username> and adds the account */
+$('#inviteBtn').onclick=()=>{
+  const host=clean($('#sgHost').value),code=$('#sgCode').value.trim();
+  if(host.length<3||code.length<4){toast('Enter a host name (3+ characters) and a sign-up code (4+ characters) first');return}
+  download(new Blob([JSON.stringify({type:'usbcloud-signup',v:1,host,code},null,2)],{type:'application/json'}),host+'.usbcloud');
+  toast('Sign-up file downloaded. Turn on "Allow sign-ups" and start sharing so people can use it.')};
+let sFails=0,sLock=0;
+async function doSignup(m){
+  if(Date.now()<sLock)throw new Error('Too many tries. Wait a minute.');
+  if(m.code!==sg.code){if(++sFails>=5){sFails=0;sLock=Date.now()+60000}throw new Error('Wrong sign-up code')}
+  const name=clean(m.name||''),pin=String(m.pin||'').trim();
+  if(name.length<3||name.length>30||name.startsWith('signup-'))throw new Error('Username must be 3 to 30 letters, numbers or dashes');
+  if(pin.length<4||pin.length>16)throw new Error('PIN must be 4 to 16 characters');
+  if(accts.length>=50)throw new Error('This drive isn\'t accepting new accounts');
+  let exists=true;try{await local.dir(['Users',name])}catch(e){exists=false}
+  if(exists||accts.some(a=>a.name===name))throw new Error('That username is taken');
+  await local.mkdir(['Users'],name);
+  const p=await hashPin(pin),a={name,salt:p.salt,hash:p.hash,folder:'Users/'+name,ro:false,quotaMB:sg.quotaMB};
+  accts.push(a);await saveConfig();
+  startAccount(a);drawAccts();toast(name+' signed up');return name}
+function listenSignup(p){
+  p.on('connection',conn=>conn.on('open',()=>conn.on('data',async d=>{
+    let m;try{m=JSON.parse(d)}catch(e){return}
+    if(m.op!=='signup')return;
+    let r;try{r={ok:true,name:await doSignup(m)}}catch(e){r={ok:false,err:e.message}}
+    conn.send(JSON.stringify(r));setTimeout(()=>conn.close(),1500)})))}
+
+function startAccount(a,onOpen){
+  const p=new Peer('usbcloud-'+a.name);peers.push(p);listen(a,p);
+  p.on('open',()=>onOpen&&onOpen());
+  p.on('error',e=>{toast(e.type==='unavailable-id'?'The username "'+a.name+'" is taken. Remove it and pick another.':'Connection problem: '+e.type);if(!p.open)stopSharing()});
+  p.on('disconnected',()=>{if(!p.destroyed)p.reconnect()})}
+$('#goBtn').onclick=async()=>{
+  if(typeof Peer==='undefined'){toast(NOLIB);return}
+  if(!accts.length&&!$('#sgOn').checked)return;
+  const on=$('#sgOn').checked,host=clean($('#sgHost').value),code=$('#sgCode').value.trim();
+  if(on&&(host.length<3||code.length<4)){toast('Sign-ups need a host name (3+ characters) and a sign-up code (4+ characters)');return}
+  sg={on,host,code,quotaMB:readMB($('#sgQuota'),DEFAULT_MB)};$('#sgHost').value=host;await saveConfig();
+  stopSharing();$('#shst').textContent='Going online…';
+  const total=accts.length+(on?1:0);let opened=0;const done=()=>{if(++opened===total)setSharing(true)};
+  for(const a of [...accts])startAccount(a,done);
+  if(on){const p=new Peer('usbcloud-signup-'+host);peers.push(p);listenSignup(p);
+    p.on('open',done);
+    p.on('error',e=>{toast(e.type==='unavailable-id'?'The host name "'+host+'" is taken. Pick another.':'Connection problem: '+e.type);if(!p.open)stopSharing()});
+    p.on('disconnected',()=>{if(!p.destroyed)p.reconnect()})}};
+</script>
+</body>
+</html>
