@@ -742,6 +742,41 @@ body[data-season="summer"] .leaf, body[data-season="halloween"] .leaf{
     width:18px; height:18px; border-radius:50%; opacity:0.55; animation-direction:reverse;
     box-shadow:0 0 10px var(--s-leaf);
 }
+#shop1.fancy,#shop2.fancy{left:50%;right:auto;transform:translateX(-50%);width:min(540px,90vw);height:min(520px,calc(100vh - 110px));box-sizing:border-box;}
+.shopHead{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#234;font-weight:700;}
+.shopGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:10px;}
+.shopGrid .shopItem{margin:0;line-height:1.35;}
+.shopGrid small{display:block;font-size:12px;}
+.shopItem:disabled{opacity:.5;cursor:default;}
+.swatch{display:block;width:28px;height:28px;border-radius:50%;margin:0 auto 4px;border:2px solid #fff;}
+#shop1,#shop2{z-index:110;}
+#viewButton{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:auto;white-space:nowrap;margin:0;display:none;z-index:25;font-size:17px;padding:10px 16px;}
+#shop1.fancy,#shop2.fancy{background:linear-gradient(160deg,#1d1b45,#35205c);border:4px solid #ffc93c;color:#fff;box-shadow:0 0 30px rgba(255,201,60,.5);}
+#shop1.fancy h2,#shop2.fancy h2{color:#ffc93c;margin:4px 0;}
+.shopHead{color:#fff;}
+.wallet{background:#000a;border-radius:20px;padding:6px 14px;color:#ffd700;}
+#shop1.fancy .closeShop,#shop2.fancy .closeShop{width:auto;margin:0;background:#e5484d;}
+.shopTabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0;}
+#shop1.fancy .shopTabs .shopItem,#shop2.fancy .shopTabs .shopItem{width:auto;margin:0;padding:8px 12px;background:#fff2;}
+#shop1.fancy .shopTabs .active,#shop2.fancy .shopTabs .active{background:#ffc93c;color:#231a00;}
+#shop1.fancy .card,#shop2.fancy .card{background:#ffffff18;border:3px solid #6c63c7;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;transition:transform .15s;}
+#shop1.fancy .card:not(:disabled):hover,#shop2.fancy .card:not(:disabled):hover{transform:translateY(-4px) scale(1.03);}
+.card b{background:#2e9e4f;border-radius:10px;padding:3px 10px;}
+.card .big{display:block;font-size:44px;}
+.boxReveal{position:absolute;inset:0;background:#120f2eee;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:16px;z-index:2;}
+.shaking{font-size:90px;animation:shake .18s infinite;}
+.prize{font-size:80px;animation:pop .4s;}
+@keyframes shake{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(12deg)}}
+@keyframes pop{from{transform:scale(0)}80%{transform:scale(1.3)}}
+/* full-page shop */
+body:not(.no-fullShop) #shop1.fancy,body:not(.no-fullShop) #shop2.fancy{position:fixed;inset:0;transform:none;width:100%;height:100%;max-height:none;border-radius:0;box-sizing:border-box;overflow-y:auto;
+    padding:calc(16px + env(safe-area-inset-top,0px)) max(16px,calc((100% - 1000px)/2)) calc(24px + env(safe-area-inset-bottom,0px));}
+body:not(.no-fullShop) #shop1.fancy h2,body:not(.no-fullShop) #shop2.fancy h2{font-size:32px;}
+body:not(.no-fullShop) #shop1.fancy .shopGrid,body:not(.no-fullShop) #shop2.fancy .shopGrid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;}
+body:not(.no-fullShop) #shop1.fancy .card,body:not(.no-fullShop) #shop2.fancy .card{min-height:150px;}
+body:not(.no-fullShop) .boxReveal{position:fixed;border-radius:0;}
+.no-points .pointsStat,.no-menuShop [onclick="toggleShop(shop1)"]{display:none !important;}
+#shop1.onMenu,#shop2.onMenu{left:50%;right:auto;transform:translateX(-50%);width:min(320px,90vw);max-height:calc(100% - 100px);box-sizing:border-box;box-shadow:0 0 0 100vmax rgba(0,0,0,.6);}
 </style>
 </head>
 <body>
@@ -832,6 +867,11 @@ body[data-season="summer"] .leaf, body[data-season="halloween"] .leaf{
                 <span class="gameFolderTitle">Multiplayer</span>
                 <span class="gameFolderDescription">Play together with Player 2 at different difficulties</span>
             </button>
+            <button class="gameFolder" onclick="toggleShop(shop1)">
+                <span class="gameFolderIcon">🛒</span>
+                <span class="gameFolderTitle">Shop</span>
+                <span class="gameFolderDescription">Spend your coins on upgrades and skins</span>
+            </button>
             <button class="gameFolder" onclick="openGameFolder('extras')">
                 <span class="gameFolderIcon">✨</span>
                 <span class="gameFolderTitle">Extras</span>
@@ -884,12 +924,14 @@ body[data-season="summer"] .leaf, body[data-season="halloween"] .leaf{
 <div id="ui">
     <div class="playerCard">
         <div class="playerTitle">Player 1</div>
+        <div class="stat pointsStat">Points: <span id="points1">0</span> <small>(best <span id="best1">0</span>)</small></div>
         <div class="stat">Coins: <span id="coinCount1">0</span></div>
         <div class="stat">Speed: <span id="speedLevel1">1</span></div>
         <div id="p1PowerUps" style="font-size:15px; margin-top:5px; font-weight:700; color:#d63031;"></div>
     </div>
     <div class="playerCard" id="player2Card" style="display:none;">
         <div class="playerTitle">Player 2</div>
+        <div class="stat pointsStat">Points: <span id="points2">0</span> <small>(best <span id="best2">0</span>)</small></div>
         <div class="stat">Coins: <span id="coinCount2">0</span></div>
         <div class="stat">Speed: <span id="speedLevel2">1</span></div>
         <div id="p2PowerUps" style="font-size:15px; margin-top:5px; font-weight:700; color:#0984e3;"></div>
@@ -902,33 +944,9 @@ body[data-season="summer"] .leaf, body[data-season="halloween"] .leaf{
 <button class="shopButton" id="shopButton2">P2 Shop</button>
 <button class="shopButton" id="menuButton">Menu</button>
 
-<div class="shop" id="shop1">
-    <h2>Player 1 Shop</h2>
-    <button class="shopItem" onclick="buySpeed(player)">Speed Upgrade</button>
-    <button class="shopItem" onclick="buySkin(player,'#ff3333',5)">Red Skin (5)</button>
-    <button class="shopItem" onclick="buySkin(player,'#3333ff',8)">Blue Skin (8)</button>
-    <button class="shopItem" onclick="buySkin(player,'#aa33ff',12)">Purple Skin (12)</button>
-    <button class="shopItem" onclick="buySkin(player,'#ffd700',18)">Gold Skin (18)</button>
-    <button class="shopItem" onclick="buySkin(player,'#ff7f7f',20)">Strawberry Skin (20)</button>
-    <button class="shopItem" onclick="buySkin(player,'#7fb8ff',24)">Ocean Skin (24)</button>
-    <button class="shopItem" onclick="buySkin(player,'#b58cff',28)">Dream Skin (28)</button>
-    <button class="shopItem" onclick="buySkin(player,'#ffe066',35)">Golden Glow Skin (35)</button>
-    <button class="shopItem" style="background:linear-gradient(90deg,#ff3333,#ffd700,#33ff55,#3388ff,#aa33ff);" onclick="buySkin(player,'rainbow',50)">🌈 Rainbow Skin (50)</button>
-</div>
-
-<div class="shop" id="shop2">
-    <h2>Player 2 Shop</h2>
-    <button class="shopItem" onclick="buySpeed(player2)">Speed Upgrade</button>
-    <button class="shopItem" onclick="buySkin(player2,'#ff3333',5)">Red Skin (5)</button>
-    <button class="shopItem" onclick="buySkin(player2,'#3333ff',8)">Blue Skin (8)</button>
-    <button class="shopItem" onclick="buySkin(player2,'#aa33ff',12)">Purple Skin (12)</button>
-    <button class="shopItem" onclick="buySkin(player2,'#ffd700',18)">Gold Skin (18)</button>
-    <button class="shopItem" onclick="buySkin(player2,'#ff7f7f',20)">Strawberry Skin (20)</button>
-    <button class="shopItem" onclick="buySkin(player2,'#7fb8ff',24)">Ocean Skin (24)</button>
-    <button class="shopItem" onclick="buySkin(player2,'#b58cff',28)">Dream Skin (28)</button>
-    <button class="shopItem" onclick="buySkin(player2,'#ffe066',35)">Golden Glow Skin (35)</button>
-    <button class="shopItem" style="background:linear-gradient(90deg,#ff3333,#ffd700,#33ff55,#3388ff,#aa33ff);" onclick="buySkin(player2,'rainbow',50)">🌈 Rainbow Skin (50)</button>
-</div>
+<button class="shopItem" id="viewButton" onclick="toggleView(); this.blur()">👁 First person (V)</button>
+<div class="shop" id="shop1"></div>
+<div class="shop" id="shop2"></div>
 
 <div id="settingsScreen">
     <div class="settingsPanel">
@@ -974,6 +992,7 @@ body[data-season="summer"] .leaf, body[data-season="halloween"] .leaf{
             <button class="settingButton" onclick="setLanguage('fr')">Français</button>
             <button class="settingButton" onclick="setLanguage('jp')">日本語</button>
         </div>
+        <button class="menuButton" id="flagsButton" onclick="window.open('flags.html', '_blank')">🚩 Flags</button>
         <button class="menuButton" id="backButton" style="width:220px; font-size:24px;" onclick="closeSettings()">Back</button>
         <div style="margin-top: 15px; display: flex; gap: 5px;">
             <button class="shopItem" style="background:#cc3333;" onclick="buyWin(player)">P1 WIN GAME (100)</button>
@@ -1137,6 +1156,12 @@ let worldSaveToastTimer = null;
 
 let currentLevel = 1;
 let coinsCollectedThisLevel = 0;
+let pointsThisLevel = 0;
+function levelsUsePoints(){ return flag('levelPoints') && flag('points'); }
+function pointsGoal(){ return coinsNeededForNextLevel * 20; }
+function levelDone(){
+    return levelsUsePoints() ? pointsThisLevel >= pointsGoal() : coinsCollectedThisLevel >= coinsNeededForNextLevel;
+}
 let coinsNeededForNextLevel = 10;
 let levelUpTimer = 0;
 let chickenFrozenTimer = 0;
@@ -1723,6 +1748,7 @@ function toggleShop(shop){
     shop1.style.display = "none";
     shop2.style.display = "none";
     if(opening){
+        renderShop(shop === shop1 ? player : player2);
         shop.style.display = "block";
         gamePaused = true;
     }else{
@@ -2153,8 +2179,8 @@ function saveGameData() {
         currentLanguage: currentLanguage,
         nightModeEnabled: nightModeEnabled,
         seasonSetting: seasonSetting,
-        player: { coins: player.coins, speed: player.speed, speedLevel: player.speedLevel, speedCost: player.speedCost, color: player.color, rainbowSkin: player.rainbowSkin },
-        player2: { coins: player2.coins, speed: player2.speed, speedLevel: player2.speedLevel, speedCost: player2.speedCost, color: player2.color, rainbowSkin: player2.rainbowSkin },
+        player: { coins: player.coins, speed: player.speed, speedLevel: player.speedLevel, speedCost: player.speedCost, color: player.color, rainbowSkin: player.rainbowSkin, ...shopState(player) },
+        player2: { coins: player2.coins, speed: player2.speed, speedLevel: player2.speedLevel, speedCost: player2.speedCost, color: player2.color, rainbowSkin: player2.rainbowSkin, ...shopState(player2) },
         raceUnlockedTracks: raceUnlockedTracks,
         raceBestResults: raceBestResults
     };
@@ -2213,6 +2239,7 @@ function loadGameData() {
                 player.speedCost = data.player.speedCost ?? 10;
                 player.color = data.player.color ?? "#9cff8f";
                 player.rainbowSkin = data.player.rainbowSkin ?? false;
+                Object.assign(player, shopState(data.player));
             }
             if (data.player2) {
                 player2.coins = data.player2.coins ?? 0;
@@ -2221,6 +2248,7 @@ function loadGameData() {
                 player2.speedCost = data.player2.speedCost ?? 10;
                 player2.color = data.player2.color ?? "#7fd8ff";
                 player2.rainbowSkin = data.player2.rainbowSkin ?? false;
+                Object.assign(player2, shopState(data.player2));
             }
             raceUnlockedTracks = data.raceUnlockedTracks ?? 1;
             raceBestResults = data.raceBestResults ?? [];
@@ -2307,6 +2335,7 @@ function buildWorldSaveData(){
         version: 1,
         level: currentLevel,
         coinsCollectedThisLevel,
+        pointsThisLevel,
         coinsNeededForNextLevel,
         levelUpTimer,
         difficulty,
@@ -2316,12 +2345,12 @@ function buildWorldSaveData(){
         player: {
             x: player.x, y: player.y, z: player.z,
             coins: player.coins, speed: player.speed, speedLevel: player.speedLevel,
-            speedCost: player.speedCost, color: player.color, rainbowSkin: player.rainbowSkin
+            speedCost: player.speedCost, color: player.color, rainbowSkin: player.rainbowSkin, ...shopState(player)
         },
         player2: {
             x: player2.x, y: player2.y, z: player2.z,
             coins: player2.coins, speed: player2.speed, speedLevel: player2.speedLevel,
-            speedCost: player2.speedCost, color: player2.color, rainbowSkin: player2.rainbowSkin
+            speedCost: player2.speedCost, color: player2.color, rainbowSkin: player2.rainbowSkin, ...shopState(player2)
         },
 
         raceUnlockedTracks,
@@ -2368,6 +2397,7 @@ function applyWorldSaveData(data){
     }
 
     currentLevel = Math.max(1, Number(data.level) || 1);
+    pointsThisLevel = Math.max(0, Number(data.pointsThisLevel) || 0);
     coinsCollectedThisLevel = Math.max(0, Number(data.coinsCollectedThisLevel) || 0);
     coinsNeededForNextLevel = Math.max(1, Number(data.coinsNeededForNextLevel) || (10 + (currentLevel-1)*5));
     levelUpTimer = Number(data.levelUpTimer) || 0;
@@ -2382,6 +2412,10 @@ function applyWorldSaveData(data){
         if(data.settings.currentLanguage) currentLanguage = data.settings.currentLanguage;
         if(data.settings.nightModeEnabled !== undefined) nightModeEnabled = data.settings.nightModeEnabled;
     }
+
+    if(data.player) Object.assign(player, shopState(data.player));
+
+    if(data.player2) Object.assign(player2, shopState(data.player2));
 
     // Refresh meshes when skins have changed.
     if(player.mesh && player.mesh.userData && player.mesh.userData.bodyMesh){
@@ -2577,8 +2611,11 @@ function startGame(isMultiplayer, mode){
 
     currentLevel = 1;
     coinsCollectedThisLevel = 0;
+    pointsThisLevel = 0;
     coinsNeededForNextLevel = 10;
     levelUpTimer = 0;
+    player.points = 0; player2.points = 0;
+    player.combo = 0; player2.combo = 0;
     platforms = [];
     hazards = [];
 
@@ -3388,17 +3425,24 @@ function collectCoins(p){
             let gain = (p.doubleCoinsTimer > 0) ? 2 : 1;
             gain *= (c.value || 1);
             p.coins += gain;
+            // Quick pickups (within 3s) build a combo up to x5
+            const now = Date.now();
+            p.combo = (now - (p.lastPickup || 0) < 3000) ? Math.min(5, (p.combo || 1) + 1) : 1;
+            p.lastPickup = now;
+            addPoints(p, 10 * gain * p.combo);
             coinsCollectedThisLevel += gain;
             
-            if(coinsCollectedThisLevel >= coinsNeededForNextLevel){
+            if(levelDone()){
                 if(currentLevel >= 11){
                     // Extended platformer gauntlets are won via physical endpoint trophy tracking
                     updateUI();
                     return;
                 }
 
+                addPoints(p, 500);
                 currentLevel++;
                 coinsCollectedThisLevel = 0;
+                pointsThisLevel = 0;
                 coinsNeededForNextLevel = 10 + (currentLevel - 1) * 5;
                 levelUpTimer = 90; 
                 
@@ -3408,6 +3452,7 @@ function collectCoins(p){
                 } else {
                     clearLevelObjects();
                 }
+                updateUI();
                 return; 
             }
             updateUI();
@@ -3425,6 +3470,7 @@ function collectPowerUps(p) {
 
         if(dist < (p.size/2 + pu.size/2)) {
             if(pu.type === 'magnet') p.magnetTimer = 600; 
+            addPoints(p, 50);
             if(pu.type === 'double') p.doubleCoinsTimer = 600;
             if(pu.type === 'forcefield') p.forceFieldTimer = 600; 
             if(pu.type === 'speed') p.speedBoostTimer = 480;
@@ -3449,6 +3495,7 @@ function collectPowerUps(p) {
             }
             if (instantGain > 0) {
                 p.coins += instantGain;
+                addPoints(p, 10 * instantGain);
                 if (currentLevel < 11) coinsCollectedThisLevel += instantGain;
             }
 
@@ -3479,9 +3526,11 @@ function collectPowerUps(p) {
             powerUps.splice(i, 1);
 
             // If an instant bonus pushed us over the line, advance to the next level
-            if (currentLevel < 11 && coinsCollectedThisLevel >= coinsNeededForNextLevel) {
+            if (currentLevel < 11 && levelDone()) {
+                addPoints(p, 500);
                 currentLevel++;
                 coinsCollectedThisLevel = 0;
+                pointsThisLevel = 0;
                 coinsNeededForNextLevel = 10 + (currentLevel - 1) * 5;
                 levelUpTimer = 90;
 
@@ -3491,6 +3540,7 @@ function collectPowerUps(p) {
                 } else {
                     clearLevelObjects();
                 }
+                updateUI();
                 return;
             }
             updateUI();
@@ -3545,9 +3595,11 @@ function checkHazardsAndGoals(p, isP2) {
                 ? (isP2 ? 'PLAYER 2 WON THE RACE AND CONQUERED THE GAUNTLET! 🎉' : 'PLAYER 1 WON THE RACE AND CONQUERED THE GAUNTLET! 🎉')
                 : 'YOU OUTRAN THE RIVAL AND CONQUERED ALL 19 LEVELS! YOU ARE A MASTER! 🎉');
         } else {
+            addPoints(isP2 ? player2 : player, 1000);
             gamePaused = true;
             currentLevel++;
             coinsCollectedThisLevel = 0;
+            pointsThisLevel = 0;
             coinsNeededForNextLevel = 10 + (currentLevel - 1) * 5;
             levelUpTimer = 90; 
             
@@ -3629,10 +3681,13 @@ function update(){
         let p1Moving = false;
         let p1Spd = getSpeed(player);
         let p1OldX = player.x, p1OldZ = player.z;
-        if(keys["w"]) { player.z -= p1Spd; p1Moving = true; player.mesh.rotation.y = Math.PI; }
-        if(keys["s"]) { player.z += p1Spd; p1Moving = true; player.mesh.rotation.y = 0; }
-        if(keys["a"]) { player.x -= p1Spd; p1Moving = true; player.mesh.rotation.y = -Math.PI/2; }
-        if(keys["d"]) { player.x += p1Spd; p1Moving = true; player.mesh.rotation.y = Math.PI/2; }
+        if(fpOn()) p1Moving = fpMove(p1Spd);
+        else {
+            if(keys["w"]) { player.z -= p1Spd; p1Moving = true; player.mesh.rotation.y = Math.PI; }
+            if(keys["s"]) { player.z += p1Spd; p1Moving = true; player.mesh.rotation.y = 0; }
+            if(keys["a"]) { player.x -= p1Spd; p1Moving = true; player.mesh.rotation.y = -Math.PI/2; }
+            if(keys["d"]) { player.x += p1Spd; p1Moving = true; player.mesh.rotation.y = Math.PI/2; }
+        }
 
         // Hedge maze collision (only present on maze-type levels) - resolved per axis so players can slide along walls
         if(mazeWalls.length){
@@ -3896,6 +3951,61 @@ function updateParticles() {
 }
 
 // --- DYNAMIC CAMERA & GRAPHICS RENDER LOOP ---
+let firstPerson = false, fpYaw = 0, fpDragX = null;
+function fpAllowed(){ return flag('firstPerson') && (raceActive || raceFinished || (gameStarted && !multiplayer)); }
+function fpOn(){ return firstPerson && fpAllowed(); }
+function toggleView(){ firstPerson = !firstPerson; fpYaw = 0; }
+addEventListener('keydown', e => {
+    if(e.key.toLowerCase() === 'v' && !e.repeat && fpAllowed() && !/INPUT|TEXTAREA/.test(e.target.tagName)) toggleView();
+});
+// Drag on the game view (mouse or finger) to look around
+renderer.domElement.style.touchAction = 'none';
+renderer.domElement.addEventListener('pointerdown', e => fpDragX = e.clientX);
+addEventListener('pointerup', () => fpDragX = null);
+addEventListener('pointercancel', () => fpDragX = null);
+addEventListener('pointermove', e => {
+    if(fpDragX === null || !fpOn() || gamePaused) return;
+    fpYaw += (e.clientX - fpDragX) * 0.006;
+    fpDragX = e.clientX;
+});
+// Open levels: W/S walk, A/D turn, Q/E sidestep
+function fpMove(speed){
+    if(keys['a']) fpYaw -= 0.045;
+    if(keys['d']) fpYaw += 0.045;
+    const f = (keys['w'] ? 1 : 0) - (keys['s'] ? 1 : 0);
+    const side = (keys['e'] ? 1 : 0) - (keys['q'] ? 1 : 0);
+    const len = Math.hypot(f, side);
+    player.mesh.rotation.y = Math.PI - fpYaw;
+    if(!len) return false;
+    player.x += (Math.sin(fpYaw) * f + Math.cos(fpYaw) * side) / len * speed;
+    player.z += (-Math.cos(fpYaw) * f + Math.sin(fpYaw) * side) / len * speed;
+    return true;
+}
+function applyView(){
+    const on = fpOn(), btn = document.getElementById('viewButton');
+    btn.style.display = fpAllowed() ? 'block' : 'none';
+    // On narrow screens, sit above the touch d-pad instead of covering it
+    const pad = document.getElementById('dpad');
+    btn.style.bottom = innerWidth < 850 && pad.offsetHeight ? (pad.offsetHeight + 35) + 'px' : '';
+    btn.textContent = on ? '🎥 Third person (V)' : '👁 First person (V)';
+    const fov = on ? 75 : 58;
+    if(camera.fov !== fov){ camera.fov = fov; camera.updateProjectionMatrix(); }
+    if(gameStarted) player.mesh.visible = !on;
+    if(racePlayerCar && racePlayerCar.mesh) racePlayerCar.mesh.visible = !on;
+    if(!on) return;
+    if(raceActive || raceFinished){
+        if(!racePlayerCar) return;
+        camera.position.set(racePlayerCar.x, 34, racePlayerCar.z);
+        camera.lookAt(racePlayerCar.x + 200, 22, racePlayerCar.z);
+        return;
+    }
+    const x = player.x, z = player.z;
+    const y = (currentLevel < 11 ? player.mesh.position.y : player.y) + 40;
+    camera.position.set(x, y, z);
+    if(currentLevel < 11) camera.lookAt(x + Math.sin(fpYaw) * 100, y - 8, z - Math.cos(fpYaw) * 100);
+    else camera.lookAt(x + (player.mesh.rotation.y < 0 ? -100 : 100), y - 15, z);
+}
+
 function renderLoop(){
     update();
     updateRace();
@@ -3988,6 +4098,7 @@ function renderLoop(){
         camera.lookAt(targetX, targetY - 40, arenaHeight / 2);
     }
 
+    applyView();
     updateSeasonFx();
 
     renderer.render(scene, camera);
@@ -4216,6 +4327,7 @@ function finishRace(place) {
     raceActive = false;
     const coinsAward = [10, 6, 3, 1][Math.min(place - 1, 3)] || 1;
     player.coins += coinsAward;
+    addPoints(player, coinsAward * 100);
 
     const prevBest = raceBestResults[raceTrackIndex];
     if (!prevBest || place < prevBest.place || (place === prevBest.place && racePlayerCar.finishTime < prevBest.time)) {
@@ -4369,32 +4481,197 @@ function exitRaceToMainMenu() {
     startScreen.style.display = 'flex';
 }
 
-// --- UPGRADE SHOP ACTION IMPLEMENTATIONS ---
-function buySpeed(p){
-    if(p.coins >= p.speedCost){
-        p.coins -= p.speedCost;
-        p.speedLevel++;
-        p.speed += 0.9;
+// --- POINTS AND SHOP ---
+function shopState(d){
+    return { points: d.points || 0, bestPoints: d.bestPoints || 0,
+             bonusLevel: d.bonusLevel || 0, owned: [...(d.owned || [])] };
+}
+var flags;   // var, because updateUI can run before this line
+function flag(key){
+    if(!flags){
+        try { flags = JSON.parse(localStorage.getItem('gooblet_flags_v2')) || {}; } catch(e){ flags = {}; }
+    }
+    return flags[key] === true;   // every flag is off until switched on
+}
+function applyFlags(){
+    for(const key of ['points','menuShop','fullShop']) document.body.classList.toggle('no-' + key, !flag(key));
+}
+// Flags are changed on flags.html in another tab; pick changes up straight away
+addEventListener('storage', e => {
+    if(e.key !== 'gooblet_flags_v2' && e.key !== null) return;
+    flags = null;
+    if(!flag('firstPerson')) firstPerson = false;
+    for(const box of [shop1, shop2]) if(box.style.display === 'block') toggleShop(box);
+    applyFlags();
+    updateUI();
+});
+function addPoints(p, base){
+    if(!flag('points')) return;
+    const earned = Math.round(base * (1 + 0.25 * (p.bonusLevel || 0)));
+    p.points = (p.points || 0) + earned;
+    pointsThisLevel += earned;
+    p.bestPoints = Math.max(p.bestPoints || 0, p.points);
+}
+function shopSkins(p){
+    return [['Classic', p === player ? '#9cff8f' : '#7fd8ff', 0],['Red','#ff3333',5],['Blue','#3333ff',8],
+        ['Purple','#aa33ff',12],['Gold','#ffd700',18],['Strawberry','#ff7f7f',20],['Ocean','#7fb8ff',24],
+        ['Dream','#b58cff',28],['Golden Glow','#ffe066',35],['Rainbow','rainbow',50]];
+}
+function shopItems(p){
+    const speedMax = p.speedLevel >= 10, bonus = p.bonusLevel || 0;
+    const boost = (name, info, cost, key, frames) => ({ name, info, cost,
+        off: p[key] > 0, label: p[key] > 0 ? 'Active' : null, buy: () => p[key] = frames });
+    return {
+        Upgrades: [
+            { name:'👟 Speed', info:'Level ' + p.speedLevel + ' of 10', cost:p.speedCost, off:speedMax, label:speedMax ? 'Maxed' : null,
+              buy:() => { p.speedLevel++; p.speed += 0.9; p.speedCost = Math.floor(p.speedCost * 1.5); } },
+            { name:'⭐ Point bonus', info:'+25% points, level ' + bonus + ' of 5', cost:15 * (bonus + 1), off:bonus >= 5, label:bonus >= 5 ? 'Maxed' : null,
+              buy:() => p.bonusLevel = bonus + 1 }
+        ],
+        Boosts: [
+            boost('🧲 Magnet', '10 seconds', 8, 'magnetTimer', 600),
+            boost('✨ Double coins', '10 seconds', 12, 'doubleCoinsTimer', 600),
+            boost('🛡️ Shield', '10 seconds', 10, 'forceFieldTimer', 600),
+            boost('⚡ Speed burst', '10 seconds', 6, 'speedBoostTimer', 600)
+        ],
+        Skins: shopSkins(p).concat(BOX_ONLY.filter(k => (p.owned || []).includes(k[1]) || p.color === k[1])).map(([name, color, price]) => {
+            const owned = !price || (p.owned || []).includes(color) || (color === 'rainbow' ? p.rainbowSkin : p.color === color);
+            const worn = color === 'rainbow' ? p.rainbowSkin : !p.rainbowSkin && p.color === color;
+            const look = color === 'rainbow' ? 'conic-gradient(red,gold,lime,blue,violet,red)' : color;
+            return { name:'<span class="swatch" style="background:' + look + '"></span>' + name, info:'',
+                rim:price >= 35 ? '#ffc93c' : price >= 18 ? '#b26bff' : price >= 8 ? '#3da5ff' : '#9aa7b8',
+                cost:owned ? 0 : price, off:worn, label:worn ? 'Equipped' : owned ? 'Equip' : null,
+                buy:() => wearSkin(p, color) };
+        })
+    };
+}
+function wearSkin(p, color){
+    // Remember the outgoing skin so switching back is free
+    const old = p.rainbowSkin ? 'rainbow' : p.color;
+    p.owned = [...new Set([...(p.owned || []), old, color])];
+    p.rainbowSkin = color === 'rainbow';
+    if(!p.rainbowSkin){
+        p.color = color;
+        if(p.mesh && p.mesh.userData.bodyMesh) p.mesh.userData.bodyMesh.material.color.set(color);
+    }
+}
+const shopTab = new Map();   // remembers the open tab for each player
+const BOXES = [
+    { icon:'📦', name:'Wooden Box', cost:10, skinChance:25, coins:[3,9],  color:'#c58a4b', skins:['#ff3333','#3333ff','#00ffcc'] },
+    { icon:'🎁', name:'Golden Box', cost:30, skinChance:45, coins:[10,25], color:'#ffc93c', skins:['#aa33ff','#ffd700','#ff7f7f','#7fb8ff','#222255'] },
+    { icon:'💎', name:'Rainbow Box', cost:75, skinChance:70, coins:[30,60], color:'#ff5fd2', skins:['#b58cff','#ffe066','rainbow','#ff5500'] }
+];
+const BOX_ONLY = [['Mint','#00ffcc',10],['Midnight','#222255',30],['Lava','#ff5500',60]];
+function skinLook(color){ return color === 'rainbow' ? 'conic-gradient(red,gold,lime,blue,violet,red)' : color; }
+function openBox(p, crate, box){
+    if(p.coins < crate.cost) return;
+    p.coins -= crate.cost;
+    let icon = '🪙', title, note = '';
+    if(Math.random() * 100 < crate.skinChance){
+        const color = crate.skins[Math.floor(Math.random() * crate.skins.length)];
+        const [name,, price] = shopSkins(p).concat(BOX_ONLY).find(k => k[1] === color);
+        const have = (p.owned || []).includes(color) || (color === 'rainbow' ? p.rainbowSkin : p.color === color);
+        icon = '<span class="swatch" style="width:70px;height:70px;background:' + skinLook(color) + '"></span>';
+        title = name + ' Skin';
+        if(have){
+            const back = Math.floor(price / 2);
+            p.coins += back;
+            note = 'Duplicate: +' + back + ' coins back';
+        } else {
+            p.owned = [...(p.owned || []), color];
+            note = 'New! Equip it in the Skins tab';
+        }
+    } else {
+        const [lo, hi] = crate.coins, won = lo + Math.floor(Math.random() * (hi - lo + 1));
+        p.coins += won;
+        title = won + ' coins';
+    }
+    updateUI();   // saves the reward before the animation
+    const show = document.createElement('div');
+    show.className = 'boxReveal';
+    show.innerHTML = '<div class="shaking">' + crate.icon + '</div>';
+    box.scrollTop = 0;
+    box.appendChild(show);
+    setTimeout(() => {
+        show.innerHTML = '<div class="prize">' + icon + '</div><h2>' + title + '</h2><p>' + note + '</p><button class="shopItem" style="width:160px">Collect</button>';
+        show.querySelector('button').onclick = () => renderShop(p);
+    }, 1100);
+}
+// The original shop, used unless the "New shop design" flag is on
+const CLASSIC_SKINS = [['Red','#ff3333',5],['Blue','#3333ff',8],['Purple','#aa33ff',12],['Gold','#ffd700',18],['Strawberry','#ff7f7f',20],
+    ['Ocean','#7fb8ff',24],['Dream','#b58cff',28],['Golden Glow','#ffe066',35],['Rainbow','rainbow',50]];
+function classicShop(p, box){
+    box.innerHTML = '<h2>' + (p === player ? 'Player 1' : 'Player 2') + ' Shop</h2>';
+    const add = (label, action) => {
+        const b = document.createElement('button');
+        b.className = 'shopItem';
+        b.textContent = label;
+        b.onclick = action;
+        box.appendChild(b);
+        return b;
+    };
+    add('Speed Upgrade', () => {
+        if(p.coins < p.speedCost) return;
+        p.coins -= p.speedCost; p.speedLevel++; p.speed += 0.9;
         p.speedCost = Math.floor(p.speedCost * 1.5);
         updateUI();
+    });
+    for(const [name, color, cost] of CLASSIC_SKINS){
+        const b = add((color === 'rainbow' ? '🌈 ' : '') + name + ' Skin (' + cost + ')', () => {
+            if(p.coins < cost) return;
+            p.coins -= cost;
+            wearSkin(p, color);
+            updateUI();
+        });
+        if(color === 'rainbow') b.style.background = 'linear-gradient(90deg,#ff3333,#ffd700,#33ff55,#3388ff,#aa33ff)';
+    }
+    if(!gameStarted) box.querySelector('h2').after(add('✕ Close', () => toggleShop(box)));
+}
+function renderShop(p){
+    const shopBox = p === player ? shop1 : shop2;
+    shopBox.classList.toggle('fancy', flag('newShop'));
+    shopBox.classList.toggle('onMenu', !gameStarted && !flag('newShop'));
+    if(!flag('newShop')) return classicShop(p, shopBox);
+    const box = p === player ? shop1 : shop2, groups = shopItems(p);
+    if(!flag('points')) groups.Upgrades.pop();   // no point bonus without points
+    if(flag('boxes')) groups['Mystery Boxes'] = BOXES.map(c => ({ name:'<span class="big">' + c.icon + '</span>' + c.name,
+        info:c.skinChance + '% skin · ' + (100 - c.skinChance) + '% ' + c.coins.join('–') + ' coins', cost:c.cost, rim:c.color, crate:c }));
+    if(!gameStarted) delete groups.Boosts;   // boosts are cleared when a game starts
+    const tab = groups[shopTab.get(p)] ? shopTab.get(p) : flag('boxes') ? 'Mystery Boxes' : 'Upgrades';
+
+    box.innerHTML = '<div class="shopHead"><h2>🛒 ' + (p === player ? 'P1' : 'P2') + ' SHOP</h2><span class="wallet">🪙 ' + p.coins +
+        '</span><button class="shopItem closeShop">✕</button></div><div class="shopTabs"></div><div class="shopGrid"></div>';
+    box.querySelector('.closeShop').onclick = () => toggleShop(box);
+    const tabs = box.querySelector('.shopTabs'), grid = box.querySelector('.shopGrid');
+    const addTab = (label, active, action) => {
+        const t = document.createElement('button');
+        t.className = 'shopItem' + (active ? ' active' : '');
+        t.textContent = label;
+        t.onclick = action;
+        tabs.appendChild(t);
+    };
+    for(const title in groups) addTab(title, title === tab, () => { shopTab.set(p, title); renderShop(p); });
+    if(!gameStarted) addTab('⇄ P' + (p === player ? 2 : 1), false, () => toggleShop(p === player ? shop2 : shop1));
+
+    for(const item of groups[tab]){
+        const btn = document.createElement('button');
+        btn.className = 'shopItem card';
+        if(item.rim) btn.style.borderColor = item.rim;
+        btn.innerHTML = item.name + '<small>' + item.info + '</small><b>' + (item.label || '🪙 ' + item.cost) + '</b>';
+        btn.disabled = !!item.off || p.coins < item.cost;
+        btn.onclick = () => {
+            if(p.coins < item.cost) return;
+            if(item.crate) return openBox(p, item.crate, box);
+            p.coins -= item.cost;
+            item.buy();
+            updateUI();
+            renderShop(p);
+        };
+        grid.appendChild(btn);
     }
 }
 
-function buySkin(p, colorHex, cost){
-    if(p.coins >= cost){
-        p.coins -= cost;
-        if(colorHex === 'rainbow'){
-            p.rainbowSkin = true;
-        } else {
-            p.rainbowSkin = false;
-            p.color = colorHex;
-            if(p.mesh && p.mesh.userData.bodyMesh) {
-                p.mesh.userData.bodyMesh.material.color.set(colorHex);
-            }
-        }
-        updateUI();
-    }
-}
+applyFlags();   // runs here, after FLAG_NAMES exists
 
 function buyWin(p){
     if(p.coins >= 100){
@@ -4406,6 +4683,10 @@ function buyWin(p){
 }
 
 function updateUI(){
+    for(const [n,p] of [['1',player],['2',player2]]){
+        document.getElementById("points"+n).textContent = p.points || 0;
+        document.getElementById("best"+n).textContent = p.bestPoints || 0;
+    }
     document.getElementById("coinCount1").textContent = player.coins;
     document.getElementById("speedLevel1").textContent = player.speedLevel;
     document.getElementById("coinCount2").textContent = player2.coins;
@@ -4413,7 +4694,7 @@ function updateUI(){
 
     const prefix = translations[currentLanguage]?.level || "Level";
     const typeName = getLevelTypeName(currentLevel);
-    document.getElementById("levelDisplay").textContent = `${prefix} ${currentLevel} — ${typeName} (${coinsCollectedThisLevel}/${coinsNeededForNextLevel} 🪙)`;
+    document.getElementById("levelDisplay").textContent = `${prefix} ${currentLevel} — ${typeName} (${levelsUsePoints() && currentLevel < 11 ? pointsThisLevel + "/" + pointsGoal() + " pts" : coinsCollectedThisLevel + "/" + coinsNeededForNextLevel + " 🪙"})`;
     
     // Auto-save changes dynamically whenever data/UI alterations hit the engine
     saveGameData();
@@ -4549,6 +4830,7 @@ const debugCommands = {
         if(isNaN(n) || n < 1){ debugTermPrint("Usage: level <n>", "term-err"); return; }
         currentLevel = n;
         coinsCollectedThisLevel = 0;
+        pointsThisLevel = 0;
         coinsNeededForNextLevel = 10 + (currentLevel - 1) * 5;
         levelUpTimer = 90;
         rebuildEnvironment();
