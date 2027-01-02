@@ -4557,9 +4557,9 @@ function wearSkin(p, color){
 }
 const shopTab = new Map();   // remembers the open tab for each player
 const BOXES = [
-    { icon:'📦', name:'Wooden Box', cost:10, skinChance:25, coins:[3,9],  color:'#c58a4b', skins:['#ff3333','#3333ff','#00ffcc'] },
-    { icon:'🎁', name:'Golden Box', cost:30, skinChance:45, coins:[10,25], color:'#ffc93c', skins:['#aa33ff','#ffd700','#ff7f7f','#7fb8ff','#222255'] },
-    { icon:'💎', name:'Rainbow Box', cost:75, skinChance:70, coins:[30,60], color:'#ff5fd2', skins:['#b58cff','#ffe066','rainbow','#ff5500'] }
+    { icon:'📦', name:'Wooden Box', cost:10, skinChance:25, coins:[20,50],  color:'#c58a4b', skins:['#ff3333','#3333ff','#00ffcc'] },
+    { icon:'🎁', name:'Golden Box', cost:30, skinChance:45, coins:[50,100], color:'#ffc93c', skins:['#aa33ff','#ffd700','#ff7f7f','#7fb8ff','#222255'] },
+    { icon:'💎', name:'Rainbow Box', cost:75, skinChance:70, coins:[100,200], color:'#ff5fd2', skins:['#b58cff','#ffe066','rainbow','#ff5500'] }
 ];
 const BOX_ONLY = [['Mint','#00ffcc',10],['Midnight','#222255',30],['Lava','#ff5500',60]];
 function skinLook(color){ return color === 'rainbow' ? 'conic-gradient(red,gold,lime,blue,violet,red)' : color; }
